@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel YouTube Studio — MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800 pb-6 mb-8">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Travel Studio <span class="text-indigo-400">MVP</span></h1>
+        <p class="text-sm text-slate-400 mt-1">Packaging-first YouTube production suite powered by Gemini AI Studio</p>
+      </div>
+      <nav class="flex flex-wrap gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
+        <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">1. Ideation</button>
+        <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">2. Thumbnails</button>
+        <button id="tab-script" onclick="switchTab('script')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">3. Script &amp; Shot List</button>
+        <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">Channel Bible</button>
+      </nav>
+    </header>
+
+    <!-- Locked Packaging Banner -->
+    <div id="locked-banner" class="hidden mb-8 p-4 rounded-xl bg-emerald-950/50 border border-emerald-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Locked Packaging</span>
+        <p id="locked-title" class="text-base font-semibold text-white mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="switchTab('thumbnail')" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-md transition">Build Thumbnail</button>
+        <button onclick="switchTab('script')" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md transition">Write Script</button>
+        <button onclick="clearLocked()" class="text-xs text-slate-400 hover:text-white underline">Clear</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: IDEATION ENGINE -->
+    <section id="view-ideate">
+      <form id="ideate-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-900/70 p-5 rounded-xl border border-slate-800 mb-8">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Travel Category</label>
+          <select id="category" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="Time-Boxed / Transit Sprint">Time-Boxed / Transit Sprint</option>
+            <option value="Travel Challenge">Travel Challenge</option>
+            <option value="Luxury vs Budget Comparison">Luxury vs Budget Comparison</option>
+            <option value="Worst-Rated / I Tried The...">Worst-Rated / "I Tried The..."</option>
+            <option value="Points, Hacks & Arbitrage">Points, Hacks &amp; Arbitrage</option>
+            <option value="Overnight & Slow Travel">Overnight &amp; Slow Travel</option>
+            <option value="Expectation vs Reality">Expectation vs Reality</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Destination / Region</label>
+          <input id="destination" type="text" placeholder="e.g. Europe, Tokyo, UK" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Budget / Constraint</label>
+          <input id="budget" type="text" placeholder="e.g. Under £300, 60 hours" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex items-end">
+          <button id="generate-btn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition cursor-pointer">
+            Generate 5 Concepts
+          </button>
+        </div>
+      </form>
+
+      <div id="status-box" class="hidden text-center py-12 text-slate-400 text-sm"></div>
+      <div id="results-grid" class="grid grid-cols-1 gap-5"></div>
+    </section>
+
+    <!-- TAB 2: THUMBNAIL STUDIO -->
+    <section id="view-thumbnail" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="thumb-form" class="lg:col-span-5 bg-slate-900/70 p-6 rounded-xl border border-slate-800 space-y-4">
+          <h2 class="text-lg font-semibold text-white">Thumbnail Art Director</h2>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Scene Description</label>
+            <textarea id="thumb-scene" rows="4" required class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Lock an idea in Tab 1 or describe your thumbnail scene..."></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Text Overlay (0–3 words)</label>
+              <input id="thumb-text" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. £19 FLIGHT" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Presenter Expression</label>
+              <input id="thumb-emotion" type="text" value="exhausted disbelief" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Face Reference Photos (optional, up to 3)</label>
+            <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer" />
+            <p class="text-[11px] text-slate-500 mt-1">Keep files under ~1MB each to stay within Netlify payload limits.</p>
+          </div>
+
+          <button id="thumb-btn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition cursor-pointer">
+            Generate 16:9 Thumbnail
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 bg-slate-900/70 p-6 rounded-xl border border-slate-800 flex flex-col items-center justify-center min-h-[360px]">
+          <div id="thumb-status" class="text-sm text-slate-400 text-center">Your generated 16:9 thumbnail mockup will appear here.</div>
+          <img id="thumb-preview" class="hidden w-full rounded-lg border border-slate-700 shadow-lg" alt="Generated Thumbnail" />
+          <a id="thumb-download" download="thumbnail-mockup.png" class="hidden mt-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+            Download PNG
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SCRIPT & SHOT LIST -->
+    <section id="view-script" class="hidden">
+      <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Target Video Length</label>
+            <select id="script-length" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="8–10 minutes">8–10 minutes (Tight Sprint)</option>
+              <option value="12–15 minutes" selected>12–15 minutes (Standard)</option>
+              <option value="18–22 minutes">18–22 minutes (Deep Dive)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium px-4 py-2.5 rounded-lg transition">
+            Copy as Markdown
+          </button>
+          <button id="script-btn" onclick="generateScript()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition cursor-pointer">
+            Generate Retention Script
+          </button>
+        </div>
+      </div>
+
+      <div id="script-status" class="text-center py-12 text-slate-400 text-sm">Lock a concept in Tab 1, then click "Generate Retention Script".</div>
+
+      <div id="script-output" class="hidden space-y-8">
+        <!-- Beats Table -->
+        <div class="bg-slate-900/70 rounded-xl border border-slate-800 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-800 bg-slate-900">
+            <h3 class="text-sm font-semibold text-white">Two-Column Production Script</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="px-4 py-3 w-28">Time</th>
+                  <th class="px-4 py-3 w-1/2">Spoken Dialogue / A-Roll</th>
+                  <th class="px-4 py-3">Visuals, B-Roll &amp; Pattern Interrupts</th>
+                </tr>
+              </thead>
+              <tbody id="beats-body" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Field Shot List -->
+        <div class="bg-slate-900/70 rounded-xl border border-slate-800 p-6">
+          <h3 class="text-sm font-semibold text-white mb-4">On-Location Field Shot List</h3>
+          <div id="shotlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHANNEL BIBLE -->
+    <section id="view-bible" class="hidden">
+      <div class="bg-slate-900/70 p-6 rounded-xl border border-slate-800">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Channel Bible (Global System Context)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Injected into every ideation and script API call.</p>
+          </div>
+          <span id="bible-saved" class="text-xs text-emerald-400 opacity-0 transition-opacity">Saved locally</span>
+        </div>
+        <textarea id="bible-input" rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-4 text-sm text-slate-200 leading-relaxed focus:outline-none focus:border-indigo-500"></textarea>
+        <div class="mt-4 flex justify-end">
+          <button onclick="saveBible()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">Save Channel Bible</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves high-stakes transit logistics.
+AUDIENCE: Travel and aviation/rail enthusiasts who enjoy clever challenges and real-world numbers.
+STYLE: Fast-paced, transparent about costs, no fluff.
+BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
+
+    let lastScriptData = null;
+
+    const bibleInput = document.getElementById("bible-input");
+    bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
+    switchTab("ideate");
+    renderLockedBanner();
+
+    function switchTab(tab) {
+      ["ideate", "thumbnail", "script", "bible"].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? "tab-btn px-3.5 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white transition"
+          : "tab-btn px-3.5 py-2 text-sm font-medium rounded-md text-slate-400 hover:text-white transition";
+      });
+    }
+
+    function saveBible() {
+      localStorage.setItem("channel_bible", bibleInput.value.trim());
+      const badge = document.getElementById("bible-saved");
+      badge.classList.remove("opacity-0");
+      setTimeout(() => badge.classList.add("opacity-0"), 2000);
+    }
+
+    function lockPackaging(idea) {
+      localStorage.setItem("locked_packaging", JSON.stringify(idea));
+      renderLockedBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearLocked() {
+      localStorage.removeItem("locked_packaging");
+      renderLockedBanner();
+    }
+
+    function renderLockedBanner() {
+      const saved = localStorage.getItem("locked_packaging");
+      const banner = document.getElementById("locked-banner");
+      if (!saved) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const idea = JSON.parse(saved);
+      document.getElementById("locked-title").textContent = idea.title;
+      document.getElementById("thumb-scene").value = idea.thumbnail_visual || "";
+      document.getElementById("thumb-text").value = idea.thumbnail_text || "";
+      banner.classList.remove("hidden");
+    }
+
+    // --- TAB 1: IDEATE ---
+    document.getElementById("ideate-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("generate-btn");
+      const statusBox = document.getElementById("status-box");
+      const grid = document.getElementById("results-grid");
+
+      btn.disabled = true;
+      btn.textContent = "Searching & Ideating...";
+      grid.innerHTML = "";
+      statusBox.classList.remove("hidden");
+      statusBox.textContent = "Checking live travel logistics with Google Search and generating 5 concepts...";
+
+      try {
+        const res = await fetch("/api/ideate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+            category: document.getElementById("category").value,
+            destination: document.getElementById("destination").value,
+            budget: document.getElementById("budget").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Request failed");
+
+        statusBox.classList.add("hidden");
+        grid.innerHTML = (data.ideas || []).map((idea) => `
+          <article class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+              <h3 class="text-lg font-bold text-white leading-snug">${idea.title}</h3>
+              <button onclick='lockPackaging(${JSON.stringify(idea).replace(/'/g, "&#39;")})'
+                class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+                Lock Packaging
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="bg-slate-950/70 p-3.5 rounded-lg border border-slate-800/80">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Thumbnail Concept</span>
+                <p class="text-slate-300 mt-1">${idea.thumbnail_visual}</p>
+                <p class="text-xs text-amber-300 font-mono mt-2">Overlay text: "${idea.thumbnail_text}"</p>
+              </div>
+              <div class="bg-slate-950/70 p-3.5 rounded-lg border border-slate-800/80">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">0–30s Hook &amp; Stakes</span>
+                <p class="text-slate-300 mt-1">${idea.hook_premise}</p>
+                <p class="text-xs text-slate-400 mt-2"><strong class="text-slate-300">Stakes:</strong> ${idea.stakes}</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs text-slate-400">
+              <strong class="text-slate-300">Logistics Check:</strong> ${idea.logistics_check}
+            </div>
+          </article>
+        `).join("");
+      } catch (err) {
+        statusBox.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate 5 Concepts";
+      }
+    });
+
+    // --- TAB 2: THUMBNAIL ---
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ mimeType: file.type, data: reader.result.split(",")[1] });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("thumb-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("thumb-btn");
+      const status = document.getElementById("thumb-status");
+      const preview = document.getElementById("thumb-preview");
+      const dl = document.getElementById("thumb-download");
+
+      btn.disabled = true;
+      btn.textContent = "Rendering 16:9 Thumbnail...";
+      preview.classList.add("hidden");
+      dl.classList.add("hidden");
+      status.classList.remove("hidden");
+      status.textContent = "Generating thumbnail with Nano Banana 2...";
+
+      try {
+        const files = Array.from(document.getElementById("thumb-refs").files).slice(0, 3);
+        const referenceImages = await Promise.all(files.map(fileToBase64));
+
+        const res = await fetch("/api/thumbnail", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scene: document.getElementById("thumb-scene").value,
+            textOverlay: document.getElementById("thumb-text").value,
+            emotion: document.getElementById("thumb-emotion").value,
+            referenceImages
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Thumbnail generation failed");
+
+        preview.src = data.image;
+        dl.href = data.image;
+        status.classList.add("hidden");
+        preview.classList.remove("hidden");
+        dl.classList.remove("hidden");
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate 16:9 Thumbnail";
+      }
+    });
+
+    // --- TAB 3: SCRIPT & SHOT LIST ---
+    async function generateScript() {
+      const saved = localStorage.getItem("locked_packaging");
+      const status = document.getElementById("script-status");
+      const output = document.getElementById("script-output");
+      const btn = document.getElementById("script-btn");
+
+      if (!saved) {
+        status.textContent = "Lock a video concept in Tab 1 first so the script matches your packaging.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Writing Script...";
+      output.classList.add("hidden");
+      document.getElementById("copy-script-btn").classList.add("hidden");
+      status.classList.remove("hidden");
+      status.textContent = "Drafting beat-by-beat retention script and field shot list with Gemini 4 Neon...";
+
+      try {
+        const res = await fetch("/api/script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+            packaging: JSON.parse(saved),
+            targetLength: document.getElementById("script-length").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Script generation failed");
+
+        lastScriptData = data;
+        document.getElementById("beats-body").innerHTML = (data.beats || []).map((b) => `
+          <tr class="align-top">
+            <td class="px-4 py-4 font-mono text-xs text-indigo-400">
+              <div>${b.timestamp_target}</div>
+              <div class="text-slate-400 font-sans font-semibold mt-1">${b.section_name}</div>
+            </td>
+            <td class="px-4 py-4 text-slate-200 whitespace-pre-line leading-relaxed">${b.spoken_dialogue}</td>
+            <td class="px-4 py-4 text-slate-300 space-y-2">
+              <div><span class="text-xs font-semibold uppercase text-slate-400">Visual:</span> ${b.visual_cue}</div>
+              <div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-900/60 px-2.5 py-1.5 rounded">
+                <strong>Pattern Interrupt:</strong> ${b.pattern_interrupt}
+              </div>
+            </td>
+          </tr>
+        `).join("");
+
+        document.getElementById("shotlist-grid").innerHTML = (data.field_shot_list || []).map((loc) => `
+          <div class="bg-slate-950/70 p-4 rounded-lg border border-slate-800">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">${loc.location}</h4>
+            <ul class="space-y-1.5 text-sm text-slate-300">
+              ${(loc.shots || []).map((s) => `<li class="flex items-start gap-2"><span class="text-slate-600">☐</span><span>${s}</span></li>`).join("")}
+            </ul>
+          </div>
+        `).join("");
+
+        status.classList.add("hidden");
+        output.classList.remove("hidden");
+        document.getElementById("copy-script-btn").classList.remove("hidden");
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Retention Script";
+      }
+    }
+
+    function copyScriptMarkdown() {
+      if (!lastScriptData) return;
+      const idea = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      let md = `# ${idea.title || "Travel Video Script"}\n\n## Production Script\n\n`;
+      (lastScriptData.beats || []).forEach((b) => {
+        md += `### ${b.timestamp_target} — ${b.section_name}\n**Spoken:** ${b.spoken_dialogue}\n**Visual:** ${b.visual_cue}\n**Pattern Interrupt:** ${b.pattern_interrupt}\n\n`;
+      });
+      md += `## Field Shot List\n\n`;
+      (lastScriptData.field_shot_list || []).forEach((loc) => {
+        md += `### ${loc.location}\n${(loc.shots || []).map((s) => `- [ ] ${s}`).join("\n")}\n\n`;
+      });
+      navigator.clipboard.writeText(md);
+      const btn = document.getElementById("copy-script-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy as Markdown"), 2000);
+    }
+  </script>
+</body>
+</html>
