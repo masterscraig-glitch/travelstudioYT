@@ -61,7 +61,7 @@
         </div>
         <div class="flex items-end">
           <button id="generate-btn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition cursor-pointer">
-            Generate 5 Concepts
+            Generate 3 Concepts
           </button>
         </div>
       </form>
@@ -197,6 +197,23 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     switchTab("ideate");
     renderLockedBanner();
 
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const raw = await res.text();
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Server timed out or returned HTML (HTTP ${res.status}). Try clicking Generate again.`);
+      }
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
     function switchTab(tab) {
       ["ideate", "thumbnail", "script", "bible"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
@@ -250,21 +267,15 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       btn.textContent = "Searching & Ideating...";
       grid.innerHTML = "";
       statusBox.classList.remove("hidden");
-      statusBox.textContent = "Checking live travel logistics with Google Search and generating 5 concepts...";
+      statusBox.textContent = "Checking live travel logistics with Google Search and generating 3 concepts...";
 
       try {
-        const res = await fetch("/api/ideate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
-            category: document.getElementById("category").value,
-            destination: document.getElementById("destination").value,
-            budget: document.getElementById("budget").value
-          })
+        const data = await postJson("/api/ideate", {
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          category: document.getElementById("category").value,
+          destination: document.getElementById("destination").value,
+          budget: document.getElementById("budget").value
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Request failed");
 
         statusBox.classList.add("hidden");
         grid.innerHTML = (data.ideas || []).map((idea) => `
@@ -297,7 +308,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         statusBox.textContent = `Error: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate 5 Concepts";
+        btn.textContent = "Generate 3 Concepts";
       }
     });
 
@@ -329,18 +340,12 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         const files = Array.from(document.getElementById("thumb-refs").files).slice(0, 3);
         const referenceImages = await Promise.all(files.map(fileToBase64));
 
-        const res = await fetch("/api/thumbnail", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            scene: document.getElementById("thumb-scene").value,
-            textOverlay: document.getElementById("thumb-text").value,
-            emotion: document.getElementById("thumb-emotion").value,
-            referenceImages
-          })
+        const data = await postJson("/api/thumbnail", {
+          scene: document.getElementById("thumb-scene").value,
+          textOverlay: document.getElementById("thumb-text").value,
+          emotion: document.getElementById("thumb-emotion").value,
+          referenceImages
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Thumbnail generation failed");
 
         preview.src = data.image;
         dl.href = data.image;
@@ -372,20 +377,14 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       output.classList.add("hidden");
       document.getElementById("copy-script-btn").classList.add("hidden");
       status.classList.remove("hidden");
-      status.textContent = "Drafting beat-by-beat retention script and field shot list with Gemini 4 Neon...";
+      status.textContent = "Drafting beat-by-beat retention script and field shot list...";
 
       try {
-        const res = await fetch("/api/script", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
-            packaging: JSON.parse(saved),
-            targetLength: document.getElementById("script-length").value
-          })
+        const data = await postJson("/api/script", {
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging: JSON.parse(saved),
+          targetLength: document.getElementById("script-length").value
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Script generation failed");
 
         lastScriptData = data;
         document.getElementById("beats-body").innerHTML = (data.beats || []).map((b) => `

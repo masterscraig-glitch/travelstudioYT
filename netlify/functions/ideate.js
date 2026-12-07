@@ -7,7 +7,6 @@ export default async (req) => {
 
   try {
     const { channelBible, category, destination, budget } = await req.json();
-
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
     const systemInstruction = `
@@ -17,17 +16,17 @@ CHANNEL BIBLE:
 ${channelBible || "Dry British humour, fast-paced, sceptical of luxury hype, practical transit focus."}
 
 RULES:
-1. Use Google Search to verify real-world logistics (current flight routes, prices, seasonal availability, or viral spots).
-2. Titles must be under 60 characters and create an immediate curiosity gap or clear high-stakes premise. No generic "Travel Vlog" or "Top 10" titles.
-3. Every concept must have built-in tension (a ticking clock, strict budget, risk of failure, or stark contrast).
-4. Thumbnail concepts must be readable on a phone screen in under 1 second: max 3 visual elements and 0–3 words of text.
+1. Use Google Search to quickly verify real-world logistics (flight routes, prices, or seasonal availability).
+2. Titles must be under 60 characters with a strong curiosity gap or high-stakes premise.
+3. Keep every field concise (1–2 crisp sentences max) so output stays fast and punchy.
+4. Thumbnail concepts: max 3 visual elements and 0–3 words of text.
 5. Use British English spelling.
     `.trim();
 
-    const userPrompt = `Generate 5 distinct YouTube travel video concepts for:
+    const userPrompt = `Generate 3 distinct YouTube travel video concepts for:
 - Category: ${category}
-- Destination / Region: ${destination || "Anywhere compelling (surprise me)"}
-- Budget / Constraint: ${budget || "Flexible, but must feel grounded"}`;
+- Destination / Region: ${destination || "Anywhere compelling"}
+- Budget / Constraint: ${budget || "Grounded real-world budget"}`;
 
     const response = await ai.models.generateContent({
       model: "gemini-4-hydrogen",

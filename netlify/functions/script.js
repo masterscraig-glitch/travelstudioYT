@@ -34,7 +34,7 @@ RETENTION RULES:
 - Target Video Length: ${targetLength || "12–15 minutes"}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-4-neon",
+      model: "gemini-4-hydrogen",
       contents: userPrompt,
       config: {
         systemInstruction,
