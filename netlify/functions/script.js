@@ -37,7 +37,7 @@ RETENTION RULES:
       contents: userPrompt,
       config: {
         systemInstruction,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 8192,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -81,6 +81,10 @@ RETENTION RULES:
         }
       }
     });
+
+    if (response.candidates?.[0]?.finishReason === "MAX_TOKENS") {
+      throw new Error("Script output was truncated. Please try generating again.");
+    }
 
     return Response.json(JSON.parse(response.text));
   } catch (error) {
