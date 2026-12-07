@@ -34,73 +34,90 @@ RETENTION RULES:
 - Logistics Context: ${packaging.logistics_check}
 - Target Length: ${targetLength || "12–15 minutes"}`;
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            maxOutputTokens: 8192,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                beats: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      timestamp_target: { type: "STRING" },
-                      section_name: { type: "STRING" },
-                      spoken_dialogue: { type: "STRING" },
-                      visual_cue: { type: "STRING" },
-                      pattern_interrupt: { type: "STRING" }
-                    },
-                    required: [
-                      "timestamp_target",
-                      "section_name",
-                      "spoken_dialogue",
-                      "visual_cue",
-                      "pattern_interrupt"
-                    ]
+    const requestBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: {
+        maxOutputTokens: 8192,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            beats: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  timestamp_target: { type: "STRING" },
+                  section_name: { type: "STRING" },
+                  spoken_dialogue: { type: "STRING" },
+                  visual_cue: { type: "STRING" },
+                  pattern_interrupt: { type: "STRING" }
+                },
+                required: [
+                  "timestamp_target",
+                  "section_name",
+                  "spoken_dialogue",
+                  "visual_cue",
+                  "pattern_interrupt"
+                ]
+              }
+            },
+            field_shot_list: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  location: { type: "STRING" },
+                  shots: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
                   }
                 },
-                field_shot_list: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      location: { type: "STRING" },
-                      shots: {
-                        type: "ARRAY",
-                        items: { type: "STRING" }
-                      }
-                    },
-                    required: ["location", "shots"]
-                  }
-                }
-              },
-              required: ["beats", "field_shot_list"]
+                required: ["location", "shots"]
+              }
             }
-          }
-        })
+          },
+          required: ["beats", "field_shot_list"]
+        }
       }
-    );
+    });
 
-    const geminiData = await geminiRes.json();
-    if (!geminiRes.ok) {
-      throw new Error(geminiData.error?.message || `Gemini API error (${geminiRes.status})`);
+    const models = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash"];
+    let lastError = "All models are currently busy. Please try again in a moment.";
+
+    for (const model of models) {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestBody
+        }
+      );
+
+      const geminiData = await geminiRes.json();
+
+      if (geminiRes.ok) {
+        const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error("No script returned by Gemini.");
+        }
+        return Response.json(JSON.parse(rawText));
+      }
+
+      lastError = geminiData.error?.message || `Gemini API error (${geminiRes.status})`;
+
+      // Automatically fall back to the next model on temporary 503 overload or 429 rate limit
+      if (geminiRes.status === 503 || geminiRes.status === 429) {
+        console.warn(`${model} unavailable (${geminiRes.status}), trying next model...`);
+        continue;
+      }
+
+      throw new Error(lastError);
     }
 
-    const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      throw new Error("No script returned by Gemini.");
-    }
-
-    return Response.json(JSON.parse(rawText));
+    throw new Error(lastError);
   } catch (error) {
     console.error("Script Edge Function Error:", error);
     return Response.json(
