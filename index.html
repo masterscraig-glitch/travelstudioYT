@@ -1,390 +1,514 @@
 <!DOCTYPE html>
-<html lang="en-GB" class="dark">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Travel Studio — YouTube Creator Engine</title>
+  <title>Travel Studio — YouTube Creator Atelier</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; }
-    .studio-glow {
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F8F7F4;
+      color: #1C1917;
+    }
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .paper-canvas {
+      background-color: #F8F7F4;
       background-image:
-        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(239, 68, 68, 0.14), transparent),
-        radial-gradient(ellipse 60% 35% at 85% 10%, rgba(99, 102, 241, 0.10), transparent);
+        radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.045) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.05) 0px, transparent 45%);
+    }
+    .atelier-card {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 2px 14px -3px rgba(28, 25, 23, 0.06), 0 1px 3px -1px rgba(28, 25, 23, 0.03);
     }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen antialiased studio-glow selection:bg-red-500/30 selection:text-red-200">
+<body class="paper-canvas min-h-screen antialiased selection:bg-red-500/15 selection:text-red-700">
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7">
-    <!-- Top Creator Studio Header -->
-    <header class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5 border-b border-zinc-800/80 pb-6 mb-7">
-      <div class="flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-8 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
-            <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+  <!-- ===================================================================== -->
+  <!-- 0. SESSION CHECK LOADER                                               -->
+  <!-- ===================================================================== -->
+  <div id="auth-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-12 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/20 mb-4 animate-pulse">
+      <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+    </div>
+    <p class="text-sm font-semibold text-stone-500">Verifying studio credentials...</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PRIVATE SIGN-IN GATE (SHOWN WHEN LOGGED OUT)                       -->
+  <!-- ===================================================================== -->
+  <div id="auth-gate" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8">
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden atelier-card shadow-xl">
+
+      <!-- Left Editorial Brand Panel -->
+      <div class="lg:col-span-6 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
+        <div class="absolute -right-6 -bottom-6 w-44 h-44 rounded-full border border-red-500/20 pointer-events-none"></div>
+
+        <div>
+          <div class="inline-flex items-center gap-3 mb-8">
+            <div class="w-11 h-8 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30">
+              <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            </div>
+            <span class="text-lg font-extrabold tracking-tight">Travel Studio</span>
+          </div>
+
+          <h1 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight text-white">
+            Craft travel stories worth clicking.
+          </h1>
+          <p class="text-sm text-stone-300 mt-4 leading-relaxed">
+            Your private YouTube production desk—built to lock high-CTR packaging, render cinema-grade thumbnails, and script high-retention adventures.
+          </p>
+        </div>
+
+        <div class="space-y-3.5 mt-10 pt-8 border-t border-white/10 text-xs text-stone-300">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold">1</span>
+            <span>Packaging-first ideation &amp; hook validation</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">2</span>
+            <span>16:9 thumbnail art direction with host likeness</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold">3</span>
+            <span>Cloud-synced retention scripts &amp; field shot lists</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sign-In Form -->
+      <div class="lg:col-span-6 bg-white p-8 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+            Private Creator Access
+          </span>
+          <h2 class="text-2xl font-extrabold text-stone-900 mt-3">Sign in to your studio</h2>
+          <p class="text-xs text-stone-500 mt-1">Enter your Supabase creator credentials to unlock your workspace.</p>
+        </div>
+
+        <div id="config-warning" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          <strong>Setup needed:</strong> Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>index.html</code> to enable sign-in.
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Email Address</label>
+            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 transition" />
           </div>
           <div>
-            <div class="flex items-center gap-2.5">
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Travel Studio</h1>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/25">
-                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                Creator Engine
-              </span>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Password</label>
+            <input id="auth-password" type="password" required placeholder="••••••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 transition" />
+          </div>
+
+          <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3.5 py-2.5 rounded-xl"></p>
+
+          <button id="login-submit-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md shadow-red-600/20 transition cursor-pointer">
+            Unlock Creator Studio →
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL                            -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden">
+    <!-- Sticky Light Studio Top Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/90">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+        <!-- Brand & Mobile User Controls -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-7 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shadow-red-600/25 shrink-0">
+              <svg class="w-4 h-4 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
             </div>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Packaging-first ideation, cinematic thumbnails &amp; retention scripts</p>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg font-extrabold tracking-tight text-stone-900">Travel Studio</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">YouTube</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Pill (Mobile) -->
+          <div class="flex lg:hidden items-center gap-2">
+            <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
+            <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
+              Sign Out
+            </button>
           </div>
         </div>
 
-        <!-- Cloud Sync Status Pill (Mobile/Tablet position) -->
-        <button id="auth-pill-mobile" onclick="openAuthModal()" class="xl:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 transition cursor-pointer">
-          <span class="auth-dot w-2 h-2 rounded-full bg-amber-400"></span>
-          <span class="auth-label">Local Only</span>
-        </button>
-      </div>
-
-      <!-- Navigation Pills + Desktop Cloud Sync -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <nav class="flex flex-wrap gap-1.5 bg-zinc-900/90 p-1.5 rounded-xl border border-zinc-800 shadow-inner">
-          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">1</span>
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
+          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">1</span>
             Ideation
           </button>
-          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">2</span>
+          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">2</span>
             Thumbnails
           </button>
-          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">3</span>
+          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">3</span>
             Script &amp; Shots
           </button>
-          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
             <span>Saved Projects</span>
-            <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-white/15 text-white">0</span>
+            <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white">0</span>
           </button>
-          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            Bible
+          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            Channel Bible
           </button>
         </nav>
 
-        <button id="auth-pill-desktop" onclick="openAuthModal()" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 transition cursor-pointer">
-          <span class="auth-dot w-2 h-2 rounded-full bg-amber-400"></span>
-          <span class="auth-label">Local Only</span>
-        </button>
+        <!-- User Pill (Desktop) -->
+        <div class="hidden lg:flex items-center gap-3 pl-2">
+          <div class="flex items-center gap-2 text-xs text-stone-600">
+            <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
+            <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Synced
+            </span>
+          </div>
+          <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 border border-stone-200 hover:border-red-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            Sign Out
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Active Locked Packaging Bar -->
-    <div id="locked-banner" class="hidden mb-7 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-zinc-900/90 to-zinc-900/90 border border-emerald-700/50 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-start sm:items-center gap-3.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5 sm:mt-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Active Video Project</span>
-            <span id="sync-status-text" class="text-[11px] text-zinc-400">• Saved locally</span>
-          </div>
-          <p id="locked-title" class="text-base font-bold text-white mt-0.5"></p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2.5 shrink-0">
-        <button onclick="switchTab('thumbnail')" class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white px-3.5 py-2 rounded-lg border border-zinc-700 transition cursor-pointer">
-          Design Thumbnail →
-        </button>
-        <button onclick="switchTab('script')" class="text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-lg shadow-md shadow-red-600/20 transition cursor-pointer">
-          Script &amp; Shots →
-        </button>
-        <button onclick="clearLocked()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 underline cursor-pointer">New</button>
-      </div>
-    </div>
+    <!-- Main Workspace Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
 
-    <!-- TAB 1: IDEATION ENGINE -->
-    <section id="view-ideate">
-      <form id="ideate-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-zinc-900/75 backdrop-blur p-5 rounded-2xl border border-zinc-800/90 shadow-xl mb-8">
-        <div class="md:col-span-4">
-          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Format / Category</label>
-          <select id="category" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition">
-            <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
-            <option value="Travel Challenge">🎯 Travel Challenge</option>
-            <option value="Luxury vs Budget Comparison">⚖️ Luxury vs Budget Comparison</option>
-            <option value="Worst-Rated / I Tried The...">⭐ Worst-Rated / "I Tried The..."</option>
-            <option value="Points, Hacks & Arbitrage">💳 Points, Hacks &amp; Arbitrage</option>
-            <option value="Overnight & Slow Travel">🚆 Overnight &amp; Slow Travel</option>
-            <option value="Expectation vs Reality">📸 Expectation vs Reality</option>
-          </select>
+      <!-- Active Project Production Ribbon -->
+      <div id="locked-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="banner-thumb-wrap" class="hidden sm:block w-24 aspect-video rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
+            <img id="banner-thumb-img" src="" class="w-full h-full object-cover" alt="" />
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                ● Active Production
+              </span>
+              <span id="sync-status-text" class="text-xs text-stone-400">Saved in cloud</span>
+            </div>
+            <h2 id="locked-title" class="font-editorial text-lg sm:text-xl font-bold text-stone-900 mt-1"></h2>
+          </div>
         </div>
-        <div class="md:col-span-3">
-          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Destination / Route</label>
-          <input id="destination" type="text" placeholder="e.g. Bulgaria, Tokyo, Europe" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
-        </div>
-        <div class="md:col-span-3">
-          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Budget / Constraint</label>
-          <input id="budget" type="text" placeholder="e.g. Under £200, 60 hours" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
-        </div>
-        <div class="md:col-span-2 flex items-end">
-          <button id="generate-btn" type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 disabled:opacity-50 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
-            Generate Ideas
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="switchTab('thumbnail')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2.5 rounded-xl border border-stone-200 transition cursor-pointer">
+            2. Thumbnail →
+          </button>
+          <button onclick="switchTab('script')" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+            3. Script &amp; Shots →
+          </button>
+          <button onclick="clearLocked()" class="text-xs font-semibold text-stone-400 hover:text-stone-700 px-2.5 py-2 cursor-pointer">
+            Close
           </button>
         </div>
-      </form>
-
-      <div id="ideate-empty" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
-        <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto mb-3">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-        </div>
-        <h3 class="text-base font-bold text-white">Pitch Your Next High-CTR Travel Video</h3>
-        <p class="text-sm text-zinc-400 max-w-md mx-auto mt-1">Pick a proven YouTube format above, enter a destination or constraint, and lock in the strongest Title + Thumbnail hook before scripting.</p>
       </div>
 
-      <div id="status-box" class="hidden text-center py-12 text-zinc-400 text-sm"></div>
-      <div id="results-grid" class="grid grid-cols-1 gap-5"></div>
-    </section>
+      <!-- =================================================================== -->
+      <!-- TAB 1: IDEATION ENGINE                                              -->
+      <!-- =================================================================== -->
+      <section id="view-ideate">
+        <div class="mb-6">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
+          <p class="text-sm text-stone-500 mt-1">Lock in an irresistible title and thumbnail hook before writing a single word of dialogue.</p>
+        </div>
 
-    <!-- TAB 2: THUMBNAIL STUDIO -->
-    <section id="view-thumbnail" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <form id="thumb-form" class="lg:col-span-5 bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl space-y-5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-white">Cinematic Thumbnail Studio</h2>
-            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">16:9 2K Render</span>
+        <form id="ideate-form" class="atelier-card p-5 sm:p-6 rounded-2xl mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-4">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Format / Category</label>
+              <select id="category" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition">
+                <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
+                <option value="Travel Challenge">🎯 Travel Challenge</option>
+                <option value="Luxury vs Budget Comparison">⚖️ Luxury vs Budget Comparison</option>
+                <option value="Worst-Rated / I Tried The...">⭐ Worst-Rated / "I Tried The..."</option>
+                <option value="Points, Hacks & Arbitrage">💳 Points, Hacks &amp; Arbitrage</option>
+                <option value="Overnight & Slow Travel">🚆 Overnight &amp; Slow Travel</option>
+                <option value="Expectation vs Reality">📸 Expectation vs Reality</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Destination / Route</label>
+              <input id="destination" type="text" placeholder="e.g. Bulgaria, Tokyo, NYC" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Budget / Constraint</label>
+              <input id="budget" type="text" placeholder="e.g. Under £200, 60 hours" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+            </div>
+            <div class="md:col-span-2 flex items-end">
+              <button id="generate-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+                Pitch Ideas
+              </button>
+            </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex items-center gap-3.5">
-            <img id="default-host-img" src="./Craig.jpg" alt="Default Host Portrait" onerror="handleMissingDefaultPhoto()" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-900" />
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span id="host-badge" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  Default Host Likeness Active
+          <!-- Quick Inspiration Presets -->
+          <div class="mt-4 pt-3.5 border-t border-stone-100 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-stone-400">Quick prompts:</span>
+            <button type="button" onclick="applyIdeaPreset('Time-Boxed / Transit Sprint', 'Europe', '60 Hours Desk-to-Desk')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+              60-Hour Europe Sprint
+            </button>
+            <button type="button" onclick="applyIdeaPreset('Luxury vs Budget Comparison', 'Dubai', '£50 vs £1,500')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+              £50 vs £1,500 Dubai
+            </button>
+            <button type="button" onclick="applyIdeaPreset('Overnight & Slow Travel', 'Eastern Europe', 'Under £100 Sleeper Train')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+              £100 Sleeper Train
+            </button>
+          </div>
+        </form>
+
+        <!-- Empty State -->
+        <div id="ideate-empty" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60">
+          <div class="w-12 h-12 rounded-2xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center mx-auto mb-3.5">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          </div>
+          <h3 class="font-editorial text-xl font-bold text-stone-900">Your Storyboard Starts Here</h3>
+          <p class="text-sm text-stone-500 max-w-md mx-auto mt-1.5">Choose a travel format above or click a quick prompt to generate 3 high-stakes video concepts tailored to your Channel Bible.</p>
+        </div>
+
+        <div id="status-box" class="hidden text-center py-12 text-stone-500 text-sm font-medium"></div>
+        <div id="results-grid" class="grid grid-cols-1 gap-6"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: THUMBNAIL STUDIO                                             -->
+      <!-- =================================================================== -->
+      <section id="view-thumbnail" class="hidden">
+        <div class="mb-6">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Cinematic Thumbnail Art Director</h2>
+          <p class="text-sm text-stone-500 mt-1">Composite your portrait into dramatic travel scenes with cinema-poster typography.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <!-- Controls -->
+          <form id="thumb-form" class="lg:col-span-5 atelier-card p-6 rounded-2xl space-y-5">
+            <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/90 flex items-center gap-3.5">
+              <img id="default-host-img" src="./Craig.jpg" alt="Default Host Portrait" onerror="handleMissingDefaultPhoto()" class="w-14 h-14 rounded-xl object-cover border border-stone-300 shrink-0 bg-white" />
+              <div class="min-w-0 flex-1">
+                <span id="host-badge" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Host Likeness Active
                 </span>
+                <p id="host-subtext" class="text-xs text-stone-500 mt-0.5 truncate">Using Craig.jpg (wardrobe adapts to scene)</p>
               </div>
-              <p id="host-subtext" class="text-xs text-zinc-400 mt-0.5 truncate">Using Craig.jpg automatically (outfit adapts to scene)</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Scene &amp; Composition</label>
+              <textarea id="thumb-scene" rows="3" required class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition" placeholder="Lock an idea in Tab 1 or describe your thumbnail scene..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Hero Text (0–3 words)</label>
+                <input id="thumb-text" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-extrabold text-stone-900 uppercase focus:bg-white focus:outline-none focus:border-red-600 transition" placeholder="e.g. £75 TRAIN" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Visual Grade</label>
+                <select id="thumb-style" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition">
+                  <option value="Blockbuster Travel Documentary">Blockbuster Doc</option>
+                  <option value="High-Stakes Transit Challenge">Transit Challenge</option>
+                  <option value="Ultra-Luxury Editorial">Luxury Editorial</option>
+                  <option value="Gritty Budget Survival">Budget Survival</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Facial Expression</label>
+              <input id="thumb-emotion" type="text" value="wide-eyed disbelief" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="setEmotion('wide-eyed disbelief')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">😲 Disbelief</button>
+                <button type="button" onclick="setEmotion('smug victorious grin')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">😏 Smug Win</button>
+                <button type="button" onclick="setEmotion('exhausted sprint panic')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">🥵 Sprint Panic</button>
+                <button type="button" onclick="setEmotion('sceptical raised eyebrow')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">🤨 Sceptical</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Extra Angle Photos (optional)</label>
+              <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-stone-300 file:text-xs file:font-bold file:bg-stone-100 file:text-stone-800 hover:file:bg-stone-200 cursor-pointer" />
+            </div>
+
+            <button id="thumb-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+              Render Cinematic Thumbnail
+            </button>
+          </form>
+
+          <!-- Lightbox & Authentic YouTube Home Feed Preview -->
+          <div class="lg:col-span-7 atelier-card p-6 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Feed Preview</span>
+                  <button type="button" id="mobile-zoom-btn" onclick="toggleMobilePreview()" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg border border-stone-200 transition cursor-pointer">
+                    📱 Test Mobile Feed Size
+                  </button>
+                </div>
+                <a id="thumb-download" download="youtube-thumbnail.png" target="_blank" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                  Download 16:9 PNG
+                </a>
+              </div>
+
+              <!-- Simulated YouTube Light-Mode Feed Card -->
+              <div id="yt-card-wrapper" class="max-w-xl mx-auto transition-all duration-300">
+                <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center shadow-sm">
+                  <div id="thumb-status" class="text-sm text-stone-500 text-center px-8">
+                    Click <strong class="text-stone-900">Render Cinematic Thumbnail</strong> to generate a 16:9 mockup using your default portrait.
+                  </div>
+                  <img id="thumb-preview" class="hidden w-full h-full object-cover" alt="Generated Thumbnail" />
+                  <span id="yt-duration-badge" class="hidden absolute bottom-2.5 right-2.5 bg-black/85 text-white text-xs font-bold px-1.5 py-0.5 rounded">
+                    14:28
+                  </span>
+                </div>
+
+                <div id="yt-feed-meta" class="hidden flex items-start gap-3 mt-3.5 px-1">
+                  <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-stone-200 shrink-0 mt-0.5" alt="Channel Avatar" />
+                  <div>
+                    <h4 id="yt-preview-title" class="text-sm sm:text-base font-bold text-stone-900 leading-snug line-clamp-2">
+                      Your Locked Video Title Appears Here
+                    </h4>
+                    <p class="text-xs text-stone-500 mt-1">Craig Masters • 142K views • 2 hours ago</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-stone-100 text-xs text-stone-400">
+              Rendered thumbnails automatically upload to your Supabase Storage and attach to your active project.
             </div>
           </div>
+        </div>
+      </section>
 
-          <div>
-            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Scene &amp; Composition</label>
-            <textarea id="thumb-scene" rows="3" required class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-red-500 transition" placeholder="Lock an idea in Tab 1 or describe your thumbnail scene..."></textarea>
-          </div>
+      <!-- =================================================================== -->
+      <!-- TAB 3: SCRIPT & SHOT LIST                                           -->
+      <!-- =================================================================== -->
+      <section id="view-script" class="hidden">
+        <div class="mb-6">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script &amp; Field Shot List</h2>
+          <p class="text-sm text-stone-500 mt-1">Beat-by-beat storytelling engineered to hold viewer attention, paired with an on-location checklist.</p>
+        </div>
 
-          <div class="grid grid-cols-2 gap-3">
+        <div class="atelier-card p-5 rounded-2xl mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
             <div>
-              <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Hero Text (0–3 words)</label>
-              <input id="thumb-text" type="text" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm font-bold text-white uppercase focus:outline-none focus:border-red-500 transition" placeholder="e.g. £75 TRAIN" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Cinematic Look</label>
-              <select id="thumb-style" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 transition">
-                <option value="Blockbuster Travel Documentary">Blockbuster Documentary</option>
-                <option value="High-Stakes Transit Challenge">High-Stakes Challenge</option>
-                <option value="Ultra-Luxury Editorial">Ultra-Luxury Editorial</option>
-                <option value="Gritty Budget Survival">Gritty Budget Survival</option>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Target Video Runtime</label>
+              <select id="script-length" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600">
+                <option value="8–10 minutes">8–10 minutes (Tight Sprint)</option>
+                <option value="12–15 minutes" selected>12–15 minutes (Standard)</option>
+                <option value="18–22 minutes">18–22 minutes (Deep Dive)</option>
               </select>
             </div>
           </div>
+          <div class="flex items-center gap-2.5">
+            <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-stone-200 transition cursor-pointer">
+              Copy Markdown
+            </button>
+            <button id="script-btn" onclick="generateScript()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+              Generate Retention Script
+            </button>
+          </div>
+        </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Host Facial Expression</label>
-            <input id="thumb-emotion" type="text" value="wide-eyed disbelief" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 transition" />
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              <button type="button" onclick="setEmotion('wide-eyed disbelief')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">😲 Disbelief</button>
-              <button type="button" onclick="setEmotion('smug victorious grin')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">😏 Smug Win</button>
-              <button type="button" onclick="setEmotion('exhausted sprint panic')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">🥵 Sprint Panic</button>
-              <button type="button" onclick="setEmotion('sceptical raised eyebrow')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">🤨 Sceptical</button>
+        <div id="script-status" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60 text-stone-500 text-sm">
+          Lock a concept in <strong class="text-stone-900">1. Ideation</strong> (or open one from <strong class="text-stone-900">Saved Projects</strong>), then click <strong class="text-stone-900">Generate Retention Script</strong>.
+        </div>
+
+        <div id="script-output" class="hidden space-y-8">
+          <!-- Editorial Production Rundown -->
+          <div class="atelier-card rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Production Rundown</h3>
+              <span class="text-xs font-medium text-stone-500">Hook → Stakes → Escalation → Payoff</span>
             </div>
+            <div id="beats-list" class="divide-y divide-stone-200/80"></div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Extra Angle Photos (optional)</label>
-            <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
-          </div>
-
-          <button id="thumb-btn" type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 disabled:opacity-50 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
-            Render Cinematic Thumbnail
-          </button>
-        </form>
-
-        <!-- Right Preview & Simulated YouTube Feed Card -->
-        <div class="lg:col-span-7 bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Live YouTube Feed Preview</span>
-              <a id="thumb-download" download="youtube-thumbnail.png" target="_blank" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                Download 16:9 PNG
-              </a>
-            </div>
-
-            <div class="max-w-xl mx-auto">
-              <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center">
-                <div id="thumb-status" class="text-sm text-zinc-400 text-center px-6">
-                  Click <strong class="text-white">Render Cinematic Thumbnail</strong> to generate a 16:9 mockup using your default portrait.
-                </div>
-                <img id="thumb-preview" class="hidden w-full h-full object-cover" alt="Generated Thumbnail" />
-                <span id="yt-duration-badge" class="hidden absolute bottom-2.5 right-2.5 bg-black/85 text-white text-xs font-bold px-1.5 py-0.5 rounded">
-                  14:28
-                </span>
+          <!-- Interactive Field Shot List -->
+          <div class="atelier-card rounded-2xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-base font-extrabold text-stone-900">On-Location Field Shot List</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Tick off shots on your phone while filming—progress syncs automatically.</p>
               </div>
-
-              <div id="yt-feed-meta" class="hidden flex items-start gap-3 mt-3.5 px-1">
-                <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0 mt-0.5" alt="Channel Avatar" />
-                <div>
-                  <h4 id="yt-preview-title" class="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">
-                    Your Locked Video Title Appears Here
-                  </h4>
-                  <p class="text-xs text-zinc-400 mt-1">Your Travel Channel • 142K views • 2 hours ago</p>
+              <div class="flex items-center gap-3">
+                <div class="w-32 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+                  <div id="shot-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
+                <span id="shot-progress-text" class="text-xs font-bold text-stone-700">0 / 0</span>
               </div>
             </div>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
-            <span>Rendered thumbnails automatically attach to your active cloud project when signed in.</span>
+            <div id="shotlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 3: SCRIPT & SHOT LIST -->
-    <section id="view-script" class="hidden">
-      <div class="bg-zinc-900/80 p-5 rounded-2xl border border-zinc-800/90 shadow-xl mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
+      <!-- =================================================================== -->
+      <!-- TAB 4: SAVED PROJECTS LIBRARY                                       -->
+      <!-- =================================================================== -->
+      <section id="view-projects" class="hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Target Video Length</label>
-            <select id="script-length" class="bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-red-500">
-              <option value="8–10 minutes">8–10 minutes (Tight Sprint)</option>
-              <option value="12–15 minutes" selected>12–15 minutes (Standard)</option>
-              <option value="18–22 minutes">18–22 minutes (Deep Dive)</option>
-            </select>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Production Pipeline</h2>
+            <p class="text-sm text-stone-500 mt-1">All your locked pitches, rendered thumbnails, scripts, and shot lists synced in Supabase.</p>
           </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-zinc-700 transition cursor-pointer">
-            Copy Markdown
-          </button>
-          <button id="script-btn" onclick="generateScript()" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
-            Generate Retention Script
+          <button onclick="loadProjects()" class="self-start sm:self-auto bg-white hover:bg-stone-50 text-xs font-bold text-stone-700 px-4 py-2.5 rounded-xl border border-stone-300 shadow-xs transition cursor-pointer">
+            ↻ Refresh Library
           </button>
         </div>
-      </div>
 
-      <div id="script-status" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 text-zinc-400 text-sm">
-        Lock a concept in <strong class="text-white">1. Ideation</strong> (or load one from <strong class="text-white">Saved Projects</strong>), then click <strong class="text-white">Generate Retention Script</strong>.
-      </div>
+        <div id="projects-empty" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60">
+          <p class="text-sm text-stone-500">No saved videos yet. Lock a pitch in <strong class="text-stone-900">1. Ideation</strong> to start your first project.</p>
+        </div>
 
-      <div id="script-output" class="hidden space-y-8">
-        <div class="bg-zinc-900/80 rounded-2xl border border-zinc-800/90 shadow-xl overflow-hidden">
-          <div class="px-5 py-4 border-b border-zinc-800 bg-zinc-900 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">Two-Column Production Script</h3>
-            <span class="text-xs text-zinc-400">Hook → Stakes → Escalation → Payoff</span>
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: CHANNEL BIBLE                                                -->
+      <!-- =================================================================== -->
+      <section id="view-bible" class="hidden">
+        <div class="mb-6">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible</h2>
+          <p class="text-sm text-stone-500 mt-1">Your persistent voice, audience profile, and creative guardrails injected into every AI prompt.</p>
+        </div>
+
+        <div class="atelier-card p-6 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">System Persona &amp; Style Rules</span>
+            <span id="bible-saved" class="text-xs font-bold text-emerald-600 opacity-0 transition-opacity">✓ Synced to Cloud</span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-zinc-950/70 text-[11px] font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
-                <tr>
-                  <th class="px-4 py-3.5 w-32">Beat / Time</th>
-                  <th class="px-4 py-3.5 w-1/2">Spoken Dialogue / A-Roll</th>
-                  <th class="px-4 py-3.5">Visuals, B-Roll &amp; Pattern Interrupts</th>
-                </tr>
-              </thead>
-              <tbody id="beats-body" class="divide-y divide-zinc-800/80"></tbody>
-            </table>
+          <textarea id="bible-input" rows="10" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-4 text-sm text-stone-900 leading-relaxed focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
+          <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches and scripts.</p>
+            <button onclick="saveBible()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+              Save Channel Bible
+            </button>
           </div>
         </div>
-
-        <div class="bg-zinc-900/80 rounded-2xl border border-zinc-800/90 shadow-xl p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-bold text-white">On-Location Field Shot List</h3>
-            <span class="text-xs text-zinc-400">Checkboxes sync to the cloud while filming</span>
-          </div>
-          <div id="shotlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: SAVED PROJECTS LIBRARY -->
-    <section id="view-projects" class="hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h2 class="text-lg font-bold text-white">Saved Video Pipeline</h2>
-          <p class="text-xs text-zinc-400 mt-0.5">All locked ideas, rendered thumbnails, scripts, and shot lists synced across your devices.</p>
-        </div>
-        <button onclick="loadProjects()" class="self-start sm:self-auto bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white px-3.5 py-2 rounded-xl border border-zinc-700 transition cursor-pointer">
-          ↻ Refresh Library
-        </button>
-      </div>
-
-      <div id="projects-empty" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
-        <p class="text-sm text-zinc-400">Sign in via the top-right <strong class="text-white">Cloud Sync</strong> button and lock an idea in Tab 1 to build your project library.</p>
-      </div>
-
-      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- TAB 5: CHANNEL BIBLE -->
-    <section id="view-bible" class="hidden">
-      <div class="bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-lg font-bold text-white">Channel Bible (Global System Persona)</h2>
-            <p class="text-xs text-zinc-400 mt-0.5">Injected automatically into every ideation and script generation call.</p>
-          </div>
-          <span id="bible-saved" class="text-xs font-semibold text-emerald-400 opacity-0 transition-opacity">✓ Saved</span>
-        </div>
-        <textarea id="bible-input" rows="10" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl p-4 text-sm text-zinc-200 leading-relaxed focus:outline-none focus:border-red-500 transition"></textarea>
-        <div class="mt-4 flex justify-end">
-          <button onclick="saveBible()" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
-            Save Channel Bible
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Supabase Auth Modal -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-white">Cloud Sync Account</h3>
-        <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
-      </div>
-
-      <!-- Signed Out Form -->
-      <form id="login-form" class="space-y-4">
-        <p class="text-xs text-zinc-400 leading-relaxed">Sign in with your Supabase creator account to sync projects, thumbnails, and shot lists across desktop and mobile.</p>
-        <div>
-          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Email</label>
-          <input id="auth-email" type="email" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Password</label>
-          <input id="auth-password" type="password" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
-        </div>
-        <p id="auth-error" class="hidden text-xs text-red-400"></p>
-        <button id="login-submit-btn" type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold text-sm py-2.5 rounded-xl transition cursor-pointer">
-          Sign In to Cloud
-        </button>
-      </form>
-
-      <!-- Signed In View -->
-      <div id="signed-in-box" class="hidden space-y-4">
-        <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300">
-          Connected as <strong id="signed-in-email" class="text-white"></strong>
-        </div>
-        <button onclick="signOutUser()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
-          Sign Out
-        </button>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -412,11 +536,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     let checkedShots = JSON.parse(localStorage.getItem("checked_shots") || "[]");
     let projectsCache = {};
     let defaultPhotoAvailable = true;
+    let isMobilePreview = false;
 
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
     switchTab("ideate");
-    renderLockedBanner();
     initAuth();
 
     function escapeHtml(str) {
@@ -427,10 +551,16 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         .replace(/"/g, "&quot;");
     }
 
+    function applyIdeaPreset(cat, dest, budg) {
+      document.getElementById("category").value = cat;
+      document.getElementById("destination").value = dest;
+      document.getElementById("budget").value = budg;
+    }
+
     function handleMissingDefaultPhoto() {
       defaultPhotoAvailable = false;
       document.getElementById("default-host-img").classList.add("hidden");
-      document.getElementById("host-badge").innerHTML = `<span class="text-amber-400">Upload Craig.jpg to repo root</span>`;
+      document.getElementById("host-badge").innerHTML = `<span class="text-amber-700">Upload Craig.jpg to repo root</span>`;
       document.getElementById("host-subtext").textContent = "Place Craig.jpg next to index.html to auto-load your portrait";
     }
 
@@ -438,59 +568,55 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("thumb-emotion").value = val;
     }
 
-    // --- SUPABASE AUTH & CLOUD SYNC ---
+    function toggleMobilePreview() {
+      isMobilePreview = !isMobilePreview;
+      const wrap = document.getElementById("yt-card-wrapper");
+      const btn = document.getElementById("mobile-zoom-btn");
+      if (isMobilePreview) {
+        wrap.classList.remove("max-w-xl");
+        wrap.classList.add("max-w-[260px]");
+        btn.textContent = "🖥️ Desktop Feed Size";
+      } else {
+        wrap.classList.remove("max-w-[260px]");
+        wrap.classList.add("max-w-xl");
+        btn.textContent = "📱 Test Mobile Feed Size";
+      }
+    }
+
+    // --- STRICT AUTHENTICATION GATE ---
     async function initAuth() {
       if (!sb) {
-        updateAuthUI(null);
+        document.getElementById("auth-loading").classList.add("hidden");
+        document.getElementById("auth-gate").classList.remove("hidden");
+        document.getElementById("config-warning").classList.remove("hidden");
         return;
       }
+
       const { data: { session } } = await sb.auth.getSession();
-      handleSessionChange(session);
-      sb.auth.onAuthStateChange((_event, session) => handleSessionChange(session));
+      await handleSessionChange(session);
+      sb.auth.onAuthStateChange((_event, nextSession) => handleSessionChange(nextSession));
     }
 
     async function handleSessionChange(session) {
       currentUser = session?.user || null;
-      updateAuthUI(currentUser);
-      if (currentUser) {
-        await loadCloudBible();
-        await loadProjects();
-      }
-    }
+      document.getElementById("auth-loading").classList.add("hidden");
 
-    function updateAuthUI(user) {
-      document.querySelectorAll(".auth-dot").forEach((dot) => {
-        dot.className = user
-          ? "auth-dot w-2 h-2 rounded-full bg-emerald-400"
-          : "auth-dot w-2 h-2 rounded-full bg-amber-400";
-      });
-      document.querySelectorAll(".auth-label").forEach((lbl) => {
-        lbl.textContent = user ? "Cloud Synced" : isSupabaseConfigured ? "Sign In" : "Local Mode";
-      });
-      document.getElementById("sync-status-text").textContent =
-        user && activeProjectId ? "• Synced to Supabase" : "• Saved locally";
-    }
-
-    function openAuthModal() {
-      if (!sb) {
-        alert("Paste your SUPABASE_URL and SUPABASE_ANON_KEY at the top of the script tag in index.html first.");
+      if (!currentUser) {
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("auth-gate").classList.remove("hidden");
         return;
       }
-      document.getElementById("auth-error").classList.add("hidden");
-      document.getElementById("login-form").classList.toggle("hidden", !!currentUser);
-      document.getElementById("signed-in-box").classList.toggle("hidden", !currentUser);
-      if (currentUser) {
-        document.getElementById("signed-in-email").textContent = currentUser.email;
-      }
-      document.getElementById("auth-modal").classList.remove("hidden");
-    }
 
-    function closeAuthModal() {
-      document.getElementById("auth-modal").classList.add("hidden");
+      document.getElementById("auth-gate").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      renderLockedBanner();
+      await loadCloudBible();
+      await loadProjects();
     }
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!sb) return;
       const btn = document.getElementById("login-submit-btn");
       const errEl = document.getElementById("auth-error");
       btn.disabled = true;
@@ -503,21 +629,19 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       });
 
       btn.disabled = false;
-      btn.textContent = "Sign In to Cloud";
+      btn.textContent = "Unlock Creator Studio →";
 
       if (error) {
         errEl.textContent = error.message;
         errEl.classList.remove("hidden");
-      } else {
-        closeAuthModal();
       }
     });
 
     async function signOutUser() {
       if (sb) await sb.auth.signOut();
-      closeAuthModal();
     }
 
+    // --- CHANNEL BIBLE ---
     async function loadCloudBible() {
       if (!sb || !currentUser) return;
       const { data } = await sb
@@ -543,16 +667,13 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           channel_bible: text,
           updated_at: new Date().toISOString()
         });
-        badge.textContent = "✓ Saved to Cloud";
-      } else {
-        badge.textContent = "✓ Saved locally";
       }
 
       badge.classList.remove("opacity-0");
       setTimeout(() => badge.classList.add("opacity-0"), 2000);
     }
 
-    // --- NAVIGATION & HELPERS ---
+    // --- NAVIGATION & API HELPER ---
     async function postJson(url, payload) {
       const res = await fetch(url, {
         method: "POST",
@@ -574,20 +695,26 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       ["ideate", "thumbnail", "script", "projects", "bible"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = t === tab
-          ? "tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-red-600 text-white shadow-md shadow-red-600/25 transition cursor-pointer"
-          : "tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition cursor-pointer";
+        const num = btn.querySelector(".step-num");
+        if (t === tab) {
+          btn.className = "tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
+          if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-red-600 text-white";
+        } else {
+          btn.className = "tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
+          if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-stone-200/80 text-stone-600";
+        }
       });
       if (tab === "projects" && currentUser) loadProjects();
     }
 
-    // --- PACKAGING & CLOUD PROJECT STATE ---
+    // --- ACTIVE PROJECT & PACKAGING ---
     async function lockPackagingByIndex(idx) {
       const idea = lastIdeasBatch[idx];
       if (!idea) return;
 
       activeProjectId = null;
       localStorage.removeItem("active_project_id");
+      localStorage.removeItem("active_thumb_url");
       checkedShots = [];
       localStorage.setItem("checked_shots", "[]");
       localStorage.setItem("locked_packaging", JSON.stringify(idea));
@@ -620,6 +747,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       activeProjectId = null;
       localStorage.removeItem("active_project_id");
       localStorage.removeItem("locked_packaging");
+      localStorage.removeItem("active_thumb_url");
       localStorage.setItem("checked_shots", "[]");
       checkedShots = [];
       renderLockedBanner();
@@ -633,12 +761,20 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         return;
       }
       const idea = JSON.parse(saved);
+      const thumbUrl = localStorage.getItem("active_thumb_url");
       document.getElementById("locked-title").textContent = idea.title;
       document.getElementById("yt-preview-title").textContent = idea.title;
       document.getElementById("thumb-scene").value = idea.thumbnail_visual || "";
       document.getElementById("thumb-text").value = idea.thumbnail_text || "";
-      document.getElementById("sync-status-text").textContent =
-        currentUser && activeProjectId ? "• Synced to Supabase" : "• Saved locally";
+
+      const thumbWrap = document.getElementById("banner-thumb-wrap");
+      if (thumbUrl) {
+        document.getElementById("banner-thumb-img").src = thumbUrl;
+        thumbWrap.classList.remove("hidden");
+      } else {
+        thumbWrap.classList.add("hidden");
+      }
+
       banner.classList.remove("hidden");
     }
 
@@ -651,11 +787,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const grid = document.getElementById("results-grid");
 
       btn.disabled = true;
-      btn.textContent = "Generating...";
+      btn.textContent = "Pitching...";
       emptyBox.classList.add("hidden");
       grid.innerHTML = "";
       statusBox.classList.remove("hidden");
-      statusBox.textContent = "Crafting 3 high-CTR travel concepts...";
+      statusBox.textContent = "Crafting 3 high-CTR travel concepts tailored to your Channel Bible...";
 
       try {
         const data = await postJson("/api/ideate", {
@@ -668,33 +804,36 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         lastIdeasBatch = data.ideas || [];
         statusBox.classList.add("hidden");
         grid.innerHTML = lastIdeasBatch.map((idea, idx) => `
-          <article class="bg-zinc-900/85 border border-zinc-800 rounded-2xl p-6 hover:border-zinc-700 shadow-lg transition">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+          <article class="atelier-card rounded-2xl p-6 sm:p-7 hover:border-stone-300 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">High-CTR Pitch</span>
-                <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug mt-0.5">${escapeHtml(idea.title)}</h3>
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">Concept Pitch #${idx + 1}</span>
+                <h3 class="font-editorial text-xl sm:text-2xl font-bold text-stone-900 leading-snug mt-1.5">${escapeHtml(idea.title)}</h3>
               </div>
               <button onclick="lockPackagingByIndex(${idx})"
-                class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                Lock &amp; Save ✓
+                class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                Lock &amp; Save Project ✓
               </button>
             </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800/90">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Thumbnail Art Direction</span>
-                <p class="text-zinc-300 mt-1.5 leading-relaxed">${escapeHtml(idea.thumbnail_visual)}</p>
-                <div class="mt-2.5 inline-block bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded-md text-xs text-amber-300 font-bold">
-                  TEXT: "${escapeHtml(idea.thumbnail_text || "NONE")}"
+              <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Thumbnail Art Direction</span>
+                <p class="text-stone-700 mt-1.5 leading-relaxed">${escapeHtml(idea.thumbnail_visual)}</p>
+                <div class="mt-3 inline-block bg-white border border-amber-300 px-3 py-1 rounded-lg text-xs text-amber-900 font-extrabold tracking-wide">
+                  OVERLAY: "${escapeHtml(idea.thumbnail_text || "NONE")}"
                 </div>
               </div>
-              <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800/90">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">0–30s Hook &amp; Stakes</span>
-                <p class="text-zinc-300 mt-1.5 leading-relaxed">${escapeHtml(idea.hook_premise)}</p>
-                <p class="text-xs text-zinc-400 mt-2.5"><strong class="text-zinc-200">Stakes:</strong> ${escapeHtml(idea.stakes)}</p>
+
+              <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">0–30s Hook &amp; Stakes</span>
+                <p class="text-stone-700 mt-1.5 leading-relaxed">${escapeHtml(idea.hook_premise)}</p>
+                <p class="text-xs text-stone-600 mt-2.5"><strong class="text-stone-900">Stakes:</strong> ${escapeHtml(idea.stakes)}</p>
               </div>
             </div>
-            <div class="mt-4 pt-3.5 border-t border-zinc-800/80 text-xs text-zinc-400 flex items-center gap-2">
-              <span class="text-emerald-400 font-bold">Logistics:</span>
+
+            <div class="mt-4 pt-3.5 border-t border-stone-100 text-xs text-stone-600 flex items-start gap-2">
+              <span class="text-emerald-700 font-bold shrink-0">✓ Logistics Check:</span>
               <span>${escapeHtml(idea.logistics_check)}</span>
             </div>
           </article>
@@ -703,7 +842,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         statusBox.textContent = `Error: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate Ideas";
+        btn.textContent = "Pitch Ideas";
       }
     });
 
@@ -779,7 +918,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
         showThumbnailPreview(data.image);
 
-        // Upload PNG to Supabase Storage & attach to project if signed in
         if (sb && currentUser) {
           const blob = await (await fetch(data.image)).blob();
           const path = `${currentUser.id}/${Date.now()}.png`;
@@ -791,6 +929,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
             const { data: urlData } = sb.storage.from("thumbnails").getPublicUrl(path);
             const publicUrl = urlData.publicUrl;
             document.getElementById("thumb-download").href = publicUrl;
+            localStorage.setItem("active_thumb_url", publicUrl);
 
             if (activeProjectId) {
               await sb.from("projects").update({
@@ -811,9 +950,9 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
               if (newProj) {
                 activeProjectId = newProj.id;
                 localStorage.setItem("active_project_id", newProj.id);
-                renderLockedBanner();
               }
             }
+            renderLockedBanner();
             loadProjects();
           }
         }
@@ -826,28 +965,47 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     });
 
     // --- TAB 3: SCRIPT & SHOT LIST ---
+    function updateShotProgress() {
+      if (!lastScriptData?.field_shot_list) return;
+      let total = 0;
+      lastScriptData.field_shot_list.forEach((loc) => (total += (loc.shots || []).length));
+      const done = checkedShots.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("shot-progress-bar").style.width = `${pct}%`;
+      document.getElementById("shot-progress-text").textContent = `${done} / ${total}`;
+    }
+
     function renderScriptOutput(data) {
       lastScriptData = data;
-      document.getElementById("beats-body").innerHTML = (data.beats || []).map((b) => `
-        <tr class="align-top hover:bg-zinc-950/40 transition">
-          <td class="px-4 py-4 font-mono text-xs text-red-400">
-            <div class="font-bold">${escapeHtml(b.timestamp_target)}</div>
-            <div class="text-zinc-300 font-sans font-bold mt-1">${escapeHtml(b.section_name)}</div>
-          </td>
-          <td class="px-4 py-4 text-zinc-200 whitespace-pre-line leading-relaxed">${escapeHtml(b.spoken_dialogue)}</td>
-          <td class="px-4 py-4 text-zinc-300 space-y-2.5">
-            <div><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Visual:</span> ${escapeHtml(b.visual_cue)}</div>
-            <div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-800/50 px-3 py-2 rounded-lg">
-              <strong>Pattern Interrupt:</strong> ${escapeHtml(b.pattern_interrupt)}
+      document.getElementById("beats-list").innerHTML = (data.beats || []).map((b) => `
+        <div class="p-6 hover:bg-stone-50/70 transition grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-2">
+            <span class="inline-block font-mono text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
+              ${escapeHtml(b.timestamp_target)}
+            </span>
+            <h4 class="text-sm font-extrabold text-stone-900 mt-2">${escapeHtml(b.section_name)}</h4>
+          </div>
+
+          <div class="lg:col-span-5 text-sm text-stone-800 whitespace-pre-line leading-relaxed">
+            ${escapeHtml(b.spoken_dialogue)}
+          </div>
+
+          <div class="lg:col-span-5 space-y-2.5 text-sm">
+            <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 text-stone-700">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">Camera &amp; B-Roll</span>
+              ${escapeHtml(b.visual_cue)}
             </div>
-          </td>
-        </tr>
+            <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-xl">
+              <strong>⚡ Pattern Interrupt:</strong> ${escapeHtml(b.pattern_interrupt)}
+            </div>
+          </div>
+        </div>
       `).join("");
 
       document.getElementById("shotlist-grid").innerHTML = (data.field_shot_list || []).map((loc, locIdx) => `
-        <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">${escapeHtml(loc.location)}</h4>
-          <ul class="space-y-2 text-sm text-zinc-300">
+        <div class="bg-stone-50/90 p-4 rounded-xl border border-stone-200">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-3">${escapeHtml(loc.location)}</h4>
+          <ul class="space-y-2 text-sm text-stone-700">
             ${(loc.shots || []).map((s, shotIdx) => {
               const key = `${locIdx}-${shotIdx}`;
               const isChecked = checkedShots.includes(key);
@@ -855,8 +1013,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
                 <li>
                   <label class="flex items-start gap-2.5 cursor-pointer select-none group">
                     <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleShot('${key}')"
-                      class="mt-1 rounded border-zinc-700 bg-zinc-900 text-red-600 focus:ring-red-500" />
-                    <span class="group-has-[:checked]:line-through group-has-[:checked]:text-zinc-500 transition">${escapeHtml(s)}</span>
+                      class="mt-1 rounded border-stone-300 text-red-600 focus:ring-red-500" />
+                    <span class="group-has-[:checked]:line-through group-has-[:checked]:text-stone-400 transition">${escapeHtml(s)}</span>
                   </label>
                 </li>
               `;
@@ -865,6 +1023,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         </div>
       `).join("");
 
+      updateShotProgress();
       document.getElementById("script-status").classList.add("hidden");
       document.getElementById("script-output").classList.remove("hidden");
       document.getElementById("copy-script-btn").classList.remove("hidden");
@@ -877,6 +1036,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         checkedShots.push(key);
       }
       localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+      updateShotProgress();
 
       if (sb && currentUser && activeProjectId) {
         await sb.from("projects").update({
@@ -935,7 +1095,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     function copyScriptMarkdown() {
       if (!lastScriptData) return;
       const idea = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
-      let md = `# ${idea.title || "Travel Video Script"}\n\n## Production Script\n\n`;
+      let md = `# ${idea.title || "Travel Video Script"}\n\n## Production Rundown\n\n`;
       (lastScriptData.beats || []).forEach((b) => {
         md += `### ${b.timestamp_target} — ${b.section_name}\n**Spoken:** ${b.spoken_dialogue}\n**Visual:** ${b.visual_cue}\n**Pattern Interrupt:** ${b.pattern_interrupt}\n\n`;
       });
@@ -971,34 +1131,34 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("projects-grid").innerHTML = list.map((p) => {
         const statusLabel = p.script_data ? "Scripted" : p.thumbnail_url ? "Thumbnail Ready" : "Packaging Locked";
         const statusColor = p.script_data
-          ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/25"
+          ? "text-emerald-800 bg-emerald-50 border-emerald-200"
           : p.thumbnail_url
-          ? "text-amber-300 bg-amber-500/10 border-amber-500/25"
-          : "text-indigo-300 bg-indigo-500/10 border-indigo-500/25";
+          ? "text-amber-800 bg-amber-50 border-amber-200"
+          : "text-indigo-800 bg-indigo-50 border-indigo-200";
 
         return `
-          <article class="bg-zinc-900/85 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg hover:border-zinc-700 transition">
+          <article class="atelier-card rounded-2xl overflow-hidden flex flex-col justify-between hover:border-stone-300 transition">
             <div>
-              <div class="aspect-video bg-zinc-950 border-b border-zinc-800 relative flex items-center justify-center overflow-hidden">
+              <div class="aspect-video bg-stone-100 border-b border-stone-200 relative flex items-center justify-center overflow-hidden">
                 ${
                   p.thumbnail_url
                     ? `<img src="${escapeHtml(p.thumbnail_url)}" class="w-full h-full object-cover" alt="Thumbnail" />`
-                    : `<span class="text-xs text-zinc-600 font-medium">No thumbnail rendered yet</span>`
+                    : `<span class="text-xs text-stone-400 font-semibold">No thumbnail rendered yet</span>`
                 }
-                <span class="absolute top-2.5 left-2.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${statusColor}">
+                <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${statusColor}">
                   ${statusLabel}
                 </span>
               </div>
-              <div class="p-4">
-                <h3 class="text-base font-bold text-white leading-snug line-clamp-2">${escapeHtml(p.title)}</h3>
-                <p class="text-xs text-zinc-500 mt-1.5">${escapeHtml(p.category || "Travel Video")} • Updated ${new Date(p.updated_at).toLocaleDateString("en-GB")}</p>
+              <div class="p-5">
+                <h3 class="font-editorial text-lg font-bold text-stone-900 leading-snug line-clamp-2">${escapeHtml(p.title)}</h3>
+                <p class="text-xs text-stone-500 mt-1.5">${escapeHtml(p.category || "Travel Video")} • Updated ${new Date(p.updated_at).toLocaleDateString("en-GB")}</p>
               </div>
             </div>
-            <div class="px-4 pb-4 pt-2 flex items-center gap-2">
-              <button onclick="openProject('${p.id}')" class="flex-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2 px-3 rounded-xl transition cursor-pointer">
+            <div class="px-5 pb-5 pt-1 flex items-center gap-2">
+              <button onclick="openProject('${p.id}')" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
                 Open in Studio
               </button>
-              <button onclick="deleteProject('${p.id}')" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-red-400 text-xs font-semibold py-2 px-3 rounded-xl transition cursor-pointer">
+              <button onclick="deleteProject('${p.id}')" class="bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-600 border border-stone-200 hover:border-red-200 text-xs font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
                 Delete
               </button>
             </div>
@@ -1014,6 +1174,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       activeProjectId = p.id;
       localStorage.setItem("active_project_id", p.id);
       localStorage.setItem("locked_packaging", JSON.stringify(p.packaging || { title: p.title }));
+      if (p.thumbnail_url) {
+        localStorage.setItem("active_thumb_url", p.thumbnail_url);
+      } else {
+        localStorage.removeItem("active_thumb_url");
+      }
       checkedShots = Array.isArray(p.checked_shots) ? p.checked_shots : [];
       localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
 
@@ -1042,6 +1207,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     async function deleteProject(id) {
       if (!sb || !currentUser) return;
+      if (!confirm("Delete this saved video project?")) return;
       await sb.from("projects").delete().eq("id", id);
       if (activeProjectId === id) clearLocked();
       loadProjects();
