@@ -9,7 +9,11 @@ export default async (req) => {
       throw new Error("GEMINI_API_KEY is missing in Netlify environment variables.");
     }
 
-    const { channelBible, packaging, targetLength } = await req.json();
+    const { channelBible, packaging, targetLength, creativeDirection } = await req.json();
+    const activeDirection =
+      creativeDirection ||
+      packaging.creative_direction ||
+      "Engaging, authentic travel storytelling with strong pacing";
 
     const systemInstruction = `
 You are a master YouTube travel scriptwriter focused on Average View Duration (AVD).
@@ -17,20 +21,23 @@ You are a master YouTube travel scriptwriter focused on Average View Duration (A
 CHANNEL BIBLE:
 ${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
 
-RETENTION RULES:
-1. STRUCTURE: Break the video into 7–8 high-impact narrative beats (0:00 Hook, Stakes & Rules, Act 1 Departure, Midpoint Twist, Act 2 Setback, Climax, Final Cost & Payoff).
-2. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish the stakes within 15 seconds.
-3. CONCISE & FILMABLE: Write 2–4 punchy, natural spoken sentences or A-roll talking points per beat (no long history lectures). Keep visual cues and pattern interrupts crisp (1 sentence each).
-4. SHOT LIST: Group 3–4 essential shots per location across 3–4 key locations.
-5. Use British English spelling.
+RETENTION & DIRECTION RULES:
+1. CREATIVE DIRECTION: Honour the requested Format and Creative Direction throughout the script—adapt your pacing, tone, and storytelling style to match (e.g., investigative and punchy for challenges, observational and immersive for luxury reviews or slow rail journeys, practical and structured for destination guides).
+2. STRUCTURE: Break the video into 7–8 high-impact narrative beats (0:00 Hook, Setup & Promise, Act 1 Arrival/Departure, Midpoint Discovery/Twist, Act 2 Escalation/Deep Dive, Climax/Highlight, Final Verdict & Payoff).
+3. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish why the viewer should stay within 15 seconds.
+4. CONCISE & FILMABLE: Write 2–4 punchy, natural spoken sentences or A-roll talking points per beat (no dry Wikipedia lectures). Keep visual cues and pattern interrupts crisp (1 sentence each).
+5. SHOT LIST: Group 3–4 essential shots per location across 3–4 key locations.
+6. Use British English spelling.
     `.trim();
 
     const userPrompt = `Write a retention beat sheet and field shot list for:
 - Title: ${packaging.title}
+- Format / Category: ${packaging.category || "Travel Video"}
+- Creative Direction & Angle: ${activeDirection}
 - Thumbnail Visual: ${packaging.thumbnail_visual}
 - Thumbnail Text: ${packaging.thumbnail_text || "None"}
 - Hook Premise: ${packaging.hook_premise}
-- Stakes: ${packaging.stakes}
+- Stakes / Core Tension: ${packaging.stakes}
 - Logistics Context: ${packaging.logistics_check}
 - Target Length: ${targetLength || "12–15 minutes"}`;
 
@@ -108,7 +115,6 @@ RETENTION RULES:
 
       lastError = geminiData.error?.message || `Gemini API error (${geminiRes.status})`;
 
-      // Automatically fall back to the next model on temporary 503 overload or 429 rate limit
       if (geminiRes.status === 503 || geminiRes.status === 429) {
         console.warn(`${model} unavailable (${geminiRes.status}), trying next model...`);
         continue;
