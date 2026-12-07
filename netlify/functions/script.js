@@ -16,11 +16,11 @@ CHANNEL BIBLE:
 ${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 RETENTION RULES:
-1. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res. Immediately pay off the thumbnail's visual promise and establish the stakes within 15 seconds.
-2. PACING: Introduce a mini-conflict, unexpected twist, or visual pattern interrupt (map animation, cost counter, on-screen graphic) every 45–60 seconds.
+1. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish the stakes within 15 seconds.
+2. PACING: Introduce a mini-conflict, twist, or visual pattern interrupt (map animation, cost counter, graphic) every 45–60 seconds.
 3. SHOW, DON'T BROCHURE: Cut Wikipedia-style history dumps. Anchor facts to personal reactions, sensory details, or dry humour.
-4. TWO-COLUMN OUTPUT: For every beat, pair the spoken dialogue (or tight A-roll talking points) with exact B-roll, audio, and graphic cues.
-5. SHOT LIST: Extract every required establishing shot, transit cutaway, and transition into a practical checklist grouped by location.
+4. TWO-COLUMN OUTPUT: Pair tight spoken dialogue / A-roll talking points with exact B-roll, audio, and graphic cues.
+5. SHOT LIST: Group required establishing shots, transit cutaways, and transitions by location.
 6. Use British English spelling and natural spoken cadence.
     `.trim();
 
@@ -34,7 +34,7 @@ RETENTION RULES:
 - Target Video Length: ${targetLength || "12–15 minutes"}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-4-hydrogen",
+      model: "gemini-3.8-flash",
       contents: userPrompt,
       config: {
         systemInstruction,

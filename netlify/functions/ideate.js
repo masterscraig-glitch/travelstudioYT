@@ -16,9 +16,9 @@ CHANNEL BIBLE:
 ${channelBible || "Dry British humour, fast-paced, sceptical of luxury hype, practical transit focus."}
 
 RULES:
-1. Use Google Search to quickly verify real-world logistics (flight routes, prices, or seasonal availability).
-2. Titles must be under 60 characters with a strong curiosity gap or high-stakes premise.
-3. Keep every field concise (1–2 crisp sentences max) so output stays fast and punchy.
+1. Titles must be under 60 characters with a strong curiosity gap or high-stakes premise.
+2. Keep every field concise (1–2 crisp sentences max) so output stays fast and punchy.
+3. Base routes, airports, and prices on realistic real-world travel logistics.
 4. Thumbnail concepts: max 3 visual elements and 0–3 words of text.
 5. Use British English spelling.
     `.trim();
@@ -29,11 +29,10 @@ RULES:
 - Budget / Constraint: ${budget || "Grounded real-world budget"}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-4-hydrogen",
+      model: "gemini-3.8-flash",
       contents: userPrompt,
       config: {
         systemInstruction,
-        tools: [{ googleSearch: {} }],
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
