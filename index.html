@@ -3,123 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Travel YouTube Studio — MVP</title>
+  <title>Travel Studio — YouTube Creator Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .studio-glow {
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(239, 68, 68, 0.14), transparent),
+        radial-gradient(ellipse 60% 35% at 85% 10%, rgba(99, 102, 241, 0.10), transparent);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+<body class="bg-zinc-950 text-zinc-100 min-h-screen antialiased studio-glow selection:bg-red-500/30 selection:text-red-200">
 
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <!-- Header -->
-    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800 pb-6 mb-8">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-white">Travel Studio <span class="text-indigo-400">MVP</span></h1>
-        <p class="text-sm text-slate-400 mt-1">Packaging-first YouTube production suite powered by Gemini AI Studio</p>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7">
+    <!-- Top Creator Studio Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-zinc-800/80 pb-6 mb-7">
+      <div class="flex items-center gap-3.5">
+        <!-- Crisp YouTube Play Emblem -->
+        <div class="w-11 h-8 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
+          <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Travel Studio</h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+              YouTube Creator Engine
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Packaging-first ideation, cinematic thumbnails &amp; high-retention scripts</p>
+        </div>
       </div>
-      <nav class="flex flex-wrap gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800">
-        <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">1. Ideation</button>
-        <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">2. Thumbnails</button>
-        <button id="tab-script" onclick="switchTab('script')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">3. Script &amp; Shot List</button>
-        <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn px-3.5 py-2 text-sm font-medium rounded-md transition">Channel Bible</button>
+
+      <!-- Navigation Pills -->
+      <nav class="flex flex-wrap gap-1.5 bg-zinc-900/90 p-1.5 rounded-xl border border-zinc-800 shadow-inner">
+        <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">1</span>
+          Ideation
+        </button>
+        <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">2</span>
+          Thumbnails
+        </button>
+        <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">3</span>
+          Script &amp; Shots
+        </button>
+        <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          Channel Bible
+        </button>
       </nav>
     </header>
 
-    <!-- Locked Packaging Banner -->
-    <div id="locked-banner" class="hidden mb-8 p-4 rounded-xl bg-emerald-950/50 border border-emerald-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Locked Packaging</span>
-        <p id="locked-title" class="text-base font-semibold text-white mt-0.5"></p>
+    <!-- Active Locked Packaging Bar -->
+    <div id="locked-banner" class="hidden mb-7 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-zinc-900/90 to-zinc-900/90 border border-emerald-700/50 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5 sm:mt-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Locked Video Packaging</span>
+            <span class="text-[11px] text-zinc-500">• Ready for production</span>
+          </div>
+          <p id="locked-title" class="text-base font-bold text-white mt-0.5"></p>
+        </div>
       </div>
-      <div class="flex items-center gap-3 shrink-0">
-        <button onclick="switchTab('thumbnail')" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-md transition">Build Thumbnail</button>
-        <button onclick="switchTab('script')" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md transition">Write Script</button>
-        <button onclick="clearLocked()" class="text-xs text-slate-400 hover:text-white underline">Clear</button>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="switchTab('thumbnail')" class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white px-3.5 py-2 rounded-lg border border-zinc-700 transition cursor-pointer">
+          Design Thumbnail →
+        </button>
+        <button onclick="switchTab('script')" class="text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-lg shadow-md shadow-red-600/20 transition cursor-pointer">
+          Write Script →
+        </button>
+        <button onclick="clearLocked()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 underline cursor-pointer">Clear</button>
       </div>
     </div>
 
     <!-- TAB 1: IDEATION ENGINE -->
     <section id="view-ideate">
-      <form id="ideate-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-900/70 p-5 rounded-xl border border-slate-800 mb-8">
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1.5">Travel Category</label>
-          <select id="category" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-            <option value="Time-Boxed / Transit Sprint">Time-Boxed / Transit Sprint</option>
-            <option value="Travel Challenge">Travel Challenge</option>
-            <option value="Luxury vs Budget Comparison">Luxury vs Budget Comparison</option>
-            <option value="Worst-Rated / I Tried The...">Worst-Rated / "I Tried The..."</option>
-            <option value="Points, Hacks & Arbitrage">Points, Hacks &amp; Arbitrage</option>
-            <option value="Overnight & Slow Travel">Overnight &amp; Slow Travel</option>
-            <option value="Expectation vs Reality">Expectation vs Reality</option>
+      <form id="ideate-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-zinc-900/75 backdrop-blur p-5 rounded-2xl border border-zinc-800/90 shadow-xl mb-8">
+        <div class="md:col-span-4">
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Format / Category</label>
+          <select id="category" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition">
+            <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
+            <option value="Travel Challenge">🎯 Travel Challenge</option>
+            <option value="Luxury vs Budget Comparison">⚖️ Luxury vs Budget Comparison</option>
+            <option value="Worst-Rated / I Tried The...">⭐ Worst-Rated / "I Tried The..."</option>
+            <option value="Points, Hacks & Arbitrage">💳 Points, Hacks &amp; Arbitrage</option>
+            <option value="Overnight & Slow Travel">🚆 Overnight &amp; Slow Travel</option>
+            <option value="Expectation vs Reality">📸 Expectation vs Reality</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1.5">Destination / Region</label>
-          <input id="destination" type="text" placeholder="e.g. Europe, Tokyo, UK" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Destination / Route</label>
+          <input id="destination" type="text" placeholder="e.g. Bulgaria, Tokyo, Europe" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1.5">Budget / Constraint</label>
-          <input id="budget" type="text" placeholder="e.g. Under £300, 60 hours" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Budget / Constraint</label>
+          <input id="budget" type="text" placeholder="e.g. Under £200, 60 hours" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition" />
         </div>
-        <div class="flex items-end">
-          <button id="generate-btn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition cursor-pointer">
-            Generate 3 Concepts
+        <div class="md:col-span-2 flex items-end">
+          <button id="generate-btn" type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 disabled:opacity-50 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
+            Generate Ideas
           </button>
         </div>
       </form>
 
-      <div id="status-box" class="hidden text-center py-12 text-slate-400 text-sm"></div>
+      <!-- Empty State Guide -->
+      <div id="ideate-empty" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
+        <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+        </div>
+        <h3 class="text-base font-bold text-white">Pitch Your Next High-CTR Travel Video</h3>
+        <p class="text-sm text-zinc-400 max-w-md mx-auto mt-1">Pick a proven YouTube format above, enter a destination or constraint, and lock in the strongest Title + Thumbnail hook before scripting.</p>
+      </div>
+
+      <div id="status-box" class="hidden text-center py-12 text-zinc-400 text-sm"></div>
       <div id="results-grid" class="grid grid-cols-1 gap-5"></div>
     </section>
 
     <!-- TAB 2: THUMBNAIL STUDIO -->
     <section id="view-thumbnail" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <form id="thumb-form" class="lg:col-span-5 bg-slate-900/70 p-6 rounded-xl border border-slate-800 space-y-4">
-          <h2 class="text-lg font-semibold text-white">Thumbnail Art Director</h2>
+        <!-- Left Controls -->
+        <form id="thumb-form" class="lg:col-span-5 bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Cinematic Thumbnail Studio</h2>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">16:9 2K Render</span>
+          </div>
+
+          <!-- Default Host Portrait Status Card -->
+          <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex items-center gap-3.5">
+            <img id="default-host-img" src="./Craig.jpg" alt="Default Host Portrait" onerror="handleMissingDefaultPhoto()" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-900" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span id="host-badge" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  Default Host Likeness Active
+                </span>
+              </div>
+              <p id="host-subtext" class="text-xs text-zinc-400 mt-0.5 truncate">Using Craig.jpg automatically (outfit adapts to scene)</p>
+            </div>
+          </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1.5">Scene Description</label>
-            <textarea id="thumb-scene" rows="4" required class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Lock an idea in Tab 1 or describe your thumbnail scene..."></textarea>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Scene &amp; Composition</label>
+            <textarea id="thumb-scene" rows="3" required class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-red-500 transition" placeholder="Lock an idea in Tab 1 or describe your thumbnail scene..."></textarea>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1.5">Text Overlay (0–3 words)</label>
-              <input id="thumb-text" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. £19 FLIGHT" />
+              <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Hero Text (0–3 words)</label>
+              <input id="thumb-text" type="text" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm font-bold text-white uppercase focus:outline-none focus:border-red-500 transition" placeholder="e.g. £75 TRAIN" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1.5">Presenter Expression</label>
-              <input id="thumb-emotion" type="text" value="exhausted disbelief" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Cinematic Look</label>
+              <select id="thumb-style" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 transition">
+                <option value="Blockbuster Travel Documentary">Blockbuster Documentary</option>
+                <option value="High-Stakes Transit Challenge">High-Stakes Challenge</option>
+                <option value="Ultra-Luxury Editorial">Ultra-Luxury Editorial</option>
+                <option value="Gritty Budget Survival">Gritty Budget Survival</option>
+              </select>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1.5">Face Reference Photos (optional, up to 3)</label>
-            <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer" />
-            <p class="text-[11px] text-slate-500 mt-1">Keep files under ~1MB each to stay within Netlify payload limits.</p>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Host Facial Expression</label>
+            <input id="thumb-emotion" type="text" value="wide-eyed disbelief" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500 transition" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" onclick="setEmotion('wide-eyed disbelief')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">😲 Disbelief</button>
+              <button type="button" onclick="setEmotion('smug victorious grin')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">😏 Smug Win</button>
+              <button type="button" onclick="setEmotion('exhausted sprint panic')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">🥵 Sprint Panic</button>
+              <button type="button" onclick="setEmotion('sceptical raised eyebrow')" class="text-[11px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md transition cursor-pointer">🤨 Sceptical</button>
+            </div>
           </div>
 
-          <button id="thumb-btn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition cursor-pointer">
-            Generate 16:9 Thumbnail
+          <div>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Extra Angle Photos (optional, overrides/adds to default)</label>
+            <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
+          </div>
+
+          <button id="thumb-btn" type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 disabled:opacity-50 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
+            Render Cinematic Thumbnail
           </button>
         </form>
 
-        <div class="lg:col-span-7 bg-slate-900/70 p-6 rounded-xl border border-slate-800 flex flex-col items-center justify-center min-h-[360px]">
-          <div id="thumb-status" class="text-sm text-slate-400 text-center">Your generated 16:9 thumbnail mockup will appear here.</div>
-          <img id="thumb-preview" class="hidden w-full rounded-lg border border-slate-700 shadow-lg" alt="Generated Thumbnail" />
-          <a id="thumb-download" download="thumbnail-mockup.png" class="hidden mt-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-            Download PNG
-          </a>
+        <!-- Right Preview & Simulated YouTube Feed Card -->
+        <div class="lg:col-span-7 bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Live YouTube Feed Preview</span>
+              <a id="thumb-download" download="youtube-thumbnail.png" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Download 16:9 PNG
+              </a>
+            </div>
+
+            <!-- Simulated YouTube Video Card -->
+            <div class="max-w-xl mx-auto">
+              <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center group">
+                <div id="thumb-status" class="text-sm text-zinc-400 text-center px-6">
+                  Click <strong class="text-white">Render Cinematic Thumbnail</strong> to generate a 16:9 mockup using your default portrait.
+                </div>
+                <img id="thumb-preview" class="hidden w-full h-full object-cover" alt="Generated Thumbnail" />
+                <!-- YouTube Duration Badge -->
+                <span id="yt-duration-badge" class="hidden absolute bottom-2.5 right-2.5 bg-black/85 text-white text-xs font-bold px-1.5 py-0.5 rounded">
+                  14:28
+                </span>
+              </div>
+
+              <!-- Simulated YouTube Metadata Row -->
+              <div id="yt-feed-meta" class="hidden flex items-start gap-3 mt-3.5 px-1">
+                <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0 mt-0.5" alt="Channel Avatar" />
+                <div>
+                  <h4 id="yt-preview-title" class="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">
+                    Your Locked Video Title Appears Here
+                  </h4>
+                  <p class="text-xs text-zinc-400 mt-1">Your Travel Channel • 142K views • 2 hours ago</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
+            <span>Tip: Check readability at small size—if the text pops at 50% zoom, it will win on mobile feeds.</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: SCRIPT & SHOT LIST -->
     <section id="view-script" class="hidden">
-      <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="bg-zinc-900/80 p-5 rounded-2xl border border-zinc-800/90 shadow-xl mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Target Video Length</label>
-            <select id="script-length" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Target Video Length</label>
+            <select id="script-length" class="bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-red-500">
               <option value="8–10 minutes">8–10 minutes (Tight Sprint)</option>
               <option value="12–15 minutes" selected>12–15 minutes (Standard)</option>
               <option value="18–22 minutes">18–22 minutes (Deep Dive)</option>
@@ -127,40 +258,46 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
-          <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium px-4 py-2.5 rounded-lg transition">
-            Copy as Markdown
+          <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-zinc-700 transition cursor-pointer">
+            Copy Markdown
           </button>
-          <button id="script-btn" onclick="generateScript()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition cursor-pointer">
+          <button id="script-btn" onclick="generateScript()" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
             Generate Retention Script
           </button>
         </div>
       </div>
 
-      <div id="script-status" class="text-center py-12 text-slate-400 text-sm">Lock a concept in Tab 1, then click "Generate Retention Script".</div>
+      <div id="script-status" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 text-zinc-400 text-sm">
+        Lock a concept in <strong class="text-white">1. Ideation</strong>, then click <strong class="text-white">Generate Retention Script</strong>.
+      </div>
 
       <div id="script-output" class="hidden space-y-8">
         <!-- Beats Table -->
-        <div class="bg-slate-900/70 rounded-xl border border-slate-800 overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-800 bg-slate-900">
-            <h3 class="text-sm font-semibold text-white">Two-Column Production Script</h3>
+        <div class="bg-zinc-900/80 rounded-2xl border border-zinc-800/90 shadow-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-800 bg-zinc-900 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Two-Column Production Script</h3>
+            <span class="text-xs text-zinc-400">Hook → Stakes → Escalation → Payoff</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-              <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+              <thead class="bg-zinc-950/70 text-[11px] font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
                 <tr>
-                  <th class="px-4 py-3 w-28">Time</th>
-                  <th class="px-4 py-3 w-1/2">Spoken Dialogue / A-Roll</th>
-                  <th class="px-4 py-3">Visuals, B-Roll &amp; Pattern Interrupts</th>
+                  <th class="px-4 py-3.5 w-32">Beat / Time</th>
+                  <th class="px-4 py-3.5 w-1/2">Spoken Dialogue / A-Roll</th>
+                  <th class="px-4 py-3.5">Visuals, B-Roll &amp; Pattern Interrupts</th>
                 </tr>
               </thead>
-              <tbody id="beats-body" class="divide-y divide-slate-800/80"></tbody>
+              <tbody id="beats-body" class="divide-y divide-zinc-800/80"></tbody>
             </table>
           </div>
         </div>
 
         <!-- Field Shot List -->
-        <div class="bg-slate-900/70 rounded-xl border border-slate-800 p-6">
-          <h3 class="text-sm font-semibold text-white mb-4">On-Location Field Shot List</h3>
+        <div class="bg-zinc-900/80 rounded-2xl border border-zinc-800/90 shadow-xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-white">On-Location Field Shot List</h3>
+            <span class="text-xs text-zinc-400">Tap shots to tick off while filming</span>
+          </div>
           <div id="shotlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </div>
@@ -168,17 +305,19 @@
 
     <!-- TAB 4: CHANNEL BIBLE -->
     <section id="view-bible" class="hidden">
-      <div class="bg-slate-900/70 p-6 rounded-xl border border-slate-800">
-        <div class="flex items-center justify-between mb-3">
+      <div class="bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white">Channel Bible (Global System Context)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Injected into every ideation and script API call.</p>
+            <h2 class="text-lg font-bold text-white">Channel Bible (Global System Persona)</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Injected automatically into every ideation and script generation call.</p>
           </div>
-          <span id="bible-saved" class="text-xs text-emerald-400 opacity-0 transition-opacity">Saved locally</span>
+          <span id="bible-saved" class="text-xs font-semibold text-emerald-400 opacity-0 transition-opacity">✓ Saved locally</span>
         </div>
-        <textarea id="bible-input" rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-4 text-sm text-slate-200 leading-relaxed focus:outline-none focus:border-indigo-500"></textarea>
+        <textarea id="bible-input" rows="10" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl p-4 text-sm text-zinc-200 leading-relaxed focus:outline-none focus:border-red-500 transition"></textarea>
         <div class="mt-4 flex justify-end">
-          <button onclick="saveBible()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">Save Channel Bible</button>
+          <button onclick="saveBible()" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-red-600/20 transition cursor-pointer">
+            Save Channel Bible
+          </button>
         </div>
       </div>
     </section>
@@ -191,11 +330,23 @@ STYLE: Fast-paced, transparent about costs, no fluff.
 BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
 
     let lastScriptData = null;
+    let defaultPhotoAvailable = true;
 
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
     switchTab("ideate");
     renderLockedBanner();
+
+    function handleMissingDefaultPhoto() {
+      defaultPhotoAvailable = false;
+      document.getElementById("default-host-img").classList.add("hidden");
+      document.getElementById("host-badge").innerHTML = `<span class="text-amber-400">Upload Craig.jpg to repo root</span>`;
+      document.getElementById("host-subtext").textContent = "Place Craig.jpg next to index.html to auto-load your portrait";
+    }
+
+    function setEmotion(val) {
+      document.getElementById("thumb-emotion").value = val;
+    }
 
     async function postJson(url, payload) {
       const res = await fetch(url, {
@@ -219,8 +370,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         btn.className = t === tab
-          ? "tab-btn px-3.5 py-2 text-sm font-medium rounded-md bg-indigo-600 text-white transition"
-          : "tab-btn px-3.5 py-2 text-sm font-medium rounded-md text-slate-400 hover:text-white transition";
+          ? "tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-red-600 text-white shadow-md shadow-red-600/25 transition cursor-pointer"
+          : "tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition cursor-pointer";
       });
     }
 
@@ -251,6 +402,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
       const idea = JSON.parse(saved);
       document.getElementById("locked-title").textContent = idea.title;
+      document.getElementById("yt-preview-title").textContent = idea.title;
       document.getElementById("thumb-scene").value = idea.thumbnail_visual || "";
       document.getElementById("thumb-text").value = idea.thumbnail_text || "";
       banner.classList.remove("hidden");
@@ -261,13 +413,15 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       e.preventDefault();
       const btn = document.getElementById("generate-btn");
       const statusBox = document.getElementById("status-box");
+      const emptyBox = document.getElementById("ideate-empty");
       const grid = document.getElementById("results-grid");
 
       btn.disabled = true;
-      btn.textContent = "Searching & Ideating...";
+      btn.textContent = "Generating...";
+      emptyBox.classList.add("hidden");
       grid.innerHTML = "";
       statusBox.classList.remove("hidden");
-      statusBox.textContent = "Checking live travel logistics with Google Search and generating 3 concepts...";
+      statusBox.textContent = "Crafting 3 high-CTR travel concepts...";
 
       try {
         const data = await postJson("/api/ideate", {
@@ -279,28 +433,34 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
         statusBox.classList.add("hidden");
         grid.innerHTML = (data.ideas || []).map((idea) => `
-          <article class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition">
+          <article class="bg-zinc-900/85 border border-zinc-800 rounded-2xl p-6 hover:border-zinc-700 shadow-lg transition">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-              <h3 class="text-lg font-bold text-white leading-snug">${idea.title}</h3>
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">High-CTR Pitch</span>
+                <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug mt-0.5">${idea.title}</h3>
+              </div>
               <button onclick='lockPackaging(${JSON.stringify(idea).replace(/'/g, "&#39;")})'
-                class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
-                Lock Packaging
+                class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                Lock Packaging ✓
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div class="bg-slate-950/70 p-3.5 rounded-lg border border-slate-800/80">
-                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Thumbnail Concept</span>
-                <p class="text-slate-300 mt-1">${idea.thumbnail_visual}</p>
-                <p class="text-xs text-amber-300 font-mono mt-2">Overlay text: "${idea.thumbnail_text}"</p>
+              <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800/90">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Thumbnail Art Direction</span>
+                <p class="text-zinc-300 mt-1.5 leading-relaxed">${idea.thumbnail_visual}</p>
+                <div class="mt-2.5 inline-block bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded-md text-xs text-amber-300 font-bold">
+                  TEXT: "${idea.thumbnail_text || "NONE"}"
+                </div>
               </div>
-              <div class="bg-slate-950/70 p-3.5 rounded-lg border border-slate-800/80">
-                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">0–30s Hook &amp; Stakes</span>
-                <p class="text-slate-300 mt-1">${idea.hook_premise}</p>
-                <p class="text-xs text-slate-400 mt-2"><strong class="text-slate-300">Stakes:</strong> ${idea.stakes}</p>
+              <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800/90">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">0–30s Hook &amp; Stakes</span>
+                <p class="text-zinc-300 mt-1.5 leading-relaxed">${idea.hook_premise}</p>
+                <p class="text-xs text-zinc-400 mt-2.5"><strong class="text-zinc-200">Stakes:</strong> ${idea.stakes}</p>
               </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs text-slate-400">
-              <strong class="text-slate-300">Logistics Check:</strong> ${idea.logistics_check}
+            <div class="mt-4 pt-3.5 border-t border-zinc-800/80 text-xs text-zinc-400 flex items-center gap-2">
+              <span class="text-emerald-400 font-bold">Logistics:</span>
+              <span>${idea.logistics_check}</span>
             </div>
           </article>
         `).join("");
@@ -308,7 +468,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         statusBox.textContent = `Error: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate 3 Concepts";
+        btn.textContent = "Generate Ideas";
       }
     });
 
@@ -322,28 +482,56 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       });
     }
 
+    async function loadDefaultHostBase64() {
+      if (!defaultPhotoAvailable) return null;
+      try {
+        const res = await fetch("./Craig.jpg");
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ mimeType: blob.type || "image/jpeg", data: reader.result.split(",")[1] });
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch {
+        return null;
+      }
+    }
+
     document.getElementById("thumb-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("thumb-btn");
       const status = document.getElementById("thumb-status");
       const preview = document.getElementById("thumb-preview");
       const dl = document.getElementById("thumb-download");
+      const badge = document.getElementById("yt-duration-badge");
+      const meta = document.getElementById("yt-feed-meta");
 
       btn.disabled = true;
-      btn.textContent = "Rendering 16:9 Thumbnail...";
+      btn.textContent = "Rendering Cinematic 16:9...";
       preview.classList.add("hidden");
       dl.classList.add("hidden");
+      badge.classList.add("hidden");
+      meta.classList.add("hidden");
       status.classList.remove("hidden");
-      status.textContent = "Generating thumbnail with Nano Banana 2...";
+      status.textContent = "Compositing host portrait, anamorphic lighting & 3D display typography...";
 
       try {
-        const files = Array.from(document.getElementById("thumb-refs").files).slice(0, 3);
-        const referenceImages = await Promise.all(files.map(fileToBase64));
+        const uploadedFiles = Array.from(document.getElementById("thumb-refs").files).slice(0, 3);
+        let referenceImages = await Promise.all(uploadedFiles.map(fileToBase64));
+
+        // Always include default Craig.jpg portrait first unless 3 custom files were uploaded
+        const defaultImg = await loadDefaultHostBase64();
+        if (defaultImg && referenceImages.length < 3) {
+          referenceImages = [defaultImg, ...referenceImages];
+        }
 
         const data = await postJson("/api/thumbnail", {
           scene: document.getElementById("thumb-scene").value,
           textOverlay: document.getElementById("thumb-text").value,
           emotion: document.getElementById("thumb-emotion").value,
+          stylePreset: document.getElementById("thumb-style").value,
           referenceImages
         });
 
@@ -352,11 +540,13 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         status.classList.add("hidden");
         preview.classList.remove("hidden");
         dl.classList.remove("hidden");
+        badge.classList.remove("hidden");
+        meta.classList.remove("hidden");
       } catch (err) {
         status.textContent = `Error: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate 16:9 Thumbnail";
+        btn.textContent = "Render Cinematic Thumbnail";
       }
     });
 
@@ -368,7 +558,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const btn = document.getElementById("script-btn");
 
       if (!saved) {
-        status.textContent = "Lock a video concept in Tab 1 first so the script matches your packaging.";
+        status.textContent = "Lock a video concept in 1. Ideation first so the script matches your packaging.";
         return;
       }
 
@@ -388,15 +578,15 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
         lastScriptData = data;
         document.getElementById("beats-body").innerHTML = (data.beats || []).map((b) => `
-          <tr class="align-top">
-            <td class="px-4 py-4 font-mono text-xs text-indigo-400">
-              <div>${b.timestamp_target}</div>
-              <div class="text-slate-400 font-sans font-semibold mt-1">${b.section_name}</div>
+          <tr class="align-top hover:bg-zinc-950/40 transition">
+            <td class="px-4 py-4 font-mono text-xs text-red-400">
+              <div class="font-bold">${b.timestamp_target}</div>
+              <div class="text-zinc-300 font-sans font-bold mt-1">${b.section_name}</div>
             </td>
-            <td class="px-4 py-4 text-slate-200 whitespace-pre-line leading-relaxed">${b.spoken_dialogue}</td>
-            <td class="px-4 py-4 text-slate-300 space-y-2">
-              <div><span class="text-xs font-semibold uppercase text-slate-400">Visual:</span> ${b.visual_cue}</div>
-              <div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-900/60 px-2.5 py-1.5 rounded">
+            <td class="px-4 py-4 text-zinc-200 whitespace-pre-line leading-relaxed">${b.spoken_dialogue}</td>
+            <td class="px-4 py-4 text-zinc-300 space-y-2.5">
+              <div><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Visual:</span> ${b.visual_cue}</div>
+              <div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-800/50 px-3 py-2 rounded-lg">
                 <strong>Pattern Interrupt:</strong> ${b.pattern_interrupt}
               </div>
             </td>
@@ -404,10 +594,17 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         `).join("");
 
         document.getElementById("shotlist-grid").innerHTML = (data.field_shot_list || []).map((loc) => `
-          <div class="bg-slate-950/70 p-4 rounded-lg border border-slate-800">
-            <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">${loc.location}</h4>
-            <ul class="space-y-1.5 text-sm text-slate-300">
-              ${(loc.shots || []).map((s) => `<li class="flex items-start gap-2"><span class="text-slate-600">☐</span><span>${s}</span></li>`).join("")}
+          <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">${loc.location}</h4>
+            <ul class="space-y-2 text-sm text-zinc-300">
+              ${(loc.shots || []).map((s) => `
+                <li>
+                  <label class="flex items-start gap-2.5 cursor-pointer select-none group">
+                    <input type="checkbox" class="mt-1 rounded border-zinc-700 bg-zinc-900 text-red-600 focus:ring-red-500" />
+                    <span class="group-has-[:checked]:line-through group-has-[:checked]:text-zinc-500 transition">${s}</span>
+                  </label>
+                </li>
+              `).join("")}
             </ul>
           </div>
         `).join("");
@@ -436,8 +633,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       });
       navigator.clipboard.writeText(md);
       const btn = document.getElementById("copy-script-btn");
-      btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy as Markdown"), 2000);
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => (btn.textContent = "Copy Markdown"), 2000);
     }
   </script>
 </body>
