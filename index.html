@@ -524,4 +524,837 @@
     // =========================================================================
     // SUPABASE PROJECT URL & ANON KEY
     // =========================================================================
-    const SUPABASE_URL = "
+    const SUPABASE_URL = "https://teixumxyjhethgzgffuc.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlaXh1bXh5amhldGhnemdmZnVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE5NjEsImV4cCI6MjExMjIxNzk2MX0.nWwu8ivm5tZOZd-gYri9h79CU5lftldXuHdHQRwA1y4";
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
+    const sb = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            storage: window.localStorage,
+            lock: async (_name, _acquireTimeout, fn) => await fn()
+          }
+        })
+      : null;
+
+    const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves smart travel logistics and real-world value.
+AUDIENCE: Travel, aviation/rail, and destination enthusiasts who enjoy clever itineraries and honest reviews.
+STYLE: Engaging, transparent about costs, strong storytelling without fluff.
+BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
+
+    let currentUser = null;
+    let activeProjectId = localStorage.getItem("active_project_id") || null;
+    let lastIdeasBatch = [];
+    let lastScriptData = null;
+    let checkedShots = JSON.parse(localStorage.getItem("checked_shots") || "[]");
+    let projectsCache = {};
+    let defaultPhotoAvailable = true;
+    let isMobilePreview = false;
+
+    const bibleInput = document.getElementById("bible-input");
+    bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
+    switchTab("ideate");
+    initAuth();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyDirectionPreset(text) {
+      document.getElementById("creative-direction").value = text;
+    }
+
+    function handleMissingDefaultPhoto() {
+      defaultPhotoAvailable = false;
+      document.getElementById("default-host-img").classList.add("hidden");
+      document.getElementById("host-badge").innerHTML = `<span class="text-amber-700">Upload Craig.jpg to repo root</span>`;
+      document.getElementById("host-subtext").textContent = "Place Craig.jpg next to index.html to auto-load your portrait";
+    }
+
+    function setEmotion(val) {
+      document.getElementById("thumb-emotion").value = val;
+    }
+
+    function toggleMobilePreview() {
+      isMobilePreview = !isMobilePreview;
+      const wrap = document.getElementById("yt-card-wrapper");
+      const btn = document.getElementById("mobile-zoom-btn");
+      if (isMobilePreview) {
+        wrap.classList.remove("max-w-xl");
+        wrap.classList.add("max-w-[260px]");
+        btn.textContent = "🖥️ Desktop Feed Size";
+      } else {
+        wrap.classList.remove("max-w-[260px]");
+        wrap.classList.add("max-w-xl");
+        btn.textContent = "📱 Test Mobile Feed Size";
+      }
+    }
+
+    // --- STRICT AUTHENTICATION GATE ---
+    async function initAuth() {
+      if (!sb) {
+        document.getElementById("auth-loading").classList.add("hidden");
+        document.getElementById("auth-gate").classList.remove("hidden");
+        document.getElementById("config-warning").classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const sessionPromise = sb.auth.getSession();
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Session check timed out")), 3000)
+        );
+
+        const { data: { session } } = await Promise.race([sessionPromise, timeoutPromise]);
+        await handleSessionChange(session);
+      } catch (err) {
+        console.warn("Auth check fallback triggered:", err.message);
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith("sb-"))
+          .forEach((k) => localStorage.removeItem(k));
+        document.getElementById("auth-loading").classList.add("hidden");
+        document.getElementById("auth-gate").classList.remove("hidden");
+      }
+
+      sb.auth.onAuthStateChange((_event, nextSession) => handleSessionChange(nextSession));
+    }
+
+    async function handleSessionChange(session) {
+      currentUser = session?.user || null;
+      document.getElementById("auth-loading").classList.add("hidden");
+
+      if (!currentUser) {
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("auth-gate").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("auth-gate").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      renderLockedBanner();
+      try {
+        await loadCloudBible();
+        await loadProjects();
+      } catch (err) {
+        console.warn("Initial cloud sync warning:", err.message);
+      }
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      const btn = document.getElementById("login-submit-btn");
+      const errEl = document.getElementById("auth-error");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      errEl.classList.add("hidden");
+
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("auth-email").value.trim(),
+        password: document.getElementById("auth-password").value
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Unlock Creator Studio →";
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    async function signOutUser() {
+      if (sb) await sb.auth.signOut();
+    }
+
+    // --- CHANNEL BIBLE ---
+    async function loadCloudBible() {
+      if (!sb || !currentUser) return;
+      const { data } = await sb
+        .from("channel_settings")
+        .select("channel_bible")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (data?.channel_bible) {
+        bibleInput.value = data.channel_bible;
+        localStorage.setItem("channel_bible", data.channel_bible);
+      }
+    }
+
+    async function saveBible() {
+      const text = bibleInput.value.trim();
+      localStorage.setItem("channel_bible", text);
+      const badge = document.getElementById("bible-saved");
+
+      if (sb && currentUser) {
+        const { error } = await sb.from("channel_settings").upsert({
+          user_id: currentUser.id,
+          channel_bible: text,
+          updated_at: new Date().toISOString()
+        });
+        if (error) {
+          alert(`Could not save Channel Bible: ${error.message}`);
+          return;
+        }
+      }
+
+      badge.classList.remove("opacity-0");
+      setTimeout(() => badge.classList.add("opacity-0"), 2000);
+    }
+
+    // --- NAVIGATION & API HELPER ---
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const raw = await res.text();
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Server timed out or returned HTML (HTTP ${res.status}). Try clicking Generate again.`);
+      }
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function switchTab(tab) {
+      ["ideate", "thumbnail", "script", "projects", "bible"].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        const num = btn.querySelector(".step-num");
+        if (t === tab) {
+          btn.className = "tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
+          if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-red-600 text-white";
+        } else {
+          btn.className = "tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
+          if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-stone-200/80 text-stone-600";
+        }
+      });
+      if (tab === "projects" && currentUser) loadProjects();
+    }
+
+    // --- ACTIVE PROJECT & PACKAGING ---
+    async function lockPackagingByIndex(idx) {
+      const idea = lastIdeasBatch[idx];
+      if (!idea) return;
+
+      activeProjectId = null;
+      localStorage.removeItem("active_project_id");
+      localStorage.removeItem("active_thumb_url");
+      checkedShots = [];
+      localStorage.setItem("checked_shots", "[]");
+      localStorage.setItem("locked_packaging", JSON.stringify(idea));
+
+      if (sb && currentUser) {
+        const { data, error } = await sb
+          .from("projects")
+          .insert({
+            user_id: currentUser.id,
+            title: idea.title,
+            category: idea.category || document.getElementById("category").value,
+            packaging: idea,
+            status: "packaging"
+          })
+          .select("id")
+          .single();
+
+        if (error) {
+          alert(`Supabase save failed: ${error.message}`);
+        } else if (data) {
+          activeProjectId = data.id;
+          localStorage.setItem("active_project_id", data.id);
+          await loadProjects();
+        }
+      }
+
+      renderLockedBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearLocked() {
+      activeProjectId = null;
+      localStorage.removeItem("active_project_id");
+      localStorage.removeItem("locked_packaging");
+      localStorage.removeItem("active_thumb_url");
+      localStorage.setItem("checked_shots", "[]");
+      checkedShots = [];
+      renderLockedBanner();
+    }
+
+    function renderLockedBanner() {
+      const saved = localStorage.getItem("locked_packaging");
+      const banner = document.getElementById("locked-banner");
+      if (!saved) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const idea = JSON.parse(saved);
+      const thumbUrl = localStorage.getItem("active_thumb_url");
+      document.getElementById("locked-title").textContent = idea.title;
+      document.getElementById("yt-preview-title").textContent = idea.title;
+      document.getElementById("thumb-scene").value = idea.thumbnail_visual || "";
+      document.getElementById("thumb-text").value = idea.thumbnail_text || "";
+      document.getElementById("script-direction").value = idea.creative_direction || "";
+
+      const thumbWrap = document.getElementById("banner-thumb-wrap");
+      if (thumbUrl) {
+        document.getElementById("banner-thumb-img").src = thumbUrl;
+        thumbWrap.classList.remove("hidden");
+      } else {
+        thumbWrap.classList.add("hidden");
+      }
+
+      banner.classList.remove("hidden");
+    }
+
+    // --- TAB 1: IDEATE ---
+    document.getElementById("ideate-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("generate-btn");
+      const statusBox = document.getElementById("status-box");
+      const emptyBox = document.getElementById("ideate-empty");
+      const grid = document.getElementById("results-grid");
+
+      btn.disabled = true;
+      btn.textContent = "Pitching...";
+      emptyBox.classList.add("hidden");
+      grid.innerHTML = "";
+      statusBox.classList.remove("hidden");
+      statusBox.textContent = "Crafting 3 high-CTR travel concepts tailored to your direction...";
+
+      try {
+        const data = await postJson("/api/ideate", {
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          category: document.getElementById("category").value,
+          destination: document.getElementById("destination").value,
+          creativeDirection: document.getElementById("creative-direction").value
+        });
+
+        lastIdeasBatch = data.ideas || [];
+        statusBox.classList.add("hidden");
+        grid.innerHTML = lastIdeasBatch.map((idea, idx) => `
+          <article class="atelier-card rounded-2xl p-6 sm:p-7 hover:border-stone-300 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">Concept Pitch #${idx + 1}</span>
+                  <span class="text-xs font-semibold text-stone-400">${escapeHtml(idea.category || "")}</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-2xl font-bold text-stone-900 leading-snug mt-1.5">${escapeHtml(idea.title)}</h3>
+              </div>
+              <button onclick="lockPackagingByIndex(${idx})"
+                class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                Lock &amp; Save Project ✓
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Thumbnail Art Direction</span>
+                <p class="text-stone-700 mt-1.5 leading-relaxed">${escapeHtml(idea.thumbnail_visual)}</p>
+                <div class="mt-3 inline-block bg-white border border-amber-300 px-3 py-1 rounded-lg text-xs text-amber-900 font-extrabold tracking-wide">
+                  OVERLAY: "${escapeHtml(idea.thumbnail_text || "NONE")}"
+                </div>
+              </div>
+
+              <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">0–30s Hook &amp; Core Tension</span>
+                <p class="text-stone-700 mt-1.5 leading-relaxed">${escapeHtml(idea.hook_premise)}</p>
+                <p class="text-xs text-stone-600 mt-2.5"><strong class="text-stone-900">Angle / Stakes:</strong> ${escapeHtml(idea.stakes)}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-stone-100 text-xs text-stone-600 flex items-start gap-2">
+              <span class="text-emerald-700 font-bold shrink-0">✓ Logistics Check:</span>
+              <span>${escapeHtml(idea.logistics_check)}</span>
+            </div>
+          </article>
+        `).join("");
+      } catch (err) {
+        statusBox.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Pitch Ideas";
+      }
+    });
+
+    // --- TAB 2: THUMBNAIL ---
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ mimeType: file.type, data: reader.result.split(",")[1] });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadDefaultHostBase64() {
+      if (!defaultPhotoAvailable) return null;
+      try {
+        const res = await fetch("./Craig.jpg");
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ mimeType: blob.type || "image/jpeg", data: reader.result.split(",")[1] });
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    function showThumbnailPreview(src) {
+      const preview = document.getElementById("thumb-preview");
+      const dl = document.getElementById("thumb-download");
+      preview.src = src;
+      dl.href = src;
+      document.getElementById("thumb-status").classList.add("hidden");
+      preview.classList.remove("hidden");
+      dl.classList.remove("hidden");
+      document.getElementById("yt-duration-badge").classList.remove("hidden");
+      document.getElementById("yt-feed-meta").classList.remove("hidden");
+    }
+
+    document.getElementById("thumb-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("thumb-btn");
+      const status = document.getElementById("thumb-status");
+
+      btn.disabled = true;
+      btn.textContent = "Rendering Cinematic 16:9...";
+      document.getElementById("thumb-preview").classList.add("hidden");
+      document.getElementById("thumb-download").classList.add("hidden");
+      document.getElementById("yt-duration-badge").classList.add("hidden");
+      document.getElementById("yt-feed-meta").classList.add("hidden");
+      status.classList.remove("hidden");
+      status.textContent = "Compositing host portrait, anamorphic lighting & 3D display typography...";
+
+      try {
+        const uploadedFiles = Array.from(document.getElementById("thumb-refs").files).slice(0, 3);
+        let referenceImages = await Promise.all(uploadedFiles.map(fileToBase64));
+
+        const defaultImg = await loadDefaultHostBase64();
+        if (defaultImg && referenceImages.length < 3) {
+          referenceImages = [defaultImg, ...referenceImages];
+        }
+
+        const data = await postJson("/api/thumbnail", {
+          scene: document.getElementById("thumb-scene").value,
+          textOverlay: document.getElementById("thumb-text").value,
+          emotion: document.getElementById("thumb-emotion").value,
+          stylePreset: document.getElementById("thumb-style").value,
+          referenceImages
+        });
+
+        showThumbnailPreview(data.image);
+
+        if (sb && currentUser) {
+          const blob = await (await fetch(data.image)).blob();
+          const path = `${currentUser.id}/${Date.now()}.png`;
+          const { error: upErr } = await sb.storage
+            .from("thumbnails")
+            .upload(path, blob, { contentType: "image/png", upsert: true });
+
+          if (!upErr) {
+            const { data: urlData } = sb.storage.from("thumbnails").getPublicUrl(path);
+            const publicUrl = urlData.publicUrl;
+            document.getElementById("thumb-download").href = publicUrl;
+            localStorage.setItem("active_thumb_url", publicUrl);
+
+            if (activeProjectId) {
+              const { error: updErr } = await sb.from("projects").update({
+                thumbnail_url: publicUrl,
+                status: "thumbnail_ready",
+                updated_at: new Date().toISOString()
+              }).eq("id", activeProjectId);
+              if (updErr) alert(`Thumbnail uploaded, but project update failed: ${updErr.message}`);
+            } else {
+              const savedPkg = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+              const { data: newProj, error: insErr } = await sb.from("projects").insert({
+                user_id: currentUser.id,
+                title: savedPkg.title || document.getElementById("thumb-text").value || "Untitled Thumbnail Concept",
+                packaging: savedPkg,
+                thumbnail_url: publicUrl,
+                status: "thumbnail_ready"
+              }).select("id").single();
+
+              if (insErr) {
+                alert(`Thumbnail uploaded, but project save failed: ${insErr.message}`);
+              } else if (newProj) {
+                activeProjectId = newProj.id;
+                localStorage.setItem("active_project_id", newProj.id);
+              }
+            }
+            renderLockedBanner();
+            await loadProjects();
+          }
+        }
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Render Cinematic Thumbnail";
+      }
+    });
+
+    // --- TAB 3: SCRIPT & SHOT LIST ---
+    function updateShotProgress() {
+      if (!lastScriptData?.field_shot_list) return;
+      let total = 0;
+      lastScriptData.field_shot_list.forEach((loc) => (total += (loc.shots || []).length));
+      const done = checkedShots.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("shot-progress-bar").style.width = `${pct}%`;
+      document.getElementById("shot-progress-text").textContent = `${done} / ${total}`;
+    }
+
+    function renderScriptOutput(data) {
+      lastScriptData = data;
+      document.getElementById("beats-list").innerHTML = (data.beats || []).map((b) => `
+        <div class="p-6 hover:bg-stone-50/70 transition grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-2">
+            <span class="inline-block font-mono text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
+              ${escapeHtml(b.timestamp_target)}
+            </span>
+            <h4 class="text-sm font-extrabold text-stone-900 mt-2">${escapeHtml(b.section_name)}</h4>
+          </div>
+
+          <div class="lg:col-span-5 text-sm text-stone-800 whitespace-pre-line leading-relaxed">
+            ${escapeHtml(b.spoken_dialogue)}
+          </div>
+
+          <div class="lg:col-span-5 space-y-2.5 text-sm">
+            <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200/80 text-stone-700">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">Camera &amp; B-Roll</span>
+              ${escapeHtml(b.visual_cue)}
+            </div>
+            <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-xl">
+              <strong>⚡ Pattern Interrupt:</strong> ${escapeHtml(b.pattern_interrupt)}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("shotlist-grid").innerHTML = (data.field_shot_list || []).map((loc, locIdx) => `
+        <div class="bg-stone-50/90 p-4 rounded-xl border border-stone-200">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-3">${escapeHtml(loc.location)}</h4>
+          <ul class="space-y-2 text-sm text-stone-700">
+            ${(loc.shots || []).map((s, shotIdx) => {
+              const key = `${locIdx}-${shotIdx}`;
+              const isChecked = checkedShots.includes(key);
+              return `
+                <li>
+                  <label class="flex items-start gap-2.5 cursor-pointer select-none group">
+                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleShot('${key}')"
+                      class="mt-1 rounded border-stone-300 text-red-600 focus:ring-red-500" />
+                    <span class="group-has-[:checked]:line-through group-has-[:checked]:text-stone-400 transition">${escapeHtml(s)}</span>
+                  </label>
+                </li>
+              `;
+            }).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      updateShotProgress();
+      document.getElementById("script-status").classList.add("hidden");
+      document.getElementById("script-output").classList.remove("hidden");
+      document.getElementById("copy-script-btn").classList.remove("hidden");
+    }
+
+    async function toggleShot(key) {
+      if (checkedShots.includes(key)) {
+        checkedShots = checkedShots.filter((k) => k !== key);
+      } else {
+        checkedShots.push(key);
+      }
+      localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+      updateShotProgress();
+
+      if (sb && currentUser && activeProjectId) {
+        await sb.from("projects").update({
+          checked_shots: checkedShots,
+          updated_at: new Date().toISOString()
+        }).eq("id", activeProjectId);
+      }
+    }
+
+    async function generateScript() {
+      const saved = localStorage.getItem("locked_packaging");
+      const status = document.getElementById("script-status");
+      const output = document.getElementById("script-output");
+      const btn = document.getElementById("script-btn");
+
+      if (!saved) {
+        status.textContent = "Lock a video concept in 1. Ideation first so the script matches your packaging.";
+        return;
+      }
+
+      const packaging = JSON.parse(saved);
+      const customDirection = document.getElementById("script-direction").value.trim();
+      if (customDirection) {
+        packaging.creative_direction = customDirection;
+        localStorage.setItem("locked_packaging", JSON.stringify(packaging));
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Writing...";
+      output.classList.add("hidden");
+      document.getElementById("copy-script-btn").classList.add("hidden");
+      status.classList.remove("hidden");
+      status.textContent = "Drafting beat-by-beat retention script and field shot list...";
+
+      try {
+        const data = await postJson("/api/script", {
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging,
+          creativeDirection: customDirection,
+          targetLength: document.getElementById("script-length").value
+        });
+
+        checkedShots = [];
+        localStorage.setItem("checked_shots", "[]");
+        renderScriptOutput(data);
+
+        if (sb && currentUser) {
+          if (activeProjectId) {
+            const { error: scrErr } = await sb.from("projects").update({
+              packaging,
+              script_data: data,
+              checked_shots: [],
+              status: "scripted",
+              updated_at: new Date().toISOString()
+            }).eq("id", activeProjectId);
+            if (scrErr) alert(`Script generated, but cloud save failed: ${scrErr.message}`);
+          } else {
+            const { data: newProj, error: insErr } = await sb.from("projects").insert({
+              user_id: currentUser.id,
+              title: packaging.title || "Untitled Scripted Video",
+              category: packaging.category || "Travel Video",
+              packaging,
+              thumbnail_url: localStorage.getItem("active_thumb_url") || null,
+              script_data: data,
+              checked_shots: [],
+              status: "scripted"
+            }).select("id").single();
+
+            if (insErr) {
+              alert(`Script generated, but cloud save failed: ${insErr.message}`);
+            } else if (newProj) {
+              activeProjectId = newProj.id;
+              localStorage.setItem("active_project_id", newProj.id);
+              renderLockedBanner();
+            }
+          }
+          await loadProjects();
+        }
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Write Script";
+      }
+    }
+
+    function copyScriptMarkdown() {
+      if (!lastScriptData) return;
+      const idea = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      let md = `# ${idea.title || "Travel Video Script"}\n\n## Production Rundown\n\n`;
+      (lastScriptData.beats || []).forEach((b) => {
+        md += `### ${b.timestamp_target} — ${b.section_name}\n**Spoken:** ${b.spoken_dialogue}\n**Visual:** ${b.visual_cue}\n**Pattern Interrupt:** ${b.pattern_interrupt}\n\n`;
+      });
+      md += `## Field Shot List\n\n`;
+      (lastScriptData.field_shot_list || []).forEach((loc) => {
+        md += `### ${loc.location}\n${(loc.shots || []).map((s) => `- [ ] ${s}`).join("\n")}\n\n`;
+      });
+      navigator.clipboard.writeText(md);
+      const btn = document.getElementById("copy-script-btn");
+      btn.textContent = "✓ Copied";
+      setTimeout(() => (btn.textContent = "Copy MD"), 2000);
+    }
+
+    // --- TAB 4: SAVED PROJECTS LIBRARY ---
+    async function importStorageThumbnails() {
+      if (!sb || !currentUser) return;
+      const btn = document.getElementById("import-storage-btn");
+      btn.disabled = true;
+      btn.textContent = "Scanning Storage...";
+
+      try {
+        const { data: files, error } = await sb.storage
+          .from("thumbnails")
+          .list(currentUser.id, { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+
+        if (error) throw error;
+
+        const existingUrls = new Set(
+          Object.values(projectsCache).map((p) => p.thumbnail_url).filter(Boolean)
+        );
+
+        const validFiles = (files || []).filter(
+          (f) => f.name && !f.name.startsWith(".") && f.id
+        );
+
+        let imported = 0;
+        for (const f of validFiles) {
+          const { data: urlData } = sb.storage
+            .from("thumbnails")
+            .getPublicUrl(`${currentUser.id}/${f.name}`);
+          const publicUrl = urlData.publicUrl;
+
+          if (!existingUrls.has(publicUrl)) {
+            const dateLabel = f.created_at
+              ? new Date(f.created_at).toLocaleDateString("en-GB")
+              : "Recovered";
+            const { error: insErr } = await sb.from("projects").insert({
+              user_id: currentUser.id,
+              title: `Recovered Thumbnail (${dateLabel})`,
+              category: "Travel Video",
+              packaging: {},
+              thumbnail_url: publicUrl,
+              status: "thumbnail_ready"
+            });
+            if (insErr) throw insErr;
+            imported++;
+          }
+        }
+
+        await loadProjects();
+        alert(
+          imported > 0
+            ? `Imported ${imported} thumbnail(s) into Saved Projects.`
+            : "All Storage thumbnails are already in Saved Projects."
+        );
+      } catch (err) {
+        alert(`Storage import failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↓ Import Storage Thumbnails";
+      }
+    }
+
+    async function loadProjects() {
+      if (!sb || !currentUser) return;
+      const errBox = document.getElementById("projects-error");
+      errBox.classList.add("hidden");
+
+      const { data, error } = await sb
+        .from("projects")
+        .select("*")
+        .order("updated_at", { ascending: false });
+
+      if (error) {
+        errBox.textContent = `Database error loading projects: ${error.message}`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const list = data || [];
+      projectsCache = {};
+      list.forEach((p) => (projectsCache[p.id] = p));
+
+      const badge = document.getElementById("project-count-badge");
+      badge.textContent = list.length;
+      badge.classList.toggle("hidden", list.length === 0);
+
+      document.getElementById("projects-empty").classList.toggle("hidden", list.length > 0);
+      document.getElementById("projects-grid").innerHTML = list.map((p) => {
+        const statusLabel = p.script_data ? "Scripted" : p.thumbnail_url ? "Thumbnail Ready" : "Packaging Locked";
+        const statusColor = p.script_data
+          ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+          : p.thumbnail_url
+          ? "text-amber-800 bg-amber-50 border-amber-200"
+          : "text-indigo-800 bg-indigo-50 border-indigo-200";
+
+        return `
+          <article class="atelier-card rounded-2xl overflow-hidden flex flex-col justify-between hover:border-stone-300 transition">
+            <div>
+              <div class="aspect-video bg-stone-100 border-b border-stone-200 relative flex items-center justify-center overflow-hidden">
+                ${
+                  p.thumbnail_url
+                    ? `<img src="${escapeHtml(p.thumbnail_url)}" class="w-full h-full object-cover" alt="Thumbnail" />`
+                    : `<span class="text-xs text-stone-400 font-semibold">No thumbnail rendered yet</span>`
+                }
+                <span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${statusColor}">
+                  ${statusLabel}
+                </span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-editorial text-lg font-bold text-stone-900 leading-snug line-clamp-2">${escapeHtml(p.title)}</h3>
+                <p class="text-xs text-stone-500 mt-1.5">${escapeHtml(p.category || "Travel Video")} • Updated ${new Date(p.updated_at).toLocaleDateString("en-GB")}</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-1 flex items-center gap-2">
+              <button onclick="openProject('${p.id}')" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                Open in Studio
+              </button>
+              <button onclick="deleteProject('${p.id}')" class="bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-600 border border-stone-200 hover:border-red-200 text-xs font-semibold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                Delete
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openProject(id) {
+      const p = projectsCache[id];
+      if (!p) return;
+
+      activeProjectId = p.id;
+      localStorage.setItem("active_project_id", p.id);
+      localStorage.setItem("locked_packaging", JSON.stringify(p.packaging || { title: p.title }));
+      if (p.thumbnail_url) {
+        localStorage.setItem("active_thumb_url", p.thumbnail_url);
+      } else {
+        localStorage.removeItem("active_thumb_url");
+      }
+      checkedShots = Array.isArray(p.checked_shots) ? p.checked_shots : [];
+      localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+
+      renderLockedBanner();
+
+      if (p.thumbnail_url) {
+        showThumbnailPreview(p.thumbnail_url);
+      } else {
+        document.getElementById("thumb-preview").classList.add("hidden");
+        document.getElementById("thumb-download").classList.add("hidden");
+        document.getElementById("yt-duration-badge").classList.add("hidden");
+        document.getElementById("yt-feed-meta").classList.add("hidden");
+        document.getElementById("thumb-status").classList.remove("hidden");
+      }
+
+      if (p.script_data) {
+        renderScriptOutput(p.script_data);
+        switchTab("script");
+      } else {
+        document.getElementById("script-output").classList.add("hidden");
+        document.getElementById("copy-script-btn").classList.add("hidden");
+        document.getElementById("script-status").classList.remove("hidden");
+        switchTab(p.thumbnail_url ? "script" : "thumbnail");
+      }
+    }
+
+    async function deleteProject(id) {
+      if (!sb || !currentUser) return;
+      if (!confirm("Delete this saved video project?")) return;
+      await sb.from("projects").delete().eq("id", id);
+      if (activeProjectId === id) clearLocked();
+      loadProjects();
+    }
+  </script>
+</body>
+</html>
