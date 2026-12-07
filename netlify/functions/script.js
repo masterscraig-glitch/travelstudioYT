@@ -16,28 +16,28 @@ CHANNEL BIBLE:
 ${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 RETENTION RULES:
-1. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish the stakes within 15 seconds.
-2. PACING: Introduce a mini-conflict, twist, or visual pattern interrupt (map animation, cost counter, graphic) every 45–60 seconds.
-3. SHOW, DON'T BROCHURE: Cut Wikipedia-style history dumps. Anchor facts to personal reactions, sensory details, or dry humour.
-4. TWO-COLUMN OUTPUT: Pair tight spoken dialogue / A-roll talking points with exact B-roll, audio, and graphic cues.
-5. SHOT LIST: Group required establishing shots, transit cutaways, and transitions by location.
-6. Use British English spelling and natural spoken cadence.
+1. STRUCTURE: Break the video into 7–8 high-impact narrative beats (0:00 Hook, Stakes & Rules, Act 1 Departure, Midpoint Twist, Act 2 Setback, Climax, Final Cost & Payoff).
+2. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish the stakes within 15 seconds.
+3. CONCISE & FILMABLE: Write 2–4 punchy, natural spoken sentences or A-roll talking points per beat (no long history lectures). Keep visual cues and pattern interrupts crisp (1 sentence each).
+4. SHOT LIST: Group 3–4 essential shots per location across 3–4 key locations.
+5. Use British English spelling.
     `.trim();
 
-    const userPrompt = `Write a complete production script and field shot list for this locked concept:
+    const userPrompt = `Write a retention beat sheet and field shot list for:
 - Title: ${packaging.title}
 - Thumbnail Visual: ${packaging.thumbnail_visual}
 - Thumbnail Text: ${packaging.thumbnail_text || "None"}
 - Hook Premise: ${packaging.hook_premise}
 - Stakes: ${packaging.stakes}
 - Logistics Context: ${packaging.logistics_check}
-- Target Video Length: ${targetLength || "12–15 minutes"}`;
+- Target Length: ${targetLength || "12–15 minutes"}`;
 
     const response = await ai.models.generateContent({
       model: "gemini-3.8-flash",
       contents: userPrompt,
       config: {
         systemInstruction,
+        maxOutputTokens: 2048,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
