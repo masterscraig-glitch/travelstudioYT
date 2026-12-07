@@ -6,22 +6,39 @@ export default async (req) => {
   }
 
   try {
-    const { scene, textOverlay, emotion, referenceImages = [] } = await req.json();
+    const {
+      scene,
+      textOverlay,
+      emotion,
+      stylePreset = "Blockbuster Travel Documentary",
+      referenceImages = []
+    } = await req.json();
+
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
     const promptText = `
-Create a high-CTR 16:9 YouTube travel thumbnail in a vibrant, photorealistic, high-contrast documentary style.
+Create an ultra-high-CTR, cinema-grade 16:9 YouTube travel thumbnail in the visual style of: ${stylePreset}.
 
-${referenceImages.length > 0 ? `SUBJECT: Use the exact facial likeness of the person in the attached reference images. Expression: \${emotion || "focused disbelief"}. Position them in the foreground (left or right third), slightly angled towards the camera.` : `SUBJECT: A travel presenter in the foreground (left or right third) with an expression of \${emotion || "focused disbelief"}.`}
+${
+  referenceImages.length > 0
+    ? `SUBJECT LIKENESS & WARDROBE: Use the exact facial likeness, bone structure, eyes, hair, and age of the man in the attached reference photo(s). Expression: ${emotion || "intense disbelief"}. Position him prominently in the foreground (left or right third), angled slightly toward the camera with dynamic body language. IMPORTANT: Seamlessly dress him in realistic, weather-appropriate travel attire (e.g., rugged travel jacket, casual crew-neck, or outdoor gear) that fits the scene rather than office clothing or lanyards.`
+    : `SUBJECT: A charismatic British male travel presenter in the foreground (left or right third) with an expression of ${emotion || "intense disbelief"}.`
+}
 
-SCENE: ${scene}
+SCENE & STORYTELLING: ${scene}
 
-COMPOSITION & LIGHTING:
-- Clear depth of field: sharp foreground subject, slightly softened high-detail background.
-- Strong colour contrast (warm golden-hour highlights against cool shadows).
-- Leave clean negative space in the upper opposite third for bold text.
-- ${textOverlay ? `Text overlay: "\${textOverlay}" in thick, clean, sans-serif white/yellow typography with a subtle drop shadow.` : "Do not include any text overlay."}
-- Avoid cluttered backgrounds, tiny details, or generic stock-photo smiles.
+CINEMATOGRAPHY & LIGHTING:
+- Shot on a 24mm anamorphic cinema lens with shallow depth of field: tack-sharp foreground presenter, rich atmospheric background.
+- Dramatic three-point lighting: warm golden-hour or directional key light on the face, crisp cool rim-light separating the presenter from the background, and deep cinematic contrast.
+- Rich theatrical colour grading (deep teal shadows, warm amber highlights, natural skin tones).
+
+TYPOGRAPHY & GRAPHIC DESIGN:
+- ${
+      textOverlay
+        ? `Render the text "${textOverlay.toUpperCase()}" as massive, flagship YouTube creator display typography (inspired by cinema posters and high-budget travel documentaries). Use heavy condensed sans-serif lettering with subtle brushed metallic/3D bevel texture, a bold dark outer stroke, soft ambient drop shadow, and high-contrast white and electric-gold/crimson colour separation. Place it cleanly in the negative space of the upper opposite third, optionally tucked slightly behind the presenter's shoulder for 3D depth, ensuring 100% instant readability on a mobile screen.`
+        : "Do not include any text, words, or numbers anywhere in the image."
+    }
+- Keep the composition clean, dramatic, and uncluttered with maximum 3 focal elements.
     `.trim();
 
     const parts = [
