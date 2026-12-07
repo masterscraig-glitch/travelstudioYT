@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Travel Studio — YouTube Creator Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,47 +22,62 @@
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7">
     <!-- Top Creator Studio Header -->
-    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-zinc-800/80 pb-6 mb-7">
-      <div class="flex items-center gap-3.5">
-        <!-- Crisp YouTube Play Emblem -->
-        <div class="w-11 h-8 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
-          <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Travel Studio</h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/25">
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-              YouTube Creator Engine
-            </span>
+    <header class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5 border-b border-zinc-800/80 pb-6 mb-7">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-8 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
+            <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
           </div>
-          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Packaging-first ideation, cinematic thumbnails &amp; high-retention scripts</p>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Travel Studio</h1>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/25">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                Creator Engine
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Packaging-first ideation, cinematic thumbnails &amp; retention scripts</p>
+          </div>
         </div>
+
+        <!-- Cloud Sync Status Pill (Mobile/Tablet position) -->
+        <button id="auth-pill-mobile" onclick="openAuthModal()" class="xl:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 transition cursor-pointer">
+          <span class="auth-dot w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="auth-label">Local Only</span>
+        </button>
       </div>
 
-      <!-- Navigation Pills -->
-      <nav class="flex flex-wrap gap-1.5 bg-zinc-900/90 p-1.5 rounded-xl border border-zinc-800 shadow-inner">
-        <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-          <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">1</span>
-          Ideation
+      <!-- Navigation Pills + Desktop Cloud Sync -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <nav class="flex flex-wrap gap-1.5 bg-zinc-900/90 p-1.5 rounded-xl border border-zinc-800 shadow-inner">
+          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">1</span>
+            Ideation
+          </button>
+          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">2</span>
+            Thumbnails
+          </button>
+          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">3</span>
+            Script &amp; Shots
+          </button>
+          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span>Saved Projects</span>
+            <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-white/15 text-white">0</span>
+          </button>
+          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            Bible
+          </button>
+        </nav>
+
+        <button id="auth-pill-desktop" onclick="openAuthModal()" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 transition cursor-pointer">
+          <span class="auth-dot w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="auth-label">Local Only</span>
         </button>
-        <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-          <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">2</span>
-          Thumbnails
-        </button>
-        <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-          <span class="w-5 h-5 rounded-md bg-white/10 text-[11px] flex items-center justify-center">3</span>
-          Script &amp; Shots
-        </button>
-        <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-          <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          Channel Bible
-        </button>
-      </nav>
+      </div>
     </header>
 
     <!-- Active Locked Packaging Bar -->
@@ -74,8 +90,8 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Locked Video Packaging</span>
-            <span class="text-[11px] text-zinc-500">• Ready for production</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Active Video Project</span>
+            <span id="sync-status-text" class="text-[11px] text-zinc-400">• Saved locally</span>
           </div>
           <p id="locked-title" class="text-base font-bold text-white mt-0.5"></p>
         </div>
@@ -85,9 +101,9 @@
           Design Thumbnail →
         </button>
         <button onclick="switchTab('script')" class="text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-lg shadow-md shadow-red-600/20 transition cursor-pointer">
-          Write Script →
+          Script &amp; Shots →
         </button>
-        <button onclick="clearLocked()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 underline cursor-pointer">Clear</button>
+        <button onclick="clearLocked()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 underline cursor-pointer">New</button>
       </div>
     </div>
 
@@ -121,7 +137,6 @@
         </div>
       </form>
 
-      <!-- Empty State Guide -->
       <div id="ideate-empty" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
         <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto mb-3">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
@@ -137,14 +152,12 @@
     <!-- TAB 2: THUMBNAIL STUDIO -->
     <section id="view-thumbnail" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Controls -->
         <form id="thumb-form" class="lg:col-span-5 bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl space-y-5">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold text-white">Cinematic Thumbnail Studio</h2>
             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">16:9 2K Render</span>
           </div>
 
-          <!-- Default Host Portrait Status Card -->
           <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex items-center gap-3.5">
             <img id="default-host-img" src="./Craig.jpg" alt="Default Host Portrait" onerror="handleMissingDefaultPhoto()" class="w-14 h-14 rounded-xl object-cover border border-zinc-700 shrink-0 bg-zinc-900" />
             <div class="min-w-0 flex-1">
@@ -191,7 +204,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Extra Angle Photos (optional, overrides/adds to default)</label>
+            <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Extra Angle Photos (optional)</label>
             <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700 cursor-pointer" />
           </div>
 
@@ -205,26 +218,23 @@
           <div>
             <div class="flex items-center justify-between mb-4">
               <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Live YouTube Feed Preview</span>
-              <a id="thumb-download" download="youtube-thumbnail.png" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow transition">
+              <a id="thumb-download" download="youtube-thumbnail.png" target="_blank" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                 Download 16:9 PNG
               </a>
             </div>
 
-            <!-- Simulated YouTube Video Card -->
             <div class="max-w-xl mx-auto">
-              <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center group">
+              <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center">
                 <div id="thumb-status" class="text-sm text-zinc-400 text-center px-6">
                   Click <strong class="text-white">Render Cinematic Thumbnail</strong> to generate a 16:9 mockup using your default portrait.
                 </div>
                 <img id="thumb-preview" class="hidden w-full h-full object-cover" alt="Generated Thumbnail" />
-                <!-- YouTube Duration Badge -->
                 <span id="yt-duration-badge" class="hidden absolute bottom-2.5 right-2.5 bg-black/85 text-white text-xs font-bold px-1.5 py-0.5 rounded">
                   14:28
                 </span>
               </div>
 
-              <!-- Simulated YouTube Metadata Row -->
               <div id="yt-feed-meta" class="hidden flex items-start gap-3 mt-3.5 px-1">
                 <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0 mt-0.5" alt="Channel Avatar" />
                 <div>
@@ -238,7 +248,7 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
-            <span>Tip: Check readability at small size—if the text pops at 50% zoom, it will win on mobile feeds.</span>
+            <span>Rendered thumbnails automatically attach to your active cloud project when signed in.</span>
           </div>
         </div>
       </div>
@@ -268,11 +278,10 @@
       </div>
 
       <div id="script-status" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 text-zinc-400 text-sm">
-        Lock a concept in <strong class="text-white">1. Ideation</strong>, then click <strong class="text-white">Generate Retention Script</strong>.
+        Lock a concept in <strong class="text-white">1. Ideation</strong> (or load one from <strong class="text-white">Saved Projects</strong>), then click <strong class="text-white">Generate Retention Script</strong>.
       </div>
 
       <div id="script-output" class="hidden space-y-8">
-        <!-- Beats Table -->
         <div class="bg-zinc-900/80 rounded-2xl border border-zinc-800/90 shadow-xl overflow-hidden">
           <div class="px-5 py-4 border-b border-zinc-800 bg-zinc-900 flex items-center justify-between">
             <h3 class="text-sm font-bold text-white">Two-Column Production Script</h3>
@@ -292,18 +301,36 @@
           </div>
         </div>
 
-        <!-- Field Shot List -->
         <div class="bg-zinc-900/80 rounded-2xl border border-zinc-800/90 shadow-xl p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold text-white">On-Location Field Shot List</h3>
-            <span class="text-xs text-zinc-400">Tap shots to tick off while filming</span>
+            <span class="text-xs text-zinc-400">Checkboxes sync to the cloud while filming</span>
           </div>
           <div id="shotlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: CHANNEL BIBLE -->
+    <!-- TAB 4: SAVED PROJECTS LIBRARY -->
+    <section id="view-projects" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-lg font-bold text-white">Saved Video Pipeline</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">All locked ideas, rendered thumbnails, scripts, and shot lists synced across your devices.</p>
+        </div>
+        <button onclick="loadProjects()" class="self-start sm:self-auto bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white px-3.5 py-2 rounded-xl border border-zinc-700 transition cursor-pointer">
+          ↻ Refresh Library
+        </button>
+      </div>
+
+      <div id="projects-empty" class="text-center py-14 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
+        <p class="text-sm text-zinc-400">Sign in via the top-right <strong class="text-white">Cloud Sync</strong> button and lock an idea in Tab 1 to build your project library.</p>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 5: CHANNEL BIBLE -->
     <section id="view-bible" class="hidden">
       <div class="bg-zinc-900/80 p-6 rounded-2xl border border-zinc-800/90 shadow-xl">
         <div class="flex items-center justify-between mb-4">
@@ -311,7 +338,7 @@
             <h2 class="text-lg font-bold text-white">Channel Bible (Global System Persona)</h2>
             <p class="text-xs text-zinc-400 mt-0.5">Injected automatically into every ideation and script generation call.</p>
           </div>
-          <span id="bible-saved" class="text-xs font-semibold text-emerald-400 opacity-0 transition-opacity">✓ Saved locally</span>
+          <span id="bible-saved" class="text-xs font-semibold text-emerald-400 opacity-0 transition-opacity">✓ Saved</span>
         </div>
         <textarea id="bible-input" rows="10" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl p-4 text-sm text-zinc-200 leading-relaxed focus:outline-none focus:border-red-500 transition"></textarea>
         <div class="mt-4 flex justify-end">
@@ -323,19 +350,82 @@
     </section>
   </div>
 
+  <!-- Supabase Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Cloud Sync Account</h3>
+        <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+      </div>
+
+      <!-- Signed Out Form -->
+      <form id="login-form" class="space-y-4">
+        <p class="text-xs text-zinc-400 leading-relaxed">Sign in with your Supabase creator account to sync projects, thumbnails, and shot lists across desktop and mobile.</p>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Email</label>
+          <input id="auth-email" type="email" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Password</label>
+          <input id="auth-password" type="password" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
+        </div>
+        <p id="auth-error" class="hidden text-xs text-red-400"></p>
+        <button id="login-submit-btn" type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold text-sm py-2.5 rounded-xl transition cursor-pointer">
+          Sign In to Cloud
+        </button>
+      </form>
+
+      <!-- Signed In View -->
+      <div id="signed-in-box" class="hidden space-y-4">
+        <div class="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300">
+          Connected as <strong id="signed-in-email" class="text-white"></strong>
+        </div>
+        <button onclick="signOutUser()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // =========================================================================
+    // PASTE YOUR SUPABASE PROJECT URL & ANON KEY HERE
+    // =========================================================================
+    const SUPABASE_URL = "https://teixumxyjhethgzgffuc.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlaXh1bXh5amhldGhnemdmZnVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE5NjEsImV4cCI6MjExMjIxNzk2MX0.nWwu8ivm5tZOZd-gYri9h79CU5lftldXuHdHQRwA1y4";
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
+    const sb = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves high-stakes transit logistics.
 AUDIENCE: Travel and aviation/rail enthusiasts who enjoy clever challenges and real-world numbers.
 STYLE: Fast-paced, transparent about costs, no fluff.
 BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
 
+    let currentUser = null;
+    let activeProjectId = localStorage.getItem("active_project_id") || null;
+    let lastIdeasBatch = [];
     let lastScriptData = null;
+    let checkedShots = JSON.parse(localStorage.getItem("checked_shots") || "[]");
+    let projectsCache = {};
     let defaultPhotoAvailable = true;
 
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
     switchTab("ideate");
     renderLockedBanner();
+    initAuth();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function handleMissingDefaultPhoto() {
       defaultPhotoAvailable = false;
@@ -348,6 +438,121 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("thumb-emotion").value = val;
     }
 
+    // --- SUPABASE AUTH & CLOUD SYNC ---
+    async function initAuth() {
+      if (!sb) {
+        updateAuthUI(null);
+        return;
+      }
+      const { data: { session } } = await sb.auth.getSession();
+      handleSessionChange(session);
+      sb.auth.onAuthStateChange((_event, session) => handleSessionChange(session));
+    }
+
+    async function handleSessionChange(session) {
+      currentUser = session?.user || null;
+      updateAuthUI(currentUser);
+      if (currentUser) {
+        await loadCloudBible();
+        await loadProjects();
+      }
+    }
+
+    function updateAuthUI(user) {
+      document.querySelectorAll(".auth-dot").forEach((dot) => {
+        dot.className = user
+          ? "auth-dot w-2 h-2 rounded-full bg-emerald-400"
+          : "auth-dot w-2 h-2 rounded-full bg-amber-400";
+      });
+      document.querySelectorAll(".auth-label").forEach((lbl) => {
+        lbl.textContent = user ? "Cloud Synced" : isSupabaseConfigured ? "Sign In" : "Local Mode";
+      });
+      document.getElementById("sync-status-text").textContent =
+        user && activeProjectId ? "• Synced to Supabase" : "• Saved locally";
+    }
+
+    function openAuthModal() {
+      if (!sb) {
+        alert("Paste your SUPABASE_URL and SUPABASE_ANON_KEY at the top of the script tag in index.html first.");
+        return;
+      }
+      document.getElementById("auth-error").classList.add("hidden");
+      document.getElementById("login-form").classList.toggle("hidden", !!currentUser);
+      document.getElementById("signed-in-box").classList.toggle("hidden", !currentUser);
+      if (currentUser) {
+        document.getElementById("signed-in-email").textContent = currentUser.email;
+      }
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("login-submit-btn");
+      const errEl = document.getElementById("auth-error");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      errEl.classList.add("hidden");
+
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("auth-email").value.trim(),
+        password: document.getElementById("auth-password").value
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Sign In to Cloud";
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove("hidden");
+      } else {
+        closeAuthModal();
+      }
+    });
+
+    async function signOutUser() {
+      if (sb) await sb.auth.signOut();
+      closeAuthModal();
+    }
+
+    async function loadCloudBible() {
+      if (!sb || !currentUser) return;
+      const { data } = await sb
+        .from("channel_settings")
+        .select("channel_bible")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (data?.channel_bible) {
+        bibleInput.value = data.channel_bible;
+        localStorage.setItem("channel_bible", data.channel_bible);
+      }
+    }
+
+    async function saveBible() {
+      const text = bibleInput.value.trim();
+      localStorage.setItem("channel_bible", text);
+      const badge = document.getElementById("bible-saved");
+
+      if (sb && currentUser) {
+        await sb.from("channel_settings").upsert({
+          user_id: currentUser.id,
+          channel_bible: text,
+          updated_at: new Date().toISOString()
+        });
+        badge.textContent = "✓ Saved to Cloud";
+      } else {
+        badge.textContent = "✓ Saved locally";
+      }
+
+      badge.classList.remove("opacity-0");
+      setTimeout(() => badge.classList.add("opacity-0"), 2000);
+    }
+
+    // --- NAVIGATION & HELPERS ---
     async function postJson(url, payload) {
       const res = await fetch(url, {
         method: "POST",
@@ -366,30 +571,57 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     function switchTab(tab) {
-      ["ideate", "thumbnail", "script", "bible"].forEach((t) => {
+      ["ideate", "thumbnail", "script", "projects", "bible"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         btn.className = t === tab
-          ? "tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-red-600 text-white shadow-md shadow-red-600/25 transition cursor-pointer"
-          : "tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition cursor-pointer";
+          ? "tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-red-600 text-white shadow-md shadow-red-600/25 transition cursor-pointer"
+          : "tab-btn flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/70 transition cursor-pointer";
       });
+      if (tab === "projects" && currentUser) loadProjects();
     }
 
-    function saveBible() {
-      localStorage.setItem("channel_bible", bibleInput.value.trim());
-      const badge = document.getElementById("bible-saved");
-      badge.classList.remove("opacity-0");
-      setTimeout(() => badge.classList.add("opacity-0"), 2000);
-    }
+    // --- PACKAGING & CLOUD PROJECT STATE ---
+    async function lockPackagingByIndex(idx) {
+      const idea = lastIdeasBatch[idx];
+      if (!idea) return;
 
-    function lockPackaging(idea) {
+      activeProjectId = null;
+      localStorage.removeItem("active_project_id");
+      checkedShots = [];
+      localStorage.setItem("checked_shots", "[]");
       localStorage.setItem("locked_packaging", JSON.stringify(idea));
+
+      if (sb && currentUser) {
+        const { data, error } = await sb
+          .from("projects")
+          .insert({
+            user_id: currentUser.id,
+            title: idea.title,
+            category: document.getElementById("category").value,
+            packaging: idea,
+            status: "packaging"
+          })
+          .select("id")
+          .single();
+
+        if (!error && data) {
+          activeProjectId = data.id;
+          localStorage.setItem("active_project_id", data.id);
+          loadProjects();
+        }
+      }
+
       renderLockedBanner();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function clearLocked() {
+      activeProjectId = null;
+      localStorage.removeItem("active_project_id");
       localStorage.removeItem("locked_packaging");
+      localStorage.setItem("checked_shots", "[]");
+      checkedShots = [];
       renderLockedBanner();
     }
 
@@ -405,6 +637,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("yt-preview-title").textContent = idea.title;
       document.getElementById("thumb-scene").value = idea.thumbnail_visual || "";
       document.getElementById("thumb-text").value = idea.thumbnail_text || "";
+      document.getElementById("sync-status-text").textContent =
+        currentUser && activeProjectId ? "• Synced to Supabase" : "• Saved locally";
       banner.classList.remove("hidden");
     }
 
@@ -431,36 +665,37 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           budget: document.getElementById("budget").value
         });
 
+        lastIdeasBatch = data.ideas || [];
         statusBox.classList.add("hidden");
-        grid.innerHTML = (data.ideas || []).map((idea) => `
+        grid.innerHTML = lastIdeasBatch.map((idea, idx) => `
           <article class="bg-zinc-900/85 border border-zinc-800 rounded-2xl p-6 hover:border-zinc-700 shadow-lg transition">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">High-CTR Pitch</span>
-                <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug mt-0.5">${idea.title}</h3>
+                <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug mt-0.5">${escapeHtml(idea.title)}</h3>
               </div>
-              <button onclick='lockPackaging(${JSON.stringify(idea).replace(/'/g, "&#39;")})'
+              <button onclick="lockPackagingByIndex(${idx})"
                 class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                Lock Packaging ✓
+                Lock &amp; Save ✓
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800/90">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Thumbnail Art Direction</span>
-                <p class="text-zinc-300 mt-1.5 leading-relaxed">${idea.thumbnail_visual}</p>
+                <p class="text-zinc-300 mt-1.5 leading-relaxed">${escapeHtml(idea.thumbnail_visual)}</p>
                 <div class="mt-2.5 inline-block bg-zinc-900 border border-zinc-700 px-2.5 py-1 rounded-md text-xs text-amber-300 font-bold">
-                  TEXT: "${idea.thumbnail_text || "NONE"}"
+                  TEXT: "${escapeHtml(idea.thumbnail_text || "NONE")}"
                 </div>
               </div>
               <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800/90">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">0–30s Hook &amp; Stakes</span>
-                <p class="text-zinc-300 mt-1.5 leading-relaxed">${idea.hook_premise}</p>
-                <p class="text-xs text-zinc-400 mt-2.5"><strong class="text-zinc-200">Stakes:</strong> ${idea.stakes}</p>
+                <p class="text-zinc-300 mt-1.5 leading-relaxed">${escapeHtml(idea.hook_premise)}</p>
+                <p class="text-xs text-zinc-400 mt-2.5"><strong class="text-zinc-200">Stakes:</strong> ${escapeHtml(idea.stakes)}</p>
               </div>
             </div>
             <div class="mt-4 pt-3.5 border-t border-zinc-800/80 text-xs text-zinc-400 flex items-center gap-2">
               <span class="text-emerald-400 font-bold">Logistics:</span>
-              <span>${idea.logistics_check}</span>
+              <span>${escapeHtml(idea.logistics_check)}</span>
             </div>
           </article>
         `).join("");
@@ -499,21 +734,29 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
     }
 
+    function showThumbnailPreview(src) {
+      const preview = document.getElementById("thumb-preview");
+      const dl = document.getElementById("thumb-download");
+      preview.src = src;
+      dl.href = src;
+      document.getElementById("thumb-status").classList.add("hidden");
+      preview.classList.remove("hidden");
+      dl.classList.remove("hidden");
+      document.getElementById("yt-duration-badge").classList.remove("hidden");
+      document.getElementById("yt-feed-meta").classList.remove("hidden");
+    }
+
     document.getElementById("thumb-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("thumb-btn");
       const status = document.getElementById("thumb-status");
-      const preview = document.getElementById("thumb-preview");
-      const dl = document.getElementById("thumb-download");
-      const badge = document.getElementById("yt-duration-badge");
-      const meta = document.getElementById("yt-feed-meta");
 
       btn.disabled = true;
       btn.textContent = "Rendering Cinematic 16:9...";
-      preview.classList.add("hidden");
-      dl.classList.add("hidden");
-      badge.classList.add("hidden");
-      meta.classList.add("hidden");
+      document.getElementById("thumb-preview").classList.add("hidden");
+      document.getElementById("thumb-download").classList.add("hidden");
+      document.getElementById("yt-duration-badge").classList.add("hidden");
+      document.getElementById("yt-feed-meta").classList.add("hidden");
       status.classList.remove("hidden");
       status.textContent = "Compositing host portrait, anamorphic lighting & 3D display typography...";
 
@@ -521,7 +764,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         const uploadedFiles = Array.from(document.getElementById("thumb-refs").files).slice(0, 3);
         let referenceImages = await Promise.all(uploadedFiles.map(fileToBase64));
 
-        // Always include default Craig.jpg portrait first unless 3 custom files were uploaded
         const defaultImg = await loadDefaultHostBase64();
         if (defaultImg && referenceImages.length < 3) {
           referenceImages = [defaultImg, ...referenceImages];
@@ -535,13 +777,46 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           referenceImages
         });
 
-        preview.src = data.image;
-        dl.href = data.image;
-        status.classList.add("hidden");
-        preview.classList.remove("hidden");
-        dl.classList.remove("hidden");
-        badge.classList.remove("hidden");
-        meta.classList.remove("hidden");
+        showThumbnailPreview(data.image);
+
+        // Upload PNG to Supabase Storage & attach to project if signed in
+        if (sb && currentUser) {
+          const blob = await (await fetch(data.image)).blob();
+          const path = `${currentUser.id}/${Date.now()}.png`;
+          const { error: upErr } = await sb.storage
+            .from("thumbnails")
+            .upload(path, blob, { contentType: "image/png", upsert: true });
+
+          if (!upErr) {
+            const { data: urlData } = sb.storage.from("thumbnails").getPublicUrl(path);
+            const publicUrl = urlData.publicUrl;
+            document.getElementById("thumb-download").href = publicUrl;
+
+            if (activeProjectId) {
+              await sb.from("projects").update({
+                thumbnail_url: publicUrl,
+                status: "thumbnail_ready",
+                updated_at: new Date().toISOString()
+              }).eq("id", activeProjectId);
+            } else {
+              const savedPkg = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+              const { data: newProj } = await sb.from("projects").insert({
+                user_id: currentUser.id,
+                title: savedPkg.title || document.getElementById("thumb-text").value || "Untitled Thumbnail Concept",
+                packaging: savedPkg,
+                thumbnail_url: publicUrl,
+                status: "thumbnail_ready"
+              }).select("id").single();
+
+              if (newProj) {
+                activeProjectId = newProj.id;
+                localStorage.setItem("active_project_id", newProj.id);
+                renderLockedBanner();
+              }
+            }
+            loadProjects();
+          }
+        }
       } catch (err) {
         status.textContent = `Error: ${err.message}`;
       } finally {
@@ -551,6 +826,66 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     });
 
     // --- TAB 3: SCRIPT & SHOT LIST ---
+    function renderScriptOutput(data) {
+      lastScriptData = data;
+      document.getElementById("beats-body").innerHTML = (data.beats || []).map((b) => `
+        <tr class="align-top hover:bg-zinc-950/40 transition">
+          <td class="px-4 py-4 font-mono text-xs text-red-400">
+            <div class="font-bold">${escapeHtml(b.timestamp_target)}</div>
+            <div class="text-zinc-300 font-sans font-bold mt-1">${escapeHtml(b.section_name)}</div>
+          </td>
+          <td class="px-4 py-4 text-zinc-200 whitespace-pre-line leading-relaxed">${escapeHtml(b.spoken_dialogue)}</td>
+          <td class="px-4 py-4 text-zinc-300 space-y-2.5">
+            <div><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Visual:</span> ${escapeHtml(b.visual_cue)}</div>
+            <div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-800/50 px-3 py-2 rounded-lg">
+              <strong>Pattern Interrupt:</strong> ${escapeHtml(b.pattern_interrupt)}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("shotlist-grid").innerHTML = (data.field_shot_list || []).map((loc, locIdx) => `
+        <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">${escapeHtml(loc.location)}</h4>
+          <ul class="space-y-2 text-sm text-zinc-300">
+            ${(loc.shots || []).map((s, shotIdx) => {
+              const key = `${locIdx}-${shotIdx}`;
+              const isChecked = checkedShots.includes(key);
+              return `
+                <li>
+                  <label class="flex items-start gap-2.5 cursor-pointer select-none group">
+                    <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleShot('${key}')"
+                      class="mt-1 rounded border-zinc-700 bg-zinc-900 text-red-600 focus:ring-red-500" />
+                    <span class="group-has-[:checked]:line-through group-has-[:checked]:text-zinc-500 transition">${escapeHtml(s)}</span>
+                  </label>
+                </li>
+              `;
+            }).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      document.getElementById("script-status").classList.add("hidden");
+      document.getElementById("script-output").classList.remove("hidden");
+      document.getElementById("copy-script-btn").classList.remove("hidden");
+    }
+
+    async function toggleShot(key) {
+      if (checkedShots.includes(key)) {
+        checkedShots = checkedShots.filter((k) => k !== key);
+      } else {
+        checkedShots.push(key);
+      }
+      localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+
+      if (sb && currentUser && activeProjectId) {
+        await sb.from("projects").update({
+          checked_shots: checkedShots,
+          updated_at: new Date().toISOString()
+        }).eq("id", activeProjectId);
+      }
+    }
+
     async function generateScript() {
       const saved = localStorage.getItem("locked_packaging");
       const status = document.getElementById("script-status");
@@ -576,42 +911,19 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           targetLength: document.getElementById("script-length").value
         });
 
-        lastScriptData = data;
-        document.getElementById("beats-body").innerHTML = (data.beats || []).map((b) => `
-          <tr class="align-top hover:bg-zinc-950/40 transition">
-            <td class="px-4 py-4 font-mono text-xs text-red-400">
-              <div class="font-bold">${b.timestamp_target}</div>
-              <div class="text-zinc-300 font-sans font-bold mt-1">${b.section_name}</div>
-            </td>
-            <td class="px-4 py-4 text-zinc-200 whitespace-pre-line leading-relaxed">${b.spoken_dialogue}</td>
-            <td class="px-4 py-4 text-zinc-300 space-y-2.5">
-              <div><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Visual:</span> ${b.visual_cue}</div>
-              <div class="text-xs text-amber-300 bg-amber-950/40 border border-amber-800/50 px-3 py-2 rounded-lg">
-                <strong>Pattern Interrupt:</strong> ${b.pattern_interrupt}
-              </div>
-            </td>
-          </tr>
-        `).join("");
+        checkedShots = [];
+        localStorage.setItem("checked_shots", "[]");
+        renderScriptOutput(data);
 
-        document.getElementById("shotlist-grid").innerHTML = (data.field_shot_list || []).map((loc) => `
-          <div class="bg-zinc-950/80 p-4 rounded-xl border border-zinc-800">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">${loc.location}</h4>
-            <ul class="space-y-2 text-sm text-zinc-300">
-              ${(loc.shots || []).map((s) => `
-                <li>
-                  <label class="flex items-start gap-2.5 cursor-pointer select-none group">
-                    <input type="checkbox" class="mt-1 rounded border-zinc-700 bg-zinc-900 text-red-600 focus:ring-red-500" />
-                    <span class="group-has-[:checked]:line-through group-has-[:checked]:text-zinc-500 transition">${s}</span>
-                  </label>
-                </li>
-              `).join("")}
-            </ul>
-          </div>
-        `).join("");
-
-        status.classList.add("hidden");
-        output.classList.remove("hidden");
-        document.getElementById("copy-script-btn").classList.remove("hidden");
+        if (sb && currentUser && activeProjectId) {
+          await sb.from("projects").update({
+            script_data: data,
+            checked_shots: [],
+            status: "scripted",
+            updated_at: new Date().toISOString()
+          }).eq("id", activeProjectId);
+          loadProjects();
+        }
       } catch (err) {
         status.textContent = `Error: ${err.message}`;
       } finally {
@@ -635,6 +947,104 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const btn = document.getElementById("copy-script-btn");
       btn.textContent = "✓ Copied!";
       setTimeout(() => (btn.textContent = "Copy Markdown"), 2000);
+    }
+
+    // --- TAB 4: SAVED PROJECTS LIBRARY ---
+    async function loadProjects() {
+      if (!sb || !currentUser) return;
+      const { data, error } = await sb
+        .from("projects")
+        .select("*")
+        .order("updated_at", { ascending: false });
+
+      if (error) return;
+
+      const list = data || [];
+      projectsCache = {};
+      list.forEach((p) => (projectsCache[p.id] = p));
+
+      const badge = document.getElementById("project-count-badge");
+      badge.textContent = list.length;
+      badge.classList.toggle("hidden", list.length === 0);
+
+      document.getElementById("projects-empty").classList.toggle("hidden", list.length > 0);
+      document.getElementById("projects-grid").innerHTML = list.map((p) => {
+        const statusLabel = p.script_data ? "Scripted" : p.thumbnail_url ? "Thumbnail Ready" : "Packaging Locked";
+        const statusColor = p.script_data
+          ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/25"
+          : p.thumbnail_url
+          ? "text-amber-300 bg-amber-500/10 border-amber-500/25"
+          : "text-indigo-300 bg-indigo-500/10 border-indigo-500/25";
+
+        return `
+          <article class="bg-zinc-900/85 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg hover:border-zinc-700 transition">
+            <div>
+              <div class="aspect-video bg-zinc-950 border-b border-zinc-800 relative flex items-center justify-center overflow-hidden">
+                ${
+                  p.thumbnail_url
+                    ? `<img src="${escapeHtml(p.thumbnail_url)}" class="w-full h-full object-cover" alt="Thumbnail" />`
+                    : `<span class="text-xs text-zinc-600 font-medium">No thumbnail rendered yet</span>`
+                }
+                <span class="absolute top-2.5 left-2.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${statusColor}">
+                  ${statusLabel}
+                </span>
+              </div>
+              <div class="p-4">
+                <h3 class="text-base font-bold text-white leading-snug line-clamp-2">${escapeHtml(p.title)}</h3>
+                <p class="text-xs text-zinc-500 mt-1.5">${escapeHtml(p.category || "Travel Video")} • Updated ${new Date(p.updated_at).toLocaleDateString("en-GB")}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4 pt-2 flex items-center gap-2">
+              <button onclick="openProject('${p.id}')" class="flex-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold py-2 px-3 rounded-xl transition cursor-pointer">
+                Open in Studio
+              </button>
+              <button onclick="deleteProject('${p.id}')" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-red-400 text-xs font-semibold py-2 px-3 rounded-xl transition cursor-pointer">
+                Delete
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openProject(id) {
+      const p = projectsCache[id];
+      if (!p) return;
+
+      activeProjectId = p.id;
+      localStorage.setItem("active_project_id", p.id);
+      localStorage.setItem("locked_packaging", JSON.stringify(p.packaging || { title: p.title }));
+      checkedShots = Array.isArray(p.checked_shots) ? p.checked_shots : [];
+      localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+
+      renderLockedBanner();
+
+      if (p.thumbnail_url) {
+        showThumbnailPreview(p.thumbnail_url);
+      } else {
+        document.getElementById("thumb-preview").classList.add("hidden");
+        document.getElementById("thumb-download").classList.add("hidden");
+        document.getElementById("yt-duration-badge").classList.add("hidden");
+        document.getElementById("yt-feed-meta").classList.add("hidden");
+        document.getElementById("thumb-status").classList.remove("hidden");
+      }
+
+      if (p.script_data) {
+        renderScriptOutput(p.script_data);
+        switchTab("script");
+      } else {
+        document.getElementById("script-output").classList.add("hidden");
+        document.getElementById("copy-script-btn").classList.add("hidden");
+        document.getElementById("script-status").classList.remove("hidden");
+        switchTab(p.thumbnail_url ? "script" : "thumbnail");
+      }
+    }
+
+    async function deleteProject(id) {
+      if (!sb || !currentUser) return;
+      await sb.from("projects").delete().eq("id", id);
+      if (activeProjectId === id) clearLocked();
+      loadProjects();
     }
   </script>
 </body>
