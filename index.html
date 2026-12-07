@@ -33,9 +33,7 @@
 </head>
 <body class="paper-canvas min-h-screen antialiased selection:bg-red-500/15 selection:text-red-700">
 
-  <!-- ===================================================================== -->
-  <!-- 0. SESSION CHECK LOADER                                               -->
-  <!-- ===================================================================== -->
+  <!-- 0. SESSION CHECK LOADER -->
   <div id="auth-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
     <div class="w-12 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/20 mb-4 animate-pulse">
       <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
@@ -43,13 +41,10 @@
     <p class="text-sm font-semibold text-stone-500">Verifying studio credentials...</p>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 1. PRIVATE SIGN-IN GATE (SHOWN WHEN LOGGED OUT)                       -->
-  <!-- ===================================================================== -->
+  <!-- 1. PRIVATE SIGN-IN GATE -->
   <div id="auth-gate" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8">
     <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden atelier-card shadow-xl">
 
-      <!-- Left Editorial Brand Panel -->
       <div class="lg:col-span-6 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
         <div class="absolute -right-6 -bottom-6 w-44 h-44 rounded-full border border-red-500/20 pointer-events-none"></div>
@@ -86,7 +81,6 @@
         </div>
       </div>
 
-      <!-- Right Sign-In Form -->
       <div class="lg:col-span-6 bg-white p-8 sm:p-10 flex flex-col justify-center">
         <div class="mb-6">
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
@@ -121,29 +115,22 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL                            -->
-  <!-- ===================================================================== -->
+  <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL -->
   <div id="app-shell" class="hidden">
-    <!-- Sticky Light Studio Top Bar -->
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/90">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
 
-        <!-- Brand & Mobile User Controls -->
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-7 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shadow-red-600/25 shrink-0">
               <svg class="w-4 h-4 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
             </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-lg font-extrabold tracking-tight text-stone-900">Travel Studio</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">YouTube</span>
-              </div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-extrabold tracking-tight text-stone-900">Travel Studio</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">YouTube</span>
             </div>
           </div>
 
-          <!-- User Pill (Mobile) -->
           <div class="flex lg:hidden items-center gap-2">
             <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
             <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
@@ -152,7 +139,6 @@
           </div>
         </div>
 
-        <!-- Navigation Tabs -->
         <nav class="flex flex-wrap items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
           <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
             <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">1</span>
@@ -175,7 +161,6 @@
           </button>
         </nav>
 
-        <!-- User Pill (Desktop) -->
         <div class="hidden lg:flex items-center gap-3 pl-2">
           <div class="flex items-center gap-2 text-xs text-stone-600">
             <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
@@ -191,7 +176,6 @@
       </div>
     </header>
 
-    <!-- Main Workspace Container -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
 
       <!-- Active Project Production Ribbon -->
@@ -223,37 +207,51 @@
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB 1: IDEATION ENGINE                                              -->
-      <!-- =================================================================== -->
+      <!-- TAB 1: IDEATION ENGINE -->
       <section id="view-ideate">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
-          <p class="text-sm text-stone-500 mt-1">Lock in an irresistible title and thumbnail hook before writing a single word of dialogue.</p>
+          <p class="text-sm text-stone-500 mt-1">Choose a video format, set your destination, and give the AI wider creative direction to shape the hook and script.</p>
         </div>
 
-        <form id="ideate-form" class="atelier-card p-5 sm:p-6 rounded-2xl mb-8">
+        <form id="ideate-form" class="atelier-card p-5 sm:p-6 rounded-2xl mb-8 space-y-5">
+          <!-- Top Row: Format + Destination + Submit -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div class="md:col-span-4">
+            <div class="md:col-span-5">
               <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Format / Category</label>
               <select id="category" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition">
-                <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
-                <option value="Travel Challenge">🎯 Travel Challenge</option>
-                <option value="Luxury vs Budget Comparison">⚖️ Luxury vs Budget Comparison</option>
-                <option value="Worst-Rated / I Tried The...">⭐ Worst-Rated / "I Tried The..."</option>
-                <option value="Points, Hacks & Arbitrage">💳 Points, Hacks &amp; Arbitrage</option>
-                <option value="Overnight & Slow Travel">🚆 Overnight &amp; Slow Travel</option>
-                <option value="Expectation vs Reality">📸 Expectation vs Reality</option>
+                <optgroup label="Challenges &amp; Sprints">
+                  <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
+                  <option value="Travel Challenge">🎯 Travel Challenge</option>
+                  <option value="Mystery / Algorithm-Decided Trip">🎲 Mystery / Wheel-Decided Trip</option>
+                  <option value="Points, Hacks & Arbitrage">💳 Points, Hacks &amp; Arbitrage</option>
+                </optgroup>
+                <optgroup label="Reviews &amp; Comparisons">
+                  <option value="Luxury vs Budget Comparison">⚖️ Luxury vs Budget Comparison</option>
+                  <option value="First Class & Luxury Resort Review">🥂 Luxury Resort / First Class Review</option>
+                  <option value="Worst-Rated / I Tried The...">⭐ Worst-Rated / "I Tried The..."</option>
+                  <option value="Expectation vs Reality">📸 Expectation vs Reality</option>
+                </optgroup>
+                <optgroup label="Guides &amp; Discovery">
+                  <option value="Honest Destination Guide & Itinerary">🗺️ Honest Destination Guide &amp; Itinerary</option>
+                  <option value="Food & Street Eats Crawl">🍜 Food &amp; Street Eats Crawl</option>
+                  <option value="Hidden Gems & Off-the-Beaten-Path">🧭 Hidden Gems &amp; Local Secrets</option>
+                  <option value="Theme Parks & Mega-Attractions">🎢 Theme Parks &amp; Mega-Attractions</option>
+                  <option value="Family & Multi-Generational Travel">👨‍👩‍👦 Family &amp; Teen-Friendly Travel</option>
+                </optgroup>
+                <optgroup label="Journeys &amp; Transport">
+                  <option value="Overnight & Slow Rail Travel">🚆 Overnight &amp; Slow Rail Travel</option>
+                  <option value="Epic Road Trip & Scenic Drive">🚗 Epic Road Trip &amp; Scenic Drive</option>
+                  <option value="Cruise, Ferry & Island Hopping">🚢 Cruise, Ferry &amp; Island Hopping</option>
+                </optgroup>
               </select>
             </div>
-            <div class="md:col-span-3">
+
+            <div class="md:col-span-5">
               <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Destination / Route</label>
-              <input id="destination" type="text" placeholder="e.g. Bulgaria, Tokyo, NYC" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+              <input id="destination" type="text" placeholder="e.g. Bulgaria, Düsseldorf to Europa-Park, Tokyo, NYC" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
             </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Budget / Constraint</label>
-              <input id="budget" type="text" placeholder="e.g. Under £200, 60 hours" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
-            </div>
+
             <div class="md:col-span-2 flex items-end">
               <button id="generate-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
                 Pitch Ideas
@@ -261,18 +259,33 @@
             </div>
           </div>
 
-          <!-- Quick Inspiration Presets -->
-          <div class="mt-4 pt-3.5 border-t border-stone-100 flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold text-stone-400">Quick prompts:</span>
-            <button type="button" onclick="applyIdeaPreset('Time-Boxed / Transit Sprint', 'Europe', '60 Hours Desk-to-Desk')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-              60-Hour Europe Sprint
-            </button>
-            <button type="button" onclick="applyIdeaPreset('Luxury vs Budget Comparison', 'Dubai', '£50 vs £1,500')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-              £50 vs £1,500 Dubai
-            </button>
-            <button type="button" onclick="applyIdeaPreset('Overnight & Slow Travel', 'Eastern Europe', 'Under £100 Sleeper Train')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-              £100 Sleeper Train
-            </button>
+          <!-- Second Row: Wider Creative Direction & Script Angle -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Creative Direction, Angle &amp; Constraints</label>
+              <span class="text-[11px] text-stone-400">Guides both the video pitch and the final script tone</span>
+            </div>
+            <textarea id="creative-direction" rows="2" placeholder="Describe the vibe, budget, rules, or story angle—e.g. '60 hours desk-to-desk under £200', or 'Relaxed 5-star beachfront review focusing on food quality, promenade walkability, and whether it justifies £400/night'..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
+
+            <!-- Quick Angle Presets -->
+            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-stone-400 mr-1">Quick angles:</span>
+              <button type="button" onclick="applyDirectionPreset('60-hour Friday-to-Monday desk-to-desk sprint on a strict £200 total budget')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+                ⏱️ 60h Desk-to-Desk (£200)
+              </button>
+              <button type="button" onclick="applyDirectionPreset('Relaxed luxury review: test the food, service, and beachfront location to decide if the price tag is actually worth it')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+                🥂 Worth-the-Price Luxury Review
+              </button>
+              <button type="button" onclick="applyDirectionPreset('Brutally honest first-timer guide: expose the tourist traps, reveal what locals actually do, and share real costs')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+                🧭 Honest First-Timer Guide
+              </button>
+              <button type="button" onclick="applyDirectionPreset('Family adventure with a teenager: fast-paced rides, great evening promenade spots, and practical time-saving tips')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+                🎢 Teen-Approved Family Trip
+              </button>
+              <button type="button" onclick="applyDirectionPreset('Slow scenic rail & ferry journey focusing on comfort, onboard food, and unexpected stops along the route')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
+                🚆 Scenic Slow Journey
+              </button>
+            </div>
           </div>
         </form>
 
@@ -282,16 +295,14 @@
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
           </div>
           <h3 class="font-editorial text-xl font-bold text-stone-900">Your Storyboard Starts Here</h3>
-          <p class="text-sm text-stone-500 max-w-md mx-auto mt-1.5">Choose a travel format above or click a quick prompt to generate 3 high-stakes video concepts tailored to your Channel Bible.</p>
+          <p class="text-sm text-stone-500 max-w-md mx-auto mt-1.5">Pick any travel format above, enter your destination and creative angle, and lock the strongest pitch before scripting.</p>
         </div>
 
         <div id="status-box" class="hidden text-center py-12 text-stone-500 text-sm font-medium"></div>
         <div id="results-grid" class="grid grid-cols-1 gap-6"></div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 2: THUMBNAIL STUDIO                                             -->
-      <!-- =================================================================== -->
+      <!-- TAB 2: THUMBNAIL STUDIO -->
       <section id="view-thumbnail" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Cinematic Thumbnail Art Director</h2>
@@ -299,7 +310,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
-          <!-- Controls -->
           <form id="thumb-form" class="lg:col-span-5 atelier-card p-6 rounded-2xl space-y-5">
             <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/90 flex items-center gap-3.5">
               <img id="default-host-img" src="./Craig.jpg" alt="Default Host Portrait" onerror="handleMissingDefaultPhoto()" class="w-14 h-14 rounded-xl object-cover border border-stone-300 shrink-0 bg-white" />
@@ -354,7 +364,6 @@
             </button>
           </form>
 
-          <!-- Lightbox & Authentic YouTube Home Feed Preview -->
           <div class="lg:col-span-7 atelier-card p-6 rounded-2xl flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -370,7 +379,6 @@
                 </a>
               </div>
 
-              <!-- Simulated YouTube Light-Mode Feed Card -->
               <div id="yt-card-wrapper" class="max-w-xl mx-auto transition-all duration-300">
                 <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center shadow-sm">
                   <div id="thumb-status" class="text-sm text-stone-500 text-center px-8">
@@ -401,51 +409,53 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 3: SCRIPT & SHOT LIST                                           -->
-      <!-- =================================================================== -->
+      <!-- TAB 3: SCRIPT & SHOT LIST -->
       <section id="view-script" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script &amp; Field Shot List</h2>
-          <p class="text-sm text-stone-500 mt-1">Beat-by-beat storytelling engineered to hold viewer attention, paired with an on-location checklist.</p>
+          <p class="text-sm text-stone-500 mt-1">Beat-by-beat storytelling shaped by your creative direction, paired with an on-location checklist.</p>
         </div>
 
-        <div class="atelier-card p-5 rounded-2xl mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div>
-              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Target Video Runtime</label>
-              <select id="script-length" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600">
+        <div class="atelier-card p-5 rounded-2xl mb-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Target Video Runtime</label>
+              <select id="script-length" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600">
                 <option value="8–10 minutes">8–10 minutes (Tight Sprint)</option>
                 <option value="12–15 minutes" selected>12–15 minutes (Standard)</option>
                 <option value="18–22 minutes">18–22 minutes (Deep Dive)</option>
               </select>
             </div>
-          </div>
-          <div class="flex items-center gap-2.5">
-            <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-stone-200 transition cursor-pointer">
-              Copy Markdown
-            </button>
-            <button id="script-btn" onclick="generateScript()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
-              Generate Retention Script
-            </button>
+
+            <div class="md:col-span-6">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Script Direction &amp; Tone (Editable)</label>
+              <input id="script-direction" type="text" placeholder="e.g. Focus on food quality, honest pricing, and relaxed pacing..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+            </div>
+
+            <div class="md:col-span-3 flex items-center gap-2">
+              <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-200 transition cursor-pointer shrink-0">
+                Copy MD
+              </button>
+              <button id="script-btn" onclick="generateScript()" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+                Write Script
+              </button>
+            </div>
           </div>
         </div>
 
         <div id="script-status" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60 text-stone-500 text-sm">
-          Lock a concept in <strong class="text-stone-900">1. Ideation</strong> (or open one from <strong class="text-stone-900">Saved Projects</strong>), then click <strong class="text-stone-900">Generate Retention Script</strong>.
+          Lock a concept in <strong class="text-stone-900">1. Ideation</strong> (or open one from <strong class="text-stone-900">Saved Projects</strong>), then click <strong class="text-stone-900">Write Script</strong>.
         </div>
 
         <div id="script-output" class="hidden space-y-8">
-          <!-- Editorial Production Rundown -->
           <div class="atelier-card rounded-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Production Rundown</h3>
-              <span class="text-xs font-medium text-stone-500">Hook → Stakes → Escalation → Payoff</span>
+              <span class="text-xs font-medium text-stone-500">Hook → Setup → Escalation → Payoff</span>
             </div>
             <div id="beats-list" class="divide-y divide-stone-200/80"></div>
           </div>
 
-          <!-- Interactive Field Shot List -->
           <div class="atelier-card rounded-2xl p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
@@ -464,9 +474,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 4: SAVED PROJECTS LIBRARY                                       -->
-      <!-- =================================================================== -->
+      <!-- TAB 4: SAVED PROJECTS LIBRARY -->
       <section id="view-projects" class="hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
@@ -485,9 +493,7 @@
         <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 5: CHANNEL BIBLE                                                -->
-      <!-- =================================================================== -->
+      <!-- TAB 5: CHANNEL BIBLE -->
       <section id="view-bible" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible</h2>
@@ -515,8 +521,8 @@
     // =========================================================================
     // PASTE YOUR SUPABASE PROJECT URL & ANON KEY HERE
     // =========================================================================
-    const SUPABASE_URL = "https://teixumxyjhethgzgffuc.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlaXh1bXh5amhldGhnemdmZnVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE5NjEsImV4cCI6MjExMjIxNzk2MX0.nWwu8ivm5tZOZd-gYri9h79CU5lftldXuHdHQRwA1y4";
+    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
@@ -524,9 +530,9 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves high-stakes transit logistics.
-AUDIENCE: Travel and aviation/rail enthusiasts who enjoy clever challenges and real-world numbers.
-STYLE: Fast-paced, transparent about costs, no fluff.
+    const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves smart travel logistics and real-world value.
+AUDIENCE: Travel, aviation/rail, and destination enthusiasts who enjoy clever itineraries and honest reviews.
+STYLE: Engaging, transparent about costs, strong storytelling without fluff.
 BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
 
     let currentUser = null;
@@ -551,10 +557,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         .replace(/"/g, "&quot;");
     }
 
-    function applyIdeaPreset(cat, dest, budg) {
-      document.getElementById("category").value = cat;
-      document.getElementById("destination").value = dest;
-      document.getElementById("budget").value = budg;
+    function applyDirectionPreset(text) {
+      document.getElementById("creative-direction").value = text;
     }
 
     function handleMissingDefaultPhoto() {
@@ -725,7 +729,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           .insert({
             user_id: currentUser.id,
             title: idea.title,
-            category: document.getElementById("category").value,
+            category: idea.category || document.getElementById("category").value,
             packaging: idea,
             status: "packaging"
           })
@@ -766,6 +770,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("yt-preview-title").textContent = idea.title;
       document.getElementById("thumb-scene").value = idea.thumbnail_visual || "";
       document.getElementById("thumb-text").value = idea.thumbnail_text || "";
+      document.getElementById("script-direction").value = idea.creative_direction || "";
 
       const thumbWrap = document.getElementById("banner-thumb-wrap");
       if (thumbUrl) {
@@ -791,14 +796,14 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       emptyBox.classList.add("hidden");
       grid.innerHTML = "";
       statusBox.classList.remove("hidden");
-      statusBox.textContent = "Crafting 3 high-CTR travel concepts tailored to your Channel Bible...";
+      statusBox.textContent = "Crafting 3 high-CTR travel concepts tailored to your direction...";
 
       try {
         const data = await postJson("/api/ideate", {
           channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
           category: document.getElementById("category").value,
           destination: document.getElementById("destination").value,
-          budget: document.getElementById("budget").value
+          creativeDirection: document.getElementById("creative-direction").value
         });
 
         lastIdeasBatch = data.ideas || [];
@@ -807,7 +812,10 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           <article class="atelier-card rounded-2xl p-6 sm:p-7 hover:border-stone-300 transition">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
               <div>
-                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">Concept Pitch #${idx + 1}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full">Concept Pitch #${idx + 1}</span>
+                  <span class="text-xs font-semibold text-stone-400">${escapeHtml(idea.category || "")}</span>
+                </div>
                 <h3 class="font-editorial text-xl sm:text-2xl font-bold text-stone-900 leading-snug mt-1.5">${escapeHtml(idea.title)}</h3>
               </div>
               <button onclick="lockPackagingByIndex(${idx})"
@@ -826,9 +834,9 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
               </div>
 
               <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200/80">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">0–30s Hook &amp; Stakes</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">0–30s Hook &amp; Core Tension</span>
                 <p class="text-stone-700 mt-1.5 leading-relaxed">${escapeHtml(idea.hook_premise)}</p>
-                <p class="text-xs text-stone-600 mt-2.5"><strong class="text-stone-900">Stakes:</strong> ${escapeHtml(idea.stakes)}</p>
+                <p class="text-xs text-stone-600 mt-2.5"><strong class="text-stone-900">Angle / Stakes:</strong> ${escapeHtml(idea.stakes)}</p>
               </div>
             </div>
 
@@ -1057,8 +1065,15 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         return;
       }
 
+      const packaging = JSON.parse(saved);
+      const customDirection = document.getElementById("script-direction").value.trim();
+      if (customDirection) {
+        packaging.creative_direction = customDirection;
+        localStorage.setItem("locked_packaging", JSON.stringify(packaging));
+      }
+
       btn.disabled = true;
-      btn.textContent = "Writing Script...";
+      btn.textContent = "Writing...";
       output.classList.add("hidden");
       document.getElementById("copy-script-btn").classList.add("hidden");
       status.classList.remove("hidden");
@@ -1067,7 +1082,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       try {
         const data = await postJson("/api/script", {
           channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
-          packaging: JSON.parse(saved),
+          packaging,
+          creativeDirection: customDirection,
           targetLength: document.getElementById("script-length").value
         });
 
@@ -1077,6 +1093,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
         if (sb && currentUser && activeProjectId) {
           await sb.from("projects").update({
+            packaging,
             script_data: data,
             checked_shots: [],
             status: "scripted",
@@ -1088,7 +1105,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         status.textContent = `Error: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Generate Retention Script";
+        btn.textContent = "Write Script";
       }
     }
 
@@ -1105,8 +1122,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       });
       navigator.clipboard.writeText(md);
       const btn = document.getElementById("copy-script-btn");
-      btn.textContent = "✓ Copied!";
-      setTimeout(() => (btn.textContent = "Copy Markdown"), 2000);
+      btn.textContent = "✓ Copied";
+      setTimeout(() => (btn.textContent = "Copy MD"), 2000);
     }
 
     // --- TAB 4: SAVED PROJECTS LIBRARY ---
