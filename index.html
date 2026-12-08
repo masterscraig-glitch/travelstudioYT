@@ -15,27 +15,31 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background-color: #F8F7F4;
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #F9F8F6;
       color: #1C1917;
+      -webkit-font-smoothing: antialiased;
     }
     .font-editorial {
-      font-family: 'Fraunces', Georgia, serif;
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.025em;
     }
     .paper-canvas {
-      background-color: #F8F7F4;
+      background-color: #F9F8F6;
       background-image:
-        radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.045) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.05) 0px, transparent 45%);
+        radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.025) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.025) 0px, transparent 40%);
     }
     .atelier-card {
       background: #FFFFFF;
       border: 1px solid #E7E5E4;
-      box-shadow: 0 2px 14px -3px rgba(28, 25, 23, 0.06), 0 1px 3px -1px rgba(28, 25, 23, 0.03);
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03), 0 6px 20px -6px rgba(28, 25, 23, 0.05);
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .checkerboard-bg {
       background-color: #1c1917;
       background-image:
@@ -144,88 +148,135 @@
       <button onclick="dismissIosBanner()" class="text-stone-400 hover:text-white font-bold px-2 cursor-pointer">✕</button>
     </div>
 
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80">
+      <div class="w-full px-4 sm:px-5 h-[60px] flex items-center justify-between gap-3">
 
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-7 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shadow-red-600/25 shrink-0">
-              <svg class="w-4 h-4 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-extrabold tracking-tight text-stone-900">Travel Studio</span>
-              <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">Field PWA</span>
-            </div>
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-6.5 py-1 rounded-lg bg-red-600 flex items-center justify-center shadow-xs shadow-red-600/20 shrink-0">
+            <svg class="w-3.5 h-3.5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
           </div>
-
-          <!-- Mobile / Tablet Sync & Install Controls -->
-          <div class="flex xl:hidden items-center gap-2">
-            <button type="button" onclick="flushOfflineQueue(true)" class="sync-status-btn inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">
-              <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span class="sync-label">Synced</span>
-            </button>
-            <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-[11px] font-bold bg-stone-900 text-white px-2.5 py-1 rounded-lg cursor-pointer">
-              📲 Install
-            </button>
-            <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 px-2.5 py-1 rounded-lg transition cursor-pointer">
-              Out
-            </button>
+          <div class="leading-tight whitespace-nowrap">
+            <div class="text-[14px] font-bold tracking-tight text-stone-900">Travel Studio</div>
+            <div class="hidden sm:block text-[10px] font-medium text-stone-400">YouTube Creator Atelier</div>
           </div>
+          <span class="hidden md:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200/80 whitespace-nowrap shrink-0 ml-1">Field PWA</span>
         </div>
 
-        <nav class="flex flex-wrap items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
-          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">1</span>
-            Ideation
+        <!-- Centered Single-Row Segmented Navigation -->
+        <nav class="hidden xl:flex items-center gap-0.5 bg-stone-100/90 p-1 rounded-xl border border-stone-200/70 overflow-x-auto no-scrollbar">
+          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
+            <span class="step-num text-[11px] font-semibold">1</span>
+            <span>Ideation</span>
           </button>
-          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">2</span>
-            Thumbnails &amp; A/B/C
+          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
+            <span class="step-num text-[11px] font-semibold">2</span>
+            <span>Thumbnails &amp; A/B/C</span>
           </button>
-          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">3</span>
-            Script &amp; Shorts
+          <button id="tab-script" onclick="switchTab('script')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
+            <span class="step-num text-[11px] font-semibold">3</span>
+            <span>Script &amp; Shorts</span>
           </button>
-          <button id="tab-ledger" onclick="switchTab('ledger')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">4</span>
-            Field Ledger
+          <button id="tab-ledger" onclick="switchTab('ledger')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
+            <span class="step-num text-[11px] font-semibold">4</span>
+            <span>Field Ledger</span>
           </button>
-          <button id="tab-edit" onclick="switchTab('edit')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">5</span>
-            Edit &amp; Publish
+          <button id="tab-edit" onclick="switchTab('edit')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
+            <span class="step-num text-[11px] font-semibold">5</span>
+            <span>Edit &amp; Publish</span>
           </button>
-          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+          <span class="h-4 w-px bg-stone-300/70 mx-1 shrink-0" aria-hidden="true"></span>
+          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
             <span>Projects</span>
-            <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white">0</span>
+            <span id="project-count-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white leading-none">0</span>
           </button>
-          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
-            Bible
+          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
+            <span>Bible</span>
           </button>
         </nav>
 
-        <!-- Desktop Sync, Install & Sign Out -->
-        <div class="hidden xl:flex items-center gap-2.5 pl-2">
-          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer">
-            📲 Install App
+        <!-- Right Status, Avatar & Sign Out -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-[11px] font-semibold bg-stone-900 hover:bg-stone-800 text-white px-2.5 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer">
+            Install
           </button>
-          <div class="flex items-center gap-2 text-xs text-stone-600">
-            <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
-            <button type="button" onclick="flushOfflineQueue(true)" title="Click to sync pending offline changes" class="sync-status-btn inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">
-              <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span class="sync-label">Synced</span>
-            </button>
-          </div>
-          <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 border border-stone-200 hover:border-red-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          <button type="button" onclick="flushOfflineQueue(true)" title="Click to sync pending offline changes" class="sync-status-btn inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full whitespace-nowrap cursor-pointer">
+            <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span class="sync-label">Synced</span>
+          </button>
+          <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-200 shrink-0" alt="Host" />
+          <button onclick="signOutUser()" title="Sign Out" class="text-xs font-medium text-stone-500 hover:text-red-600 bg-white hover:bg-red-50 border border-stone-200 hover:border-red-200 px-2.5 py-1 rounded-lg whitespace-nowrap transition cursor-pointer">
             Sign Out
           </button>
         </div>
       </div>
+
+      <!-- Mobile / Tablet Horizontal Scrollable Tab Bar -->
+      <div class="xl:hidden border-t border-stone-100 px-3 py-1.5 bg-stone-50/70 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1 min-w-max">
+          <button onclick="switchTab('ideate')" data-mtab="ideate" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">1 Ideation</button>
+          <button onclick="switchTab('thumbnail')" data-mtab="thumbnail" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">2 Thumbnails &amp; A/B/C</button>
+          <button onclick="switchTab('script')" data-mtab="script" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">3 Script &amp; Shorts</button>
+          <button onclick="switchTab('ledger')" data-mtab="ledger" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">4 Field Ledger</button>
+          <button onclick="switchTab('edit')" data-mtab="edit" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">5 Edit &amp; Publish</button>
+          <button onclick="switchTab('projects')" data-mtab="projects" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">Projects</button>
+          <button onclick="switchTab('bible')" data-mtab="bible" class="mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 hover:text-stone-900 transition cursor-pointer">Bible</button>
+        </div>
+      </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex min-h-[calc(100vh-61px)]">
+      <!-- Desktop Workspace Sidebar -->
+      <aside id="studio-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-white border-r border-stone-200/80 px-3.5 py-5 gap-6">
+        <div>
+          <div class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Studio Workspace</div>
+          <div class="space-y-0.5">
+            <button type="button" onclick="switchTab('ideate')" data-stab="ideate" class="stab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
+              <span>Pitch Generator</span>
+            </button>
+            <button type="button" onclick="switchTab('thumbnail')" data-stab="thumbnail" class="stab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" /></svg>
+              <span>Thumbnails &amp; A/B/C</span>
+            </button>
+            <button type="button" onclick="switchTab('script')" data-stab="script" class="stab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+              <span>Script &amp; Shots</span>
+            </button>
+            <button type="button" onclick="switchTab('ledger')" data-stab="ledger" class="stab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" /></svg>
+              <span>Field Ledger &amp; HUD</span>
+            </button>
+            <button type="button" onclick="switchTab('edit')" data-stab="edit" class="stab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h1.5C5.496 19.5 6 18.996 6 18.375m-3.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125" /></svg>
+              <span>Edit, Audio &amp; Publish</span>
+            </button>
+            <button type="button" onclick="switchTab('projects')" data-stab="projects" class="stab-btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+                <span>All Projects</span>
+              </span>
+              <span id="sidebar-project-count" class="text-[11px] font-semibold text-stone-400"></span>
+            </button>
+            <button type="button" onclick="switchTab('bible')" data-stab="bible" class="stab-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 transition cursor-pointer text-left">
+              <svg class="w-4 h-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
+              <span>Channel Bible</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-stone-100 flex-1 min-h-0 flex flex-col">
+          <div class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Recent Projects</div>
+          <div id="sidebar-recent-projects" class="space-y-0.5 overflow-y-auto">
+            <p class="px-2.5 py-1.5 text-xs text-stone-400">No projects yet</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0 max-w-6xl mx-auto px-4 sm:px-8 py-7">
 
       <!-- Offline Airplane Mode Banner -->
-      <div id="offline-banner" class="hidden mb-6 p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div id="offline-banner" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5">
           <span class="text-base">✈️</span>
           <span><strong>Offline Field Mode Active:</strong> Tick off shots, log expenses, and jot location notes freely—everything is saved on your device and will auto-sync to Supabase when signal returns.</span>
@@ -234,35 +285,36 @@
       </div>
 
       <!-- Active Project Production Ribbon -->
-      <div id="locked-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <div id="banner-thumb-wrap" class="hidden sm:block w-24 aspect-video rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
+      <div id="locked-banner" class="hidden mb-6 p-3.5 sm:p-4 rounded-2xl bg-white border border-emerald-200/90 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="banner-thumb-wrap" class="hidden sm:block w-20 aspect-video rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
             <img id="banner-thumb-img" src="" class="w-full h-full object-cover" alt="" />
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                ● Active Production
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Active Production
               </span>
-              <span id="banner-ledger-pill" class="hidden text-[11px] font-bold text-stone-700 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-full"></span>
+              <span id="banner-ledger-pill" class="hidden text-[11px] font-medium text-stone-600 bg-stone-100 border border-stone-200/80 px-2 py-0.5 rounded-full"></span>
             </div>
-            <h2 id="locked-title" class="font-editorial text-lg sm:text-xl font-bold text-stone-900 mt-1"></h2>
+            <h2 id="locked-title" class="font-editorial text-base sm:text-lg font-bold text-stone-900 mt-0.5 truncate"></h2>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button onclick="openAbTester()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 px-3 py-2 rounded-xl border border-amber-300 transition cursor-pointer">
-            ⚔️ A/B/C Hooks
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button onclick="openAbTester()" class="text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-900 px-3 py-1.5 rounded-lg border border-amber-200 transition cursor-pointer whitespace-nowrap">
+            A/B/C Hooks
           </button>
-          <button onclick="switchTab('script')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
-            3. Script &amp; Shots →
+          <button onclick="switchTab('script')" class="text-xs font-medium bg-stone-50 hover:bg-stone-100 text-stone-700 px-3 py-1.5 rounded-lg border border-stone-200 transition cursor-pointer whitespace-nowrap">
+            3. Script →
           </button>
-          <button onclick="switchTab('ledger')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
-            4. Field Ledger →
+          <button onclick="switchTab('ledger')" class="text-xs font-medium bg-stone-50 hover:bg-stone-100 text-stone-700 px-3 py-1.5 rounded-lg border border-stone-200 transition cursor-pointer whitespace-nowrap">
+            4. Ledger →
           </button>
-          <button onclick="switchTab('edit')" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+          <button onclick="switchTab('edit')" class="text-xs font-semibold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg shadow-xs transition cursor-pointer whitespace-nowrap">
             5. Edit &amp; Publish →
           </button>
-          <button onclick="clearLocked()" class="text-xs font-semibold text-stone-400 hover:text-stone-700 px-2 py-2 cursor-pointer">
+          <button onclick="clearLocked()" class="text-xs font-medium text-stone-400 hover:text-stone-700 px-2 py-1.5 cursor-pointer">
             Close
           </button>
         </div>
@@ -271,17 +323,26 @@
       <!-- =================================================================== -->
       <!-- TAB 1: IDEATION ENGINE                                              -->
       <!-- =================================================================== -->
-      <section id="view-ideate">
-        <div class="mb-6">
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
-          <p class="text-sm text-stone-500 mt-1">Grounded with live Google Search—choose a format, destination, and wider creative angle to shape your hook and script.</p>
+      <section id="view-ideate" class="max-w-4xl mx-auto">
+        <div class="mb-5">
+          <div class="flex items-center gap-1.5 text-xs text-stone-400 font-medium">
+            <span>Ideation</span>
+            <span>/</span>
+            <span class="text-stone-800 font-semibold">New Pitch</span>
+          </div>
+          <p class="text-xs text-stone-400 mt-0.5">Live Google Search grounded • Choose a format, route, and angle</p>
         </div>
 
-        <form id="ideate-form" class="atelier-card p-5 sm:p-6 rounded-2xl mb-8 space-y-5">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div class="md:col-span-5">
-              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Format / Category</label>
-              <select id="category" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition">
+        <form id="ideate-form" class="atelier-card p-6 sm:p-8 rounded-2xl mb-7 space-y-6">
+          <div class="pb-5 border-b border-stone-100">
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
+            <p class="text-sm text-stone-500 mt-1">Enter your journey details to generate concept angles, hook options, and real-world logistics.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1.5">Format / Category</label>
+              <select id="category" class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition">
                 <optgroup label="Challenges &amp; Sprints">
                   <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
                   <option value="Travel Challenge">🎯 Travel Challenge</option>
@@ -309,52 +370,58 @@
               </select>
             </div>
 
-            <div class="md:col-span-5">
-              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Destination / Route</label>
-              <input id="destination" type="text" placeholder="e.g. Bulgaria, Düsseldorf to Europa-Park, Tokyo, NYC" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
-            </div>
-
-            <div class="md:col-span-2 flex items-end">
-              <button id="generate-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
-                Pitch Ideas
-              </button>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1.5">Destination / Route</label>
+              <div class="relative">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                <input id="destination" type="text" placeholder="e.g. Bulgaria, Düsseldorf to Europa-Park, Tokyo, NYC" class="w-full bg-white border border-stone-200 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition" />
+              </div>
             </div>
           </div>
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Creative Direction, Angle &amp; Constraints</label>
-              <span class="text-[11px] text-stone-400">Guides both the video pitch and the final script tone</span>
+              <label class="block text-xs font-semibold text-stone-700">Creative Direction</label>
+              <span class="text-[11px] text-stone-400">Guides both the pitch and the final script tone</span>
             </div>
-            <textarea id="creative-direction" rows="2" placeholder="Describe the vibe, budget, rules, or story angle—e.g. '60 hours desk-to-desk under £200', or 'Relaxed 5-star beachfront review focusing on food quality, promenade walkability, and whether it justifies £400/night'..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
+            <textarea id="creative-direction" rows="3" placeholder="Describe the vibe, budget, rules, or story angle—e.g. '60 hours desk-to-desk under £200', or 'Relaxed 5-star beachfront review focusing on food quality, promenade walkability, and whether it justifies £400/night'..." class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition"></textarea>
+          </div>
 
-            <div class="mt-3 flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-semibold text-stone-400 mr-1">Quick angles:</span>
-              <button type="button" onclick="applyDirectionPreset('60-hour Friday-to-Monday desk-to-desk sprint on a strict £200 total budget')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-                ⏱️ 60h Desk-to-Desk (£200)
+          <div>
+            <div class="text-xs font-semibold text-stone-700 mb-2">Preset Constraints &amp; Quick Angles</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="applyDirectionPreset('60-hour Friday-to-Monday desk-to-desk sprint on a strict £200 total budget')" class="text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium px-3 py-1.5 rounded-full transition cursor-pointer">
+                60h Desk-to-Desk (£200)
               </button>
-              <button type="button" onclick="applyDirectionPreset('Relaxed luxury review: test the food, service, and beachfront location to decide if the price tag is actually worth it')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-                🥂 Worth-the-Price Luxury Review
+              <button type="button" onclick="applyDirectionPreset('Relaxed luxury review: test the food, service, and beachfront location to decide if the price tag is actually worth it')" class="text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium px-3 py-1.5 rounded-full transition cursor-pointer">
+                Worth-the-Price Luxury Review
               </button>
-              <button type="button" onclick="applyDirectionPreset('Brutally honest first-timer guide: expose the tourist traps, reveal what locals actually do, and share real costs')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-                🧭 Honest First-Timer Guide
+              <button type="button" onclick="applyDirectionPreset('Brutally honest first-timer guide: expose the tourist traps, reveal what locals actually do, and share real costs')" class="text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium px-3 py-1.5 rounded-full transition cursor-pointer">
+                Honest First-Timer Guide
               </button>
-              <button type="button" onclick="applyDirectionPreset('Family adventure with a teenager: fast-paced rides, great evening promenade spots, and practical time-saving tips')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-                🎢 Teen-Approved Family Trip
+              <button type="button" onclick="applyDirectionPreset('Family adventure with a teenager: fast-paced rides, great evening promenade spots, and practical time-saving tips')" class="text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium px-3 py-1.5 rounded-full transition cursor-pointer">
+                Teen-Approved Family Trip
               </button>
-              <button type="button" onclick="applyDirectionPreset('Slow scenic rail & ferry journey focusing on comfort, onboard food, and unexpected stops along the route')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full transition cursor-pointer">
-                🚆 Scenic Slow Journey
+              <button type="button" onclick="applyDirectionPreset('Slow scenic rail & ferry journey focusing on comfort, onboard food, and unexpected stops along the route')" class="text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium px-3 py-1.5 rounded-full transition cursor-pointer">
+                Scenic Slow Journey
               </button>
             </div>
+          </div>
+
+          <div class="pt-4 border-t border-stone-100 flex items-center justify-end">
+            <button id="generate-btn" type="submit" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-sm py-2.5 px-5 rounded-xl shadow-xs shadow-red-600/20 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg>
+              <span>Pitch Ideas</span>
+            </button>
           </div>
         </form>
 
-        <div id="ideate-empty" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60">
-          <div class="w-12 h-12 rounded-2xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center mx-auto mb-3.5">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+        <div id="ideate-empty" class="text-center py-14 px-6 rounded-2xl border border-dashed border-stone-300/90 bg-white/60">
+          <div class="w-11 h-11 rounded-xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
           </div>
-          <h3 class="font-editorial text-xl font-bold text-stone-900">Your Storyboard Starts Here</h3>
-          <p class="text-sm text-stone-500 max-w-md mx-auto mt-1.5">Pick any travel format above, enter your destination and creative angle, and lock the strongest pitch before scripting.</p>
+          <h3 class="font-editorial text-lg font-bold text-stone-900">Your Storyboard Starts Here</h3>
+          <p class="text-sm text-stone-500 max-w-md mx-auto mt-1">Pick any travel format above, enter your destination and creative angle, and lock the strongest pitch before scripting.</p>
         </div>
 
         <div id="status-box" class="hidden text-center py-12 text-stone-500 text-sm font-medium"></div>
@@ -1142,7 +1209,8 @@
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </div>
   </div>
 
   <script>
@@ -1622,14 +1690,28 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       ["ideate", "thumbnail", "script", "ledger", "edit", "projects", "bible"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        const num = btn.querySelector(".step-num");
-        if (t === tab) {
-          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
-          if (num) num.className = "step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-red-600 text-white";
-        } else {
-          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
-          if (num) num.className = "step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-stone-200/80 text-stone-600";
+        const num = btn?.querySelector(".step-num");
+        if (btn) {
+          if (t === tab) {
+            btn.className = "tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
+            if (num) num.className = "step-num text-[11px] font-bold text-stone-900";
+          } else {
+            btn.className = "tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-stone-500 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
+            if (num) num.className = "step-num text-[11px] font-medium text-stone-400";
+          }
         }
+      });
+      document.querySelectorAll(".mtab-btn").forEach((b) => {
+        const active = b.dataset.mtab === tab;
+        b.className = active
+          ? "mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer"
+          : "mtab-btn whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-lg text-stone-500 hover:text-stone-900 transition cursor-pointer";
+      });
+      document.querySelectorAll(".stab-btn").forEach((b) => {
+        const active = b.dataset.stab === tab;
+        b.className = active
+          ? "stab-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-semibold bg-stone-100 text-stone-900 transition cursor-pointer text-left"
+          : "stab-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-stone-600 hover:bg-stone-100/70 hover:text-stone-900 transition cursor-pointer text-left";
       });
       if (tab === "ledger") renderLedgerUI();
       if (tab === "projects" && currentUser) loadProjects();
@@ -1785,7 +1867,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const grid = document.getElementById("results-grid");
 
       btn.disabled = true;
-      btn.textContent = "Pitching...";
+      btn.innerHTML = "<span>Pitching...</span>";
       emptyBox.classList.add("hidden");
       grid.innerHTML = "";
       statusBox.classList.remove("hidden");
@@ -1843,7 +1925,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         statusBox.textContent = `Error: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Pitch Ideas";
+        btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg><span>Pitch Ideas</span>`;
       }
     });
 
@@ -3327,6 +3409,23 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       badge.textContent = list.length;
       badge.classList.toggle("hidden", list.length === 0);
 
+      const sbCount = document.getElementById("sidebar-project-count");
+      if (sbCount) sbCount.textContent = list.length > 0 ? String(list.length) : "";
+      const sbRecent = document.getElementById("sidebar-recent-projects");
+      if (sbRecent) {
+        sbRecent.innerHTML = list.length
+          ? list.slice(0, 8).map((p) => {
+              const isActive = activeProjectId && p.id === activeProjectId;
+              return `
+                <button type="button" onclick="openProject('${p.id}')" title="${escapeHtml(p.title)}"
+                  class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs ${isActive ? "bg-stone-100 font-semibold text-stone-900" : "font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900"} transition cursor-pointer text-left truncate">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? "bg-emerald-500" : "bg-stone-300"}"></span>
+                  <span class="truncate">${escapeHtml(p.title)}</span>
+                </button>`;
+            }).join("")
+          : `<p class="px-2.5 py-1.5 text-xs text-stone-400">No projects yet</p>`;
+      }
+
       document.getElementById("projects-empty").classList.toggle("hidden", list.length > 0);
       document.getElementById("projects-grid").innerHTML = list.map((p) => {
         const hasPublish = p.publish_data && Object.keys(p.publish_data).length > 0;
@@ -3476,6 +3575,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
  </script>
   <script src="./route-map-ui.js?v=2"></script>
-  <script src="./studio-upgrades.js?v=1"></script>
+  <script src="./studio-upgrades.js?v=2"></script>
 </body>
 </html>

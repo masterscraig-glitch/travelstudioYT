@@ -1,4 +1,4 @@
-const CACHE_NAME = "travel-studio-pwa-v4";
+const CACHE_NAME = "travel-studio-pwa-v5";
 const CORE_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/Craig.jpg", "/route-map-ui.js", "/studio-upgrades.js"];
 const CDN_ASSETS = [
   "https://cdn.tailwindcss.com",
