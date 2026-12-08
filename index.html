@@ -138,7 +138,6 @@
 
   <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL -->
   <div id="app-shell" class="hidden">
-    <!-- Optional iOS Safari Install Banner -->
     <div id="ios-install-banner" class="hidden bg-stone-900 text-white px-4 py-2.5 text-xs flex items-center justify-between gap-3">
       <span>📲 <strong>Install on iPhone/iPad:</strong> Tap the Safari <strong>Share</strong> icon, then choose <strong>Add to Home Screen</strong> for offline field mode.</span>
       <button onclick="dismissIosBanner()" class="text-stone-400 hover:text-white font-bold px-2 cursor-pointer">✕</button>
@@ -158,7 +157,6 @@
             </div>
           </div>
 
-          <!-- Mobile / Tablet Sync & Install Controls -->
           <div class="flex xl:hidden items-center gap-2">
             <button type="button" onclick="flushOfflineQueue(true)" class="sync-status-btn inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">
               <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -203,7 +201,6 @@
           </button>
         </nav>
 
-        <!-- Desktop Sync, Install & Sign Out -->
         <div class="hidden xl:flex items-center gap-2.5 pl-2">
           <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer">
             📲 Install App
@@ -268,9 +265,7 @@
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB 1: IDEATION ENGINE                                              -->
-      <!-- =================================================================== -->
+      <!-- TAB 1: IDEATION ENGINE -->
       <section id="view-ideate">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
@@ -361,9 +356,7 @@
         <div id="results-grid" class="grid grid-cols-1 gap-6"></div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 2: THUMBNAIL STUDIO & A/B VARIANT TESTER                        -->
-      <!-- =================================================================== -->
+      <!-- TAB 2: THUMBNAIL STUDIO & A/B VARIANT TESTER -->
       <section id="view-thumbnail" class="hidden">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
@@ -678,9 +671,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 3: SCRIPT, SHORTS & SHOT LIST                                   -->
-      <!-- =================================================================== -->
+      <!-- TAB 3: SCRIPT, SHORTS & SHOT LIST -->
       <section id="view-script" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script, Shorts Spin-Offs &amp; Shot List</h2>
@@ -743,7 +734,6 @@
             <div id="beats-list" class="divide-y divide-stone-200/80"></div>
           </div>
 
-          <!-- YouTube Shorts & Vertical Teaser Engine -->
           <div class="atelier-card rounded-2xl p-6 space-y-5 border-2 border-rose-500/20">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -766,9 +756,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 4: LIVE ROUTE, CLOCK, FIELD NOTES & EXPENSE LEDGER              -->
-      <!-- =================================================================== -->
+      <!-- TAB 4: LIVE ROUTE, CLOCK, FIELD NOTES & EXPENSE LEDGER -->
       <section id="view-ledger" class="hidden space-y-8">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -931,9 +919,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 5: EDIT, AI ASSET BRIEFS & PUBLISH ASSISTANT                    -->
-      <!-- =================================================================== -->
+      <!-- TAB 5: EDIT, AI ASSET BRIEFS & PUBLISH ASSISTANT -->
       <section id="view-edit" class="hidden space-y-8">
         <div>
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Edit Logger, AI Asset Briefs &amp; Publish Kit</h2>
@@ -1091,9 +1077,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 6: SAVED PROJECTS LIBRARY                                       -->
-      <!-- =================================================================== -->
+      <!-- TAB 6: SAVED PROJECTS LIBRARY -->
       <section id="view-projects" class="hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
@@ -1119,12 +1103,10 @@
         <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 7: CHANNEL BIBLE                                                -->
-      <!-- =================================================================== -->
-      <section id="view-bible" class="hidden">
-        <div class="mb-6">
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible</h2>
+      <!-- TAB 7: CHANNEL BIBLE & PWA ICONS -->
+      <section id="view-bible" class="hidden space-y-6">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible &amp; App Setup</h2>
           <p class="text-sm text-stone-500 mt-1">Your persistent voice, audience profile, and creative guardrails injected into every AI prompt.</p>
         </div>
 
@@ -1139,6 +1121,22 @@
             <button onclick="saveBible()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
               Save Channel Bible
             </button>
+          </div>
+        </div>
+
+        <!-- Direct 1-Click PWA PNG Icon Export -->
+        <div class="atelier-card p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-stone-900">Mobile PWA App Icons (PNG)</h3>
+            <p class="text-xs text-stone-500 mt-1">Download both PNG icons and upload them to your GitHub root folder next to <code>manifest.webmanifest</code> so Android Chrome offers home-screen installation.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a id="dl-icon-192" download="icon-192.png" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+              ↓ Download icon-192.png
+            </a>
+            <a id="dl-icon-512" download="icon-512.png" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+              ↓ Download icon-512.png
+            </a>
           </div>
         </div>
       </section>
@@ -1195,6 +1193,29 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     );
     if (!Array.isArray(ledgerState.entries)) ledgerState.entries = [];
     if (!Array.isArray(ledgerState.notes)) ledgerState.notes = [];
+
+    // Prepare 1-click PNG icon download links in the Bible tab
+    function preparePwaIconLinks() {
+      [192, 512].forEach((size) => {
+        const el = document.getElementById(`dl-icon-${size}`);
+        if (!el) return;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#DC2626";
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, size * 0.22);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(size * 0.40, size * 0.32);
+        ctx.lineTo(size * 0.72, size * 0.50);
+        ctx.lineTo(size * 0.40, size * 0.68);
+        ctx.closePath();
+        ctx.fill();
+        el.href = c.toDataURL("image/png");
+      });
+    }
 
     // --- SERVICE WORKER & PWA INSTALL SETUP ---
     if ("serviceWorker" in navigator) {
@@ -1350,6 +1371,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
+    preparePwaIconLinks();
     setEntryTimeNow();
     checkIosInstallHint();
     switchTab("ideate");
