@@ -9,11 +9,21 @@ export default async (req) => {
       throw new Error("GEMINI_API_KEY is missing in Netlify environment variables.");
     }
 
-    const { channelBible, packaging, targetLength, creativeDirection } = await req.json();
+    const { channelBible, packaging, targetLength, creativeDirection, ledgerData } = await req.json();
     const activeDirection =
       creativeDirection ||
       packaging.creative_direction ||
       "Engaging, authentic travel storytelling with strong pacing";
+
+    let ledgerBlock = "";
+    if (ledgerData && Array.isArray(ledgerData.entries) && ledgerData.entries.length > 0) {
+      const cur = ledgerData.currency || "£";
+      const total = ledgerData.entries.reduce((s, e) => s + (Number(e.cost) || 0), 0);
+      const items = ledgerData.entries
+        .map((e) => `  * [${e.time || "--:--"}] ${e.category}: ${e.label} — ${cur}${Number(e.cost || 0).toFixed(2)}${e.route ? ` (${e.route})` : ""}`)
+        .join("\n");
+      ledgerBlock = `\n- Verified Field Expense & Route Ledger (Use these exact real-world figures in the dialogue and final verdict!):\n  Budget Cap: ${cur}${ledgerData.budgetCap || 0} | Total Spent: ${cur}${total.toFixed(2)}\n${items}`;
+    }
 
     const systemInstruction = `
 You are a master YouTube travel scriptwriter focused on Average View Duration (AVD).
@@ -22,12 +32,13 @@ CHANNEL BIBLE:
 ${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 RETENTION & DIRECTION RULES:
-1. CREATIVE DIRECTION: Honour the requested Format and Creative Direction throughout the script—adapt your pacing, tone, and storytelling style to match (e.g., investigative and punchy for challenges, observational and immersive for luxury reviews or slow rail journeys, practical and structured for destination guides).
-2. STRUCTURE: Break the video into 7–8 high-impact narrative beats (0:00 Hook, Setup & Promise, Act 1 Arrival/Departure, Midpoint Discovery/Twist, Act 2 Escalation/Deep Dive, Climax/Highlight, Final Verdict & Payoff).
-3. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish why the viewer should stay within 15 seconds.
-4. CONCISE & FILMABLE: Write 2–4 punchy, natural spoken sentences or A-roll talking points per beat (no dry Wikipedia lectures). Keep visual cues and pattern interrupts crisp (1 sentence each).
-5. SHOT LIST: Group 3–4 essential shots per location across 3–4 key locations.
-6. Use British English spelling.
+1. CREATIVE DIRECTION: Honour the requested Format and Creative Direction throughout the script—adapt your pacing, tone, and storytelling style to match.
+2. REAL NUMBERS: If a Verified Field Expense & Route Ledger is provided, weave those exact real costs, routes, and timestamps naturally into the spoken beats and final payoff.
+3. STRUCTURE: Break the video into 7–8 high-impact narrative beats (0:00 Hook, Setup & Promise, Act 1 Arrival/Departure, Midpoint Discovery/Twist, Act 2 Escalation/Deep Dive, Climax/Highlight, Final Verdict & Payoff).
+4. THE 0–30 SECOND HOOK: Never open with "Hey guys", "Welcome back", or "In today's video". Start in media res, pay off the thumbnail immediately, and establish why the viewer should stay within 15 seconds.
+5. CONCISE & FILMABLE: Write 2–4 punchy, natural spoken sentences or A-roll talking points per beat. Keep visual cues and pattern interrupts crisp (1 sentence each).
+6. SHOT LIST: Group 3–4 essential shots per location across 3–4 key locations.
+7. Use British English spelling.
     `.trim();
 
     const userPrompt = `Write a retention beat sheet and field shot list for:
@@ -39,7 +50,7 @@ RETENTION & DIRECTION RULES:
 - Hook Premise: ${packaging.hook_premise}
 - Stakes / Core Tension: ${packaging.stakes}
 - Logistics Context: ${packaging.logistics_check}
-- Target Length: ${targetLength || "12–15 minutes"}`;
+- Target Length: ${targetLength || "12–15 minutes"}${ledgerBlock}`;
 
     const requestBody = JSON.stringify({
       systemInstruction: { parts: [{ text: systemInstruction }] },
