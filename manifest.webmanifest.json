@@ -1,0 +1,25 @@
+{
+  "name": "Travel Studio — YouTube Creator Atelier",
+  "short_name": "Travel Studio",
+  "description": "Packaging-first YouTube travel production suite with offline field shot lists and live expense ledger.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F8F7F4",
+  "theme_color": "#DC2626",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./Craig.jpg",
+      "sizes": "400x400",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
