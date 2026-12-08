@@ -1,10 +1,9 @@
 import {
-  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, methodNotAllowed,
+  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, withStreaming,
   formatLedger, STR, arr, obj
 } from "../lib/gemini.js";
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const { channelBible, packaging = {}, targetLength, creativeDirection, ledgerData } = await req.json();
@@ -51,6 +50,6 @@ RETENTION & DIRECTION RULES:
   } catch (err) {
     return errorResponse(err, "Script error:");
   }
-};
+});
 
 export const config = { path: "/api/script" };
