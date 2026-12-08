@@ -10,34 +10,44 @@ export default withStreaming(async (req) => {
       textOverlay,
       emotion,
       stylePreset = "Blockbuster Travel Documentary",
-      referenceImages = []
+      referenceImages = [],
+      cleanPlate = false,
+      subjectSide = "left"
     } = await req.json();
     if (!scene) throw httpError(400, "Describe a thumbnail scene first.");
 
     const refs = referenceImages.slice(0, 3);
+    const side = subjectSide === "right" ? "right" : "left";
+    const opposite = side === "left" ? "right" : "left";
+    const expression = emotion || "wide-eyed disbelief";
+
+    const subjectBlock =
+      refs.length > 0
+        ? `PRESENTER IDENTITY (HIGHEST PRIORITY): The ${refs.length} attached photo(s) all show the same real person, the channel's presenter. He must be instantly recognisable as that exact person: same face shape, eyes, eyebrows, nose, mouth, ears, skin tone, apparent age, hairline, hair length and hair colour. Match his facial hair exactly as it appears in the photos—if he is clean-shaven there, he must be clean-shaven here. Do not beautify, slim, de-age, add a beard, or replace him with a generic model. Show his face large and sharp (head and shoulders filling roughly 40–50% of the frame height), well lit, in a front or three-quarter view similar to the photos. Expression: ${expression}. Dress him in weather-appropriate travel clothing that suits the scene—never office shirts or lanyards.`
+        : `SUBJECT: A charismatic British male travel presenter, face large and sharp, with an expression of ${expression}.`;
+
+    const textBlock = cleanPlate
+      ? `CLEAN PLATE: Render NO text, letters, numbers, logos, signage, price tags, review badges, ratings, stars, icons or UI elements anywhere in the image—even if the scene description mentions them. Those graphics are added separately afterwards. Keep the upper ${opposite} area of the frame visually simple (sky, soft background or out-of-focus detail) so large text can be placed there.`
+        : textOverlay
+        ? `Render the text "${String(textOverlay).toUpperCase()}" as massive, heavy condensed sans-serif display typography with a bold dark outer stroke, soft drop shadow, and high-contrast white and gold colour separation. Place it in the upper ${opposite} third, spelled exactly as given, readable on a phone screen.`
+        : "Do not include any text, words, or numbers anywhere in the image.";
+
     const promptText = `
 Create an ultra-high-CTR, cinema-grade 16:9 YouTube travel thumbnail in the visual style of: ${stylePreset}.
 
-${
-  refs.length > 0
-    ? `SUBJECT LIKENESS & WARDROBE: Use the exact facial likeness, bone structure, eyes, hair, and age of the man in the attached reference photo(s). Expression: ${emotion || "intense disbelief"}. Position him prominently in the foreground (left or right third), angled slightly toward the camera with dynamic body language. IMPORTANT: Dress him in realistic, weather-appropriate travel attire that fits the scene—never office shirts or lanyards.`
-    : `SUBJECT: A charismatic British male travel presenter in the foreground (left or right third) with an expression of ${emotion || "intense disbelief"}.`
-}
+${subjectBlock}
+
+COMPOSITION: Place the presenter in the ${side} third of the frame, angled slightly toward the camera. Maximum 3 focal elements, clean and uncluttered.
 
 SCENE & STORYTELLING: ${scene}
 
 CINEMATOGRAPHY & LIGHTING:
-- 24mm anamorphic cinema lens, shallow depth of field: tack-sharp presenter, rich atmospheric background.
-- Dramatic three-point lighting: warm key light on the face, crisp cool rim light, deep cinematic contrast.
-- Rich theatrical colour grade (teal shadows, amber highlights, natural skin tones).
+- 24mm cinema lens, shallow depth of field: tack-sharp presenter, rich atmospheric background.
+- Dramatic three-point lighting: warm key light on the face, crisp cool rim light, deep contrast.
+- Rich colour grade (teal shadows, amber highlights) while keeping natural, accurate skin tones.
 
-TYPOGRAPHY & GRAPHIC DESIGN:
-- ${
-      textOverlay
-        ? `Render the text "${String(textOverlay).toUpperCase()}" as massive, heavy condensed sans-serif display typography with a bold dark outer stroke, soft drop shadow, and high-contrast white and gold/crimson colour separation. Place it in the negative space of the upper opposite third so it reads instantly on a phone screen.`
-        : "Do not include any text, words, or numbers anywhere in the image."
-    }
-- Clean, uncluttered composition with a maximum of 3 focal elements.
+TEXT & GRAPHICS:
+${textBlock}
     `.trim();
 
     const parts = [
