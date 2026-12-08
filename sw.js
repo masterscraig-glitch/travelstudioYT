@@ -1,13 +1,5 @@
 const CACHE_NAME = "travel-studio-pwa-v3";
-const CORE_ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/Craig.jpg"
-];
-
+const CORE_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/Craig.jpg"];
 const CDN_ASSETS = [
   "https://cdn.tailwindcss.com",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
@@ -16,11 +8,12 @@ const CDN_ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
+      // Cache each file separately so one missing file can't break the whole install.
       await Promise.allSettled(
-        CDN_ASSETS.map((url) =>
-          fetch(url, { mode: "no-cors" }).then((res) => cache.put(url, res))
-        )
+        CORE_ASSETS.map((url) => cache.add(url).catch(() => console.warn("Not cached:", url)))
+      );
+      await Promise.allSettled(
+        CDN_ASSETS.map((url) => fetch(url, { mode: "no-cors" }).then((res) => cache.put(url, res)))
       );
     })
   );
@@ -30,11 +23,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
@@ -43,19 +32,17 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
 
-  // Never intercept live Edge Functions, Supabase API, or Google AI uploads
+  // Never intercept live functions, Supabase, or Gemini. Google Fonts IS cached, so offline mode keeps its fonts.
   if (
     url.pathname.startsWith("/api/") ||
     url.hostname.includes("supabase.co") ||
-    url.hostname.includes("googleapis.com")
+    url.hostname === "generativelanguage.googleapis.com"
   ) {
     return;
   }
 
-  // Navigation requests: network-first with instant offline fallback to index.html
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -69,7 +56,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static & CDN assets: cache-first, falling back to network and updating cache
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
@@ -81,7 +67,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match("/index.html"));
+        .catch(() => new Response("", { status: 504, statusText: "Offline" }));
     })
   );
 });
