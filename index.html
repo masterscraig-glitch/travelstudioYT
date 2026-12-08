@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#DC2626" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Travel Studio" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Travel Studio — YouTube Creator Atelier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F8F7F4;
+      color: #1C1917;
+    }
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .paper-canvas {
+      background-color: #F8F7F4;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.045) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.05) 0px, transparent 45%);
+    }
+    .atelier-card {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 2px 14px -3px rgba(28, 25, 23, 0.06), 0 1px 3px -1px rgba(28, 25, 23, 0.03);
+    }
+    .checkerboard-bg {
+      background-color: #1c1917;
+      background-image:
+        linear-gradient(45deg, #292524 25%, transparent 25%),
+        linear-gradient(-45deg, #292524 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #292524 75%),
+        linear-gradient(-45deg, transparent 75%, #292524 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .mirror-text {
+      transform: scaleX(-1);
+    }
+    @media print {
+      body { background: #FFFFFF !important; }
+      #auth-loading, #auth-gate, #app-shell, #teleprompter-modal, #analytics-modal { display: none !important; }
+      #print-sheet-container { display: block !important; }
+    }
+  </style>
+</head>
+<body class="paper-canvas min-h-screen antialiased selection:bg-red-500/15 selection:text-red-700">
+
+  <!-- PRINTABLE POCKET SHOOT SHEET (Hidden on screen, visible on Ctrl+P / Print) -->
+  <div id="print-sheet-container" class="hidden p-8 max-w-4xl mx-auto text-stone-900 space-y-6"></div>
+
+  <!-- FULL-SCREEN VOICEOVER TELEPROMPTER MODAL -->
+  <div id="teleprompter-modal" class="hidden fixed inset-0 z-50 bg-stone-950 text-white flex flex-col">
+    <div class="px-4 sm:px-6 py-3.5 bg-stone-900 border-b border-stone-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-red-600 text-xs font-extrabold uppercase tracking-wider">Teleprompter</span>
+        <button type="button" id="tp-play-btn" onclick="toggleTeleprompterPlay()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+          ▶ Start Scroll
+        </button>
+        <button type="button" onclick="resetTeleprompter()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">
+          ↺ Top
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <label class="flex items-center gap-2 font-semibold text-stone-300">
+          Speed: <span id="tp-wpm-label" class="font-mono text-amber-400 font-bold">130 WPM</span>
+          <input id="tp-wpm" type="range" min="70" max="220" value="130" oninput="document.getElementById('tp-wpm-label').textContent = this.value + ' WPM'" class="w-24 accent-red-600" />
+        </label>
+        <label class="flex items-center gap-2 font-semibold text-stone-300">
+          Size:
+          <select id="tp-size" onchange="updateTeleprompterFont()" class="bg-stone-800 border border-stone-700 rounded-lg px-2 py-1 text-white">
+            <option value="text-2xl sm:text-3xl">Medium</option>
+            <option value="text-3xl sm:text-5xl" selected>Large</option>
+            <option value="text-4xl sm:text-6xl">Extra Large</option>
+          </select>
+        </label>
+        <button type="button" onclick="toggleTeleprompterMirror()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold px-3 py-1.5 rounded-lg border border-stone-700 cursor-pointer">
+          🪞 Mirror
+        </button>
+        <button type="button" onclick="closeTeleprompter()" class="bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 overflow-hidden">
+      <div class="pointer-events-none absolute inset-x-0 top-1/3 border-y border-red-500/30 bg-red-500/5 h-20 flex items-center justify-between px-4">
+        <span class="text-red-500 font-bold text-lg">▶</span>
+        <span class="text-red-500 font-bold text-lg">◀</span>
+      </div>
+      <div id="tp-scroll-area" onclick="toggleTeleprompterPlay()" class="h-full overflow-y-auto px-6 sm:px-20 py-[35vh] cursor-pointer">
+        <div id="tp-content" class="max-w-4xl mx-auto font-bold leading-snug tracking-tight text-3xl sm:text-5xl space-y-10 text-stone-100"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST-PUBLISH 48H ANALYTICS MODAL -->
+  <div id="analytics-modal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="atelier-card max-w-lg w-full rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Post-Publish Telemetry</span>
+          <h3 id="an-modal-title" class="font-editorial text-xl font-bold text-stone-900 mt-1.5">48-Hour YouTube Studio Stats</h3>
+        </div>
+        <button type="button" onclick="closeAnalyticsModal()" class="text-stone-400 hover:text-stone-700 font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <form id="analytics-form" class="space-y-4">
+        <input type="hidden" id="an-project-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Impressions CTR (%)</label>
+            <input id="an-ctr" type="number" step="0.1" min="0" max="100" placeholder="e.g. 8.4" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-stone-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Avg % Viewed (Retention)</label>
+            <input id="an-retention" type="number" step="0.1" min="0" max="100" placeholder="e.g. 46.5" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-stone-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">First 48h Views</label>
+            <input id="an-views" type="number" min="0" placeholder="e.g. 18500" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-stone-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">A/B Test Winner</label>
+            <select id="an-winner" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-sm font-bold text-stone-900">
+              <option value="Single">Single Thumbnail</option>
+              <option value="Variant A">Variant A Won</option>
+              <option value="Variant B">Variant B Won</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">What Worked / Where Viewers Dropped</label>
+          <textarea id="an-notes" rows="3" placeholder="e.g. Price hook in title drove 9.2% CTR; slight dip at 04:10 during train transfer..." class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm text-stone-900"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAnalyticsModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer">Save Telemetry ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 0. SESSION CHECK LOADER -->
+  <div id="auth-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-12 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/20 mb-4 animate-pulse">
+      <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+    </div>
+    <p class="text-sm font-semibold text-stone-500">Verifying studio credentials...</p>
+  </div>
+
+  <!-- 1. PRIVATE SIGN-IN GATE -->
+  <div id="auth-gate" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8">
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden atelier-card shadow-xl">
+      <div class="lg:col-span-6 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
+        <div>
+          <div class="inline-flex items-center gap-3 mb-8">
+            <div class="w-11 h-8 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30">
+              <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            </div>
+            <span class="text-lg font-extrabold tracking-tight">Travel Studio</span>
+          </div>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight text-white">
+            Craft travel stories worth clicking.
+          </h1>
+          <p class="text-sm text-stone-300 mt-4 leading-relaxed">
+            Your end-to-end YouTube production suite—from live-grounded ideation and A/B thumbnail testing to teleprompter scripts, geographical route map animations, offline field logs, and CTR retrospectives.
+          </p>
+        </div>
+        <div class="space-y-2.5 mt-10 pt-6 border-t border-white/10 text-xs text-stone-300">
+          <div>1. Live-grounded ideation &amp; hook validation</div>
+          <div>2. 16:9 thumbnail studio &amp; A/B variant tester</div>
+          <div>3. Retention scripts, teleprompter, Shorts &amp; pocket shoot sheets</div>
+          <div>4. Offline field ledger, geographical 1080p route maps &amp; overlays</div>
+          <div>5. Multi-clip rough-cut markers, Veo/Suno briefs &amp; CTR retrospectives</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white p-8 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
+            Private Creator Access
+          </span>
+          <h2 class="text-2xl font-extrabold text-stone-900 mt-3">Sign in to your studio</h2>
+          <p class="text-xs text-stone-500 mt-1">Sign in once online to enable offline Airplane Mode on flights and trains.</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Email Address</label>
+            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Password</label>
+            <input id="auth-password" type="password" required placeholder="••••••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+          </div>
+          <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3.5 py-2.5 rounded-xl"></p>
+          <button id="login-submit-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md shadow-red-600/20 transition cursor-pointer">
+            Unlock Creator Studio →
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL -->
+  <div id="app-shell" class="hidden">
+    <div id="ios-install-banner" class="hidden bg-stone-900 text-white px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+      <span>📲 <strong>Install on iPhone/iPad:</strong> Tap Safari <strong>Share</strong> → <strong>Add to Home Screen</strong> for offline field mode.</span>
+      <button onclick="dismissIosBanner()" class="text-stone-400 hover:text-white font-bold px-2 cursor-pointer">✕</button>
+    </div>
+
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-7 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shadow-red-600/25 shrink-0">
+              <svg class="w-4 h-4 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-extrabold tracking-tight text-stone-900">Travel Studio</span>
+              <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">Pro Suite</span>
+            </div>
+          </div>
+
+          <div class="flex xl:hidden items-center gap-2">
+            <button type="button" onclick="flushOfflineQueue(true)" class="sync-status-btn inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">
+              <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="sync-label">Synced</span>
+            </button>
+            <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-[11px] font-bold bg-stone-900 text-white px-2.5 py-1 rounded-lg cursor-pointer">
+              📲 Install
+            </button>
+            <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 px-2.5 py-1 rounded-lg cursor-pointer">
+              Out
+            </button>
+          </div>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
+          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">1</span>
+            Ideation
+          </button>
+          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">2</span>
+            Thumbnails &amp; A/B
+          </button>
+          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">3</span>
+            Script &amp; Shorts
+          </button>
+          <button id="tab-ledger" onclick="switchTab('ledger')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">4</span>
+            Ledger &amp; Maps
+          </button>
+          <button id="tab-edit" onclick="switchTab('edit')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">5</span>
+            Edit &amp; Publish
+          </button>
+          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span>Projects</span>
+            <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white">0</span>
+          </button>
+          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            Bible
+          </button>
+        </nav>
+
+        <div class="hidden xl:flex items-center gap-2.5 pl-2">
+          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white px-3 py-1.5 rounded-lg transition cursor-pointer">
+            📲 Install App
+          </button>
+          <div class="flex items-center gap-2 text-xs text-stone-600">
+            <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
+            <button type="button" onclick="flushOfflineQueue(true)" class="sync-status-btn inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">
+              <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="sync-label">Synced</span>
+            </button>
+          </div>
+          <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 border border-stone-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+      <!-- Offline Airplane Mode Banner -->
+      <div id="offline-banner" class="hidden mb-6 p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5">
+          <span class="text-base">✈️</span>
+          <span><strong>Offline Field Mode Active:</strong> Tick off shots, log expenses, and dictate location notes freely—everything auto-syncs to Supabase when signal returns.</span>
+        </div>
+        <span id="offline-queue-badge" class="font-mono font-bold text-amber-900 bg-amber-200/70 px-2.5 py-1 rounded-lg shrink-0">0 queued</span>
+      </div>
+
+      <!-- Active Project Production Ribbon -->
+      <div id="locked-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="banner-thumb-wrap" class="hidden sm:block w-24 aspect-video rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
+            <img id="banner-thumb-img" src="" class="w-full h-full object-cover" alt="" />
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                ● Active Production
+              </span>
+              <span id="banner-ledger-pill" class="hidden text-[11px] font-bold text-stone-700 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <h2 id="locked-title" class="font-editorial text-lg sm:text-xl font-bold text-stone-900 mt-1"></h2>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openTeleprompter()" class="text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white px-3 py-2 rounded-xl transition cursor-pointer">
+            🎙️ Teleprompter
+          </button>
+          <button onclick="printPocketShootSheet()" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
+            🖨️ Shoot Sheet
+          </button>
+          <button onclick="exportActiveProjectJson()" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
+            💾 Backup JSON
+          </button>
+          <button onclick="clearLocked()" class="text-xs font-semibold text-stone-400 hover:text-stone-700 px-2 py-2 cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: IDEATION ENGINE -->
+      <section id="view-ideate">
+        <div class="mb-6">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
+          <p class="text-sm text-stone-500 mt-1">Grounded with live Google Search—choose a format, destination, and creative angle to shape your hook and script.</p>
+        </div>
+
+        <form id="ideate-form" class="atelier-card p-5 sm:p-6 rounded-2xl mb-8 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-5">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Format / Category</label>
+              <select id="category" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:bg-white focus:outline-none focus:border-red-600 transition">
+                <optgroup label="Challenges &amp; Sprints">
+                  <option value="Time-Boxed / Transit Sprint">⏱️ Time-Boxed / Transit Sprint</option>
+                  <option value="Travel Challenge">🎯 Travel Challenge</option>
+                  <option value="Mystery / Algorithm-Decided Trip">🎲 Mystery / Wheel-Decided Trip</option>
+                  <option value="Points, Hacks & Arbitrage">💳 Points, Hacks &amp; Arbitrage</option>
+                </optgroup>
+                <optgroup label="Reviews &amp; Comparisons">
+                  <option value="Luxury vs Budget Comparison">⚖️ Luxury vs Budget Comparison</option>
+                  <option value="First Class & Luxury Resort Review">🥂 Luxury Resort / First Class Review</option>
+                  <option value="Worst-Rated / I Tried The...">⭐ Worst-Rated / "I Tried The..."</option>
+                  <option value="Expectation vs Reality">📸 Expectation vs Reality</option>
+                </optgroup>
+                <optgroup label="Guides &amp; Discovery">
+                  <option value="Honest Destination Guide & Itinerary">🗺️ Honest Destination Guide &amp; Itinerary</option>
+                  <option value="Food & Street Eats Crawl">🍜 Food &amp; Street Eats Crawl</option>
+                  <option value="Hidden Gems & Off-the-Beaten-Path">🧭 Hidden Gems &amp; Local Secrets</option>
+                  <option value="Theme Parks & Mega-Attractions">🎢 Theme Parks &amp; Mega-Attractions</option>
+                  <option value="Family & Multi-Generational Travel">👨‍👩‍👦 Family &amp; Teen-Friendly Travel</option>
+                </optgroup>
+                <optgroup label="Journeys &amp; Transport">
+                  <option value="Overnight & Slow Rail Travel">🚆 Overnight &amp; Slow Rail Travel</option>
+                  <option value="Epic Road Trip & Scenic Drive">🚗 Epic Road Trip &amp; Scenic Drive</option>
+                  <option value="Cruise, Ferry & Island Hopping">🚢 Cruise, Ferry &amp; Island Hopping</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="md:col-span-5">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Destination / Route</label>
+              <input id="destination" type="text" placeholder="e.g. Bulgaria, Düsseldorf to Europa-Park, Tokyo, NYC" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition" />
+            </div>
+
+            <div class="md:col-span-2 flex items-end">
+              <button id="generate-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+                Pitch Ideas
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Creative Direction, Angle &amp; Constraints</label>
+            <textarea id="creative-direction" rows="2" placeholder="Describe the vibe, budget, rules, or story angle..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
+            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-stone-400 mr-1">Quick angles:</span>
+              <button type="button" onclick="applyDirectionPreset('60-hour Friday-to-Monday desk-to-desk sprint on a strict £200 total budget')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full cursor-pointer">⏱️ 60h Desk-to-Desk (£200)</button>
+              <button type="button" onclick="applyDirectionPreset('Relaxed luxury review: test the food, service, and beachfront location to decide if the price tag is actually worth it')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full cursor-pointer">🥂 Worth-the-Price Luxury Review</button>
+              <button type="button" onclick="applyDirectionPreset('Brutally honest first-timer guide: expose the tourist traps, reveal what locals actually do, and share real costs')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full cursor-pointer">🧭 Honest First-Timer Guide</button>
+              <button type="button" onclick="applyDirectionPreset('Family adventure with a teenager: fast-paced rides, great evening promenade spots, and practical time-saving tips')" class="text-xs bg-stone-100 hover:bg-stone-200/80 text-stone-700 font-medium px-3 py-1 rounded-full cursor-pointer">🎢 Teen-Approved Family Trip</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="ideate-empty" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60">
+          <h3 class="font-editorial text-xl font-bold text-stone-900">Your Storyboard Starts Here</h3>
+          <p class="text-sm text-stone-500 max-w-md mx-auto mt-1.5">Pick any travel format above, enter your destination and creative angle, and lock the strongest pitch before scripting.</p>
+        </div>
+
+        <div id="status-box" class="hidden text-center py-12 text-stone-500 text-sm font-medium"></div>
+        <div id="results-grid" class="grid grid-cols-1 gap-6"></div>
+      </section>
+
+      <!-- TAB 2: THUMBNAIL STUDIO & A/B VARIANT TESTER -->
+      <section id="view-thumbnail" class="hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Thumbnail Studio &amp; A/B Variant Tester</h2>
+            <p class="text-sm text-stone-500 mt-1">Render single mockups or pit two competing Title + Thumbnail hooks side by side before publishing.</p>
+          </div>
+          <div class="inline-flex items-center gap-1 bg-stone-200/75 p-1 rounded-xl border border-stone-300/80 self-start md:self-auto">
+            <button type="button" id="thumb-mode-single" onclick="setThumbMode('single')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-xs cursor-pointer">🎨 Single Studio</button>
+            <button type="button" id="thumb-mode-ab" onclick="setThumbMode('ab')" class="px-3.5 py-2 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">⚔️ A/B Variant Tester</button>
+          </div>
+        </div>
+
+        <!-- SINGLE STUDIO -->
+        <div id="thumb-single-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <form id="thumb-form" class="lg:col-span-5 atelier-card p-6 rounded-2xl space-y-5">
+            <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/90 flex items-center gap-3.5">
+              <img id="default-host-img" src="./Craig.jpg" alt="Default Host Portrait" onerror="handleMissingDefaultPhoto()" class="w-14 h-14 rounded-xl object-cover border border-stone-300 shrink-0 bg-white" />
+              <div class="min-w-0 flex-1">
+                <span id="host-badge" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Host Likeness Active
+                </span>
+                <p id="host-subtext" class="text-xs text-stone-500 mt-0.5 truncate">Using Craig.jpg (wardrobe adapts to scene)</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Scene &amp; Composition</label>
+              <textarea id="thumb-scene" rows="3" required class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600" placeholder="Lock an idea in Tab 1 or describe your thumbnail scene..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Hero Text (0–3 words)</label>
+                <input id="thumb-text" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-extrabold text-stone-900 uppercase" placeholder="e.g. £75 TRAIN" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Visual Grade</label>
+                <select id="thumb-style" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-medium text-stone-900">
+                  <option value="Blockbuster Travel Documentary">Blockbuster Doc</option>
+                  <option value="High-Stakes Transit Challenge">Transit Challenge</option>
+                  <option value="Ultra-Luxury Editorial">Luxury Editorial</option>
+                  <option value="Gritty Budget Survival">Budget Survival</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Facial Expression</label>
+              <input id="thumb-emotion" type="text" value="wide-eyed disbelief" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm text-stone-900" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="setEmotion('wide-eyed disbelief')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg cursor-pointer">😲 Disbelief</button>
+                <button type="button" onclick="setEmotion('smug victorious grin')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg cursor-pointer">😏 Smug Win</button>
+                <button type="button" onclick="setEmotion('exhausted sprint panic')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg cursor-pointer">🥵 Sprint Panic</button>
+                <button type="button" onclick="setEmotion('sceptical raised eyebrow')" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg cursor-pointer">🤨 Sceptical</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Extra Angle Photos (optional, shared with A/B)</label>
+              <input id="thumb-refs" type="file" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-stone-300 file:text-xs file:font-bold file:bg-stone-100 file:text-stone-800 cursor-pointer" />
+            </div>
+
+            <button id="thumb-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-sm shadow-red-600/20 cursor-pointer">
+              Render Cinematic Thumbnail
+            </button>
+          </form>
+
+          <div class="lg:col-span-7 atelier-card p-6 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Feed Preview</span>
+                  <button type="button" id="mobile-zoom-btn" onclick="toggleMobilePreview()" class="text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg border border-stone-200 cursor-pointer">📱 Test Mobile Feed Size</button>
+                </div>
+                <a id="thumb-download" download="youtube-thumbnail.png" target="_blank" class="hidden inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                  Download 16:9 PNG
+                </a>
+              </div>
+
+              <div id="yt-card-wrapper" class="max-w-xl mx-auto transition-all duration-300">
+                <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center shadow-sm">
+                  <div id="thumb-status" class="text-sm text-stone-500 text-center px-8">
+                    Click <strong class="text-stone-900">Render Cinematic Thumbnail</strong> to generate a 16:9 mockup using your default portrait.
+                  </div>
+                  <img id="thumb-preview" class="hidden w-full h-full object-cover" alt="Generated Thumbnail" />
+                  <span id="yt-duration-badge" class="hidden absolute bottom-2.5 right-2.5 bg-black/85 text-white text-xs font-bold px-1.5 py-0.5 rounded">14:28</span>
+                </div>
+                <div id="yt-feed-meta" class="hidden flex items-start gap-3 mt-3.5 px-1">
+                  <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-stone-200 shrink-0 mt-0.5" alt="Avatar" />
+                  <div>
+                    <h4 id="yt-preview-title" class="text-sm sm:text-base font-bold text-stone-900 leading-snug line-clamp-2">Your Locked Video Title</h4>
+                    <p class="text-xs text-stone-500 mt-1">Craig Masters • 142K views • 2 hours ago</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- A/B VARIANT TESTER -->
+        <div id="thumb-ab-panel" class="hidden space-y-6">
+          <div class="atelier-card p-4 sm:p-5 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="ab-pitch-b-btn" onclick="generateAbChallenger()" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">⚡ Auto-Pitch Variant B</button>
+              <button type="button" id="ab-critique-btn" onclick="runAbCritique()" class="bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">🧠 AI CTR Verdict</button>
+              <button type="button" id="ab-mobile-btn" onclick="toggleAbMobileZoom()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer">📱 Mobile Size</button>
+            </div>
+            <button type="button" id="ab-render-both-btn" onclick="renderBothAbVariants()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl cursor-pointer">🎬 Render Both A &amp; B</button>
+          </div>
+
+          <div id="ab-verdict-box" class="hidden atelier-card p-5 sm:p-6 rounded-2xl border-2 border-indigo-500/30 bg-indigo-50/30 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span id="ab-winner-pill" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-600 text-white">Winner: Variant A</span>
+                <span id="ab-confidence-text" class="text-xs font-semibold text-stone-500"></span>
+              </div>
+              <button type="button" onclick="document.getElementById('ab-verdict-box').classList.add('hidden')" class="text-xs text-stone-400 cursor-pointer">✕</button>
+            </div>
+            <h3 id="ab-verdict-headline" class="font-editorial text-lg font-bold text-stone-900"></h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-1">
+                <span class="font-extrabold text-stone-900 uppercase text-[11px]">Variant A</span>
+                <p id="ab-a-pro" class="text-emerald-800"></p>
+                <p id="ab-a-con" class="text-rose-700"></p>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-1">
+                <span class="font-extrabold text-stone-900 uppercase text-[11px]">Variant B</span>
+                <p id="ab-b-pro" class="text-emerald-800"></p>
+                <p id="ab-b-con" class="text-rose-700"></p>
+              </div>
+            </div>
+            <p id="ab-synergy-tip" class="text-xs text-indigo-900 bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl font-medium"></p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <article id="ab-card-A" class="atelier-card rounded-2xl p-5 space-y-4 border-2 border-stone-200">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-stone-900 text-white text-xs font-extrabold">VARIANT A</span>
+                <span id="ab-count-A" class="text-xs font-mono font-bold text-emerald-700">0/60</span>
+              </div>
+              <div class="ab-yt-wrap mx-auto transition-all">
+                <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center">
+                  <div id="ab-status-A" class="text-xs text-stone-500 text-center px-6">Click Render A below.</div>
+                  <img id="ab-preview-A" class="hidden w-full h-full object-cover" alt="Variant A" />
+                </div>
+                <h4 id="ab-feed-title-A" class="text-sm font-bold text-stone-900 mt-2 line-clamp-2">Variant A Title</h4>
+              </div>
+              <input id="ab-title-A" type="text" oninput="syncAbLivePreview('A')" placeholder="Variant A Title" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm font-bold" />
+              <textarea id="ab-scene-A" rows="2" placeholder="Variant A Scene" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-xs sm:text-sm"></textarea>
+              <div class="grid grid-cols-3 gap-2">
+                <input id="ab-text-A" type="text" placeholder="OVERLAY" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-extrabold uppercase" />
+                <input id="ab-emotion-A" type="text" value="wide-eyed disbelief" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs" />
+                <select id="ab-style-A" class="bg-stone-50 border border-stone-300 rounded-xl px-2 py-2 text-xs">
+                  <option value="Blockbuster Travel Documentary">Blockbuster</option>
+                  <option value="High-Stakes Transit Challenge">Challenge</option>
+                  <option value="Ultra-Luxury Editorial">Luxury</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="ab-render-btn-A" onclick="renderAbVariant('A')" class="bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Render A</button>
+                <a id="ab-dl-A" download="variant-a.png" target="_blank" class="hidden bg-stone-100 text-stone-800 text-xs font-bold px-3 py-2.5 rounded-xl border border-stone-300">↓ PNG</a>
+                <button type="button" id="ab-crown-A" onclick="crownAbWinner('A')" class="ml-auto bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">🏆 Crown Winner</button>
+              </div>
+            </article>
+
+            <article id="ab-card-B" class="atelier-card rounded-2xl p-5 space-y-4 border-2 border-stone-200">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">VARIANT B</span>
+                  <span id="ab-strategy-B" class="text-xs font-semibold text-indigo-700 truncate max-w-[180px]">Challenger</span>
+                </div>
+                <span id="ab-count-B" class="text-xs font-mono font-bold text-emerald-700">0/60</span>
+              </div>
+              <div class="ab-yt-wrap mx-auto transition-all">
+                <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center">
+                  <div id="ab-status-B" class="text-xs text-stone-500 text-center px-6">Click Auto-Pitch Variant B above.</div>
+                  <img id="ab-preview-B" class="hidden w-full h-full object-cover" alt="Variant B" />
+                </div>
+                <h4 id="ab-feed-title-B" class="text-sm font-bold text-stone-900 mt-2 line-clamp-2">Variant B Title</h4>
+              </div>
+              <input id="ab-title-B" type="text" oninput="syncAbLivePreview('B')" placeholder="Variant B Title" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm font-bold" />
+              <textarea id="ab-scene-B" rows="2" placeholder="Variant B Scene" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-xs sm:text-sm"></textarea>
+              <div class="grid grid-cols-3 gap-2">
+                <input id="ab-text-B" type="text" placeholder="OVERLAY" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-extrabold uppercase" />
+                <input id="ab-emotion-B" type="text" value="smug victorious grin" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs" />
+                <select id="ab-style-B" class="bg-stone-50 border border-stone-300 rounded-xl px-2 py-2 text-xs">
+                  <option value="High-Stakes Transit Challenge">Challenge</option>
+                  <option value="Blockbuster Travel Documentary">Blockbuster</option>
+                  <option value="Ultra-Luxury Editorial">Luxury</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="ab-render-btn-B" onclick="renderAbVariant('B')" class="bg-indigo-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Render B</button>
+                <a id="ab-dl-B" download="variant-b.png" target="_blank" class="hidden bg-stone-100 text-stone-800 text-xs font-bold px-3 py-2.5 rounded-xl border border-stone-300">↓ PNG</a>
+                <button type="button" id="ab-crown-B" onclick="crownAbWinner('B')" class="ml-auto bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">🏆 Crown Winner</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SCRIPT, TELEPROMPTER, SHORTS & SHOT LIST -->
+      <section id="view-script" class="hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script, Teleprompter &amp; Shorts</h2>
+            <p class="text-sm text-stone-500 mt-1">Record hotel-room voiceovers in the teleprompter, extract 9:16 Shorts, or print an A4 pocket shoot sheet.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openTeleprompter()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">🎙️ Launch Teleprompter</button>
+            <button type="button" onclick="printPocketShootSheet()" class="bg-white hover:bg-stone-50 text-stone-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-300 cursor-pointer">🖨️ Print Pocket Shoot Sheet</button>
+          </div>
+        </div>
+
+        <div class="atelier-card p-5 rounded-2xl mb-6">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Target Video Runtime</label>
+              <select id="script-length" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-900">
+                <option value="8–10 minutes">8–10 minutes (Tight Sprint)</option>
+                <option value="12–15 minutes" selected>12–15 minutes (Standard)</option>
+                <option value="18–22 minutes">18–22 minutes (Deep Dive)</option>
+              </select>
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Script Direction &amp; Tone</label>
+              <input id="script-direction" type="text" placeholder="e.g. Focus on food quality, honest pricing, and relaxed pacing..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900" />
+            </div>
+            <div class="md:col-span-3 flex items-center gap-2">
+              <button id="copy-script-btn" onclick="copyScriptMarkdown()" class="hidden bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-200 cursor-pointer shrink-0">Copy MD</button>
+              <button id="script-btn" onclick="generateScript()" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-4 py-2.5 rounded-xl cursor-pointer">Write Script</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="script-status" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60 text-stone-500 text-sm">
+          Lock a concept in <strong class="text-stone-900">1. Ideation</strong> (or open one from <strong class="text-stone-900">Projects</strong>), then click <strong class="text-stone-900">Write Script</strong>.
+        </div>
+
+        <div id="script-output" class="hidden space-y-8">
+          <div class="atelier-card rounded-2xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-base font-extrabold text-stone-900">On-Location Field Shot List (Offline Ready)</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Tap shots on your phone while filming—works offline on flights and trains.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-32 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+                  <div id="shot-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="shot-progress-text" class="text-xs font-bold text-stone-700">0 / 0</span>
+              </div>
+            </div>
+            <div id="shotlist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="atelier-card rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Main Episode Production Rundown</h3>
+              <button type="button" onclick="openTeleprompter()" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">🎙️ Open in Teleprompter →</button>
+            </div>
+            <div id="beats-list" class="divide-y divide-stone-200/80"></div>
+          </div>
+
+          <div class="atelier-card rounded-2xl p-6 space-y-5 border-2 border-rose-500/20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200">9:16 Vertical Spin-Offs</span>
+                <h3 class="text-base font-extrabold text-stone-900 mt-1">YouTube Shorts &amp; Teaser Engine</h3>
+              </div>
+              <button id="shorts-btn" onclick="generateShorts()" class="bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer shrink-0">📱 Generate 3 Shorts Scripts</button>
+            </div>
+            <div id="shorts-status" class="hidden text-xs font-medium text-stone-500 py-4 text-center"></div>
+            <div id="shorts-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FIELD LEDGER, GEOGRAPHICAL ROUTE MAPS & OVERLAYS -->
+      <section id="view-ledger" class="hidden space-y-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Field Ledger, Geographical Route Maps &amp; Overlays</h2>
+            <p class="text-sm text-stone-500 mt-1">Log expenses offline, export animated 1080p geographical flight/rail map clips, and download transparent PNG budget HUDs.</p>
+          </div>
+          <button onclick="syncLedgerToScript()" class="self-start md:self-auto bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">↻ Regenerate Script with Real Receipts</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 atelier-card p-5 sm:p-6 rounded-2xl space-y-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Trip Clock &amp; Budget Settings</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Currency</label>
+                <select id="ledger-currency" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold">
+                  <option value="£">£ GBP</option>
+                  <option value="€">€ EUR</option>
+                  <option value="$">$ USD</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Budget Cap</label>
+                <input id="ledger-cap" type="number" step="1" value="200" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Trip Start</label>
+                <input id="ledger-start" type="datetime-local" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Target Deadline</label>
+                <input id="ledger-end" type="datetime-local" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs" />
+              </div>
+            </div>
+
+            <form id="ledger-entry-form" class="pt-4 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Category</label>
+                <select id="entry-cat" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                  <option value="Flight">✈️ Flight</option>
+                  <option value="Rail / Metro">🚆 Rail / Metro</option>
+                  <option value="Hotel / Stay">🏨 Hotel / Stay</option>
+                  <option value="Food & Drink">🍜 Food &amp; Drink</option>
+                  <option value="Attraction">🎟️ Attraction</option>
+                  <option value="Taxi / Bus">🚕 Taxi / Bus</option>
+                  <option value="Other">🧾 Other</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Item / Description</label>
+                <input id="entry-label" type="text" required placeholder="e.g. Wizz Air LGW–SOF" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Cost</label>
+                <input id="entry-cost" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Route / Stop Tag</label>
+                <input id="entry-route" type="text" placeholder="e.g. LGW → SOF" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Time (HH:MM)</label>
+                <div class="flex gap-1.5">
+                  <input id="entry-time" type="time" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs" />
+                  <button type="button" onclick="setEntryTimeNow()" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold px-2.5 rounded-xl border border-stone-300 cursor-pointer">Now</button>
+                </div>
+              </div>
+              <div class="sm:col-span-8">
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl cursor-pointer">+ Log Expense &amp; Route Stop</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 atelier-card p-6 rounded-2xl flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-stone-400">Live Spend vs Cap</span>
+                <span id="ledger-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">On Budget</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="ledger-total-display" class="font-editorial text-4xl font-bold text-stone-900">£0.00</span>
+                <span id="ledger-cap-display" class="text-sm font-semibold text-stone-400">/ £200.00</span>
+              </div>
+              <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden border border-stone-200 mt-3">
+                <div id="ledger-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="ledger-remaining-text" class="text-xs font-semibold text-stone-600 mt-2">£200.00 remaining</p>
+            </div>
+            <div class="pt-4 border-t border-stone-100 grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-stone-50 p-3 rounded-xl border border-stone-200/80">
+                <span class="text-stone-400 font-bold uppercase text-[10px] block">Clock Status</span>
+                <span id="ledger-clock-display" class="text-sm font-extrabold text-stone-900 mt-0.5 block">Set trip times</span>
+              </div>
+              <div class="bg-stone-50 p-3 rounded-xl border border-stone-200/80">
+                <span class="text-stone-400 font-bold uppercase text-[10px] block">Logged Stops</span>
+                <span id="ledger-stops-count" class="text-sm font-extrabold text-stone-900 mt-0.5 block">0 legs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GEOGRAPHICAL ANIMATED FLIGHT & RAIL ROUTE MAP EXPORTER (1080p WebM + PNG) -->
+        <div class="atelier-card p-6 rounded-2xl space-y-5 border-2 border-sky-500/20">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">1920×1080 Geographical Map</span>
+                <span id="map-geo-status" class="text-xs font-semibold text-emerald-700">Loading world map vectors...</span>
+              </div>
+              <h3 class="font-editorial text-xl font-bold text-stone-900 mt-1">Animated Flight &amp; Rail Route Map Exporter</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Plots real airport codes, cities, and rail stops onto a vector world/Europe map with curved great-circle arcs, distance calculation, and 1080p video export.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="syncMapFromLedger()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-300 cursor-pointer">↻ Use Ledger Stops</button>
+              <button type="button" onclick="playRouteMapPreview()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">▶ Preview Animation</button>
+              <button type="button" onclick="downloadRouteMapPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">↓ 1080p PNG</button>
+              <button type="button" id="export-map-btn" onclick="exportRouteMapWebm()" class="bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">🎬 Export 1080p Video (.webm)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Route Waypoints (IATA Codes or City Names)</label>
+              <input id="map-stops" type="text" value="London LGW, Sofia SOF, Plovdiv" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-stone-900" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="button" id="map-plot-btn" onclick="updateMapWaypoints()" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">📍 Plot Route</button>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Transit Mode</label>
+              <select id="map-mode" onchange="drawRouteMapFrame(1)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold text-stone-900">
+                <option value="flight">✈️ Flight Arc</option>
+                <option value="rail">🚆 Rail Corridor</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Map Theme</label>
+              <select id="map-theme" onchange="drawRouteMapFrame(1)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold text-stone-900">
+                <option value="dark">🌑 Dark Radar Telemetry</option>
+                <option value="editorial">📜 Warm Atlas Parchment</option>
+                <option value="night">🌃 Midnight Gold Lights</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-stone-300 bg-stone-950 p-2">
+            <canvas id="route-map-canvas" width="1920" height="1080" class="w-full h-auto rounded-xl"></canvas>
+          </div>
+        </div>
+
+        <!-- Timestamped Field Location & Voice Notes -->
+        <div class="atelier-card p-5 sm:p-6 rounded-2xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-stone-900">Timestamped Field Location Notes (Voice or Text)</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Dictate or jot observations offline—automatically included in your Edit &amp; Publish log.</p>
+            </div>
+            <button type="button" id="dictate-note-btn" onclick="toggleVoiceDictation()" class="self-start sm:self-auto bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">🎙️ Dictate Note</button>
+          </div>
+          <form id="field-note-form" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="field-note-place" type="text" placeholder="Location (e.g. Sofia Central)" class="sm:w-56 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            <input id="field-note-text" type="text" required placeholder="e.g. Train delayed 25 mins, grab B-roll of departure board..." class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            <button type="submit" class="bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer shrink-0">+ Save Note</button>
+          </form>
+          <div id="field-notes-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Logged Entries Table -->
+        <div class="atelier-card rounded-2xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Chronological Expense &amp; Route Log</h3>
+            <span class="text-xs text-stone-400">Auto-queued offline &amp; synced online</span>
+          </div>
+          <div id="ledger-entries-list" class="divide-y divide-stone-200/80"></div>
+        </div>
+
+        <!-- Transparent 1920x1080 Static PNG Overlays -->
+        <div class="atelier-card p-6 rounded-2xl space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-editorial text-xl font-bold text-stone-900">Transparent 1920×1080 Timeline PNG Overlays</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Alpha-transparent PNG graphics generated offline from your live ledger.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="overlay-template" onchange="renderOverlayCanvas()" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs font-bold">
+                <option value="budget-hud">💰 Live Budget Counter HUD</option>
+                <option value="clock-pill">⏱️ Trip Clock &amp; Location Pill</option>
+                <option value="route-bar">🗺️ Route Progress Lower-Third</option>
+              </select>
+              <button onclick="downloadOverlayPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">↓ Download Transparent PNG</button>
+            </div>
+          </div>
+          <div class="rounded-2xl overflow-hidden border border-stone-300 checkerboard-bg p-3">
+            <canvas id="overlay-canvas" width="1920" height="1080" class="w-full h-auto rounded-xl shadow-lg"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MULTI-CLIP EDIT LOGGER, AI ASSET BRIEFS & PUBLISH -->
+      <section id="view-edit" class="hidden space-y-8">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Multi-Clip Edit Logger, AI Assets &amp; Publish Kit</h2>
+          <p class="text-sm text-stone-500 mt-1">Select multiple filming clips to stitch a continuous master timeline marker file, generate Veo/Suno prompts, and copy YouTube Studio metadata.</p>
+        </div>
+
+        <div class="atelier-card p-6 rounded-2xl space-y-5 border-2 border-indigo-500/20">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">Veo • Flow • LTX • Suno AI</span>
+              <h3 class="text-base font-extrabold text-stone-900 mt-1">AI B-Roll &amp; Audio Asset Briefs</h3>
+            </div>
+            <button id="assets-btn" onclick="generateAssetBriefs()" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer shrink-0">🎬 Generate B-Roll &amp; Audio Prompts</button>
+          </div>
+          <div id="assets-status" class="hidden text-xs font-medium text-stone-500 py-4 text-center"></div>
+          <div id="assets-output" class="hidden space-y-6 pt-2">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">AI Video B-Roll &amp; Map Prompts (16:9)</h4>
+              <div id="assets-video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Suno AI Soundtrack &amp; Sting Prompts</h4>
+              <div id="assets-audio-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Motion Graphic &amp; Receipt Callouts</h4>
+              <div id="assets-gfx-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atelier-card p-6 rounded-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="src-btn-video" onclick="setEditSource('video')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">🎬 Multi-Clip Video Logger</button>
+              <button type="button" id="src-btn-transcript" onclick="setEditSource('transcript')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 cursor-pointer">📝 Paste Transcript / Notes</button>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer">
+              <input id="append-markers-check" type="checkbox" class="rounded border-stone-300 text-red-600" />
+              Append to existing timeline markers
+            </label>
+          </div>
+
+          <div id="edit-video-box" class="space-y-3">
+            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Select One or Multiple Filming Clips (MP4, MOV, WebM)</label>
+            <input id="edit-video-file" type="file" multiple accept="video/mp4,video/quicktime,video/webm,video/*" onchange="resetUploadedFile()" class="block w-full text-xs text-stone-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border file:border-stone-300 file:text-xs file:font-bold file:bg-stone-100 file:text-stone-900 cursor-pointer" />
+            <p class="text-xs text-stone-400">Multi-clip stitcher automatically calculates each clip's duration and offsets timecodes sequentially into one continuous Resolve CSV / Premiere EDL.</p>
+          </div>
+
+          <div id="edit-transcript-box" class="hidden space-y-2">
+            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Rough Transcript or Voice Memo Notes</label>
+            <textarea id="edit-transcript-text" rows="5" placeholder="Paste your raw spoken transcript or auto-captions..." class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3.5 text-sm text-stone-900"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <span id="edit-upload-badge" class="text-xs font-semibold text-stone-500">Cross-references your locked script, checked field shots, field notes &amp; Trip Ledger.</span>
+            <button id="edit-analyze-btn" onclick="runEditPublish()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl cursor-pointer shrink-0">Generate Edit &amp; Publish Kit</button>
+          </div>
+        </div>
+
+        <div id="edit-status" class="text-center py-14 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60 text-stone-500 text-sm">
+          Select one or more clips above (or paste a transcript), then click <strong class="text-stone-900">Generate Edit &amp; Publish Kit</strong>.
+        </div>
+
+        <div id="edit-output" class="hidden space-y-8">
+          <div class="atelier-card rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Master Timeline Markers</h3>
+                <p id="stitched-summary-text" class="text-xs text-stone-500 mt-0.5">Green = Hero Take • Amber = B-Roll / Graphic Cue • Red = Trim / Retake</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="downloadMarkersCSV()" class="bg-white hover:bg-stone-100 text-stone-800 text-xs font-bold px-3.5 py-2 rounded-xl border border-stone-300 cursor-pointer">↓ Resolve CSV</button>
+                <button onclick="downloadMarkersEDL()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">↓ Premiere / CapCut EDL</button>
+              </div>
+            </div>
+            <div id="markers-list" class="divide-y divide-stone-200/80"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="atelier-card rounded-2xl p-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">★ Hero Takes Found</span>
+              <ul id="audit-heroes" class="mt-3.5 space-y-2 text-sm text-stone-700 list-disc pl-4"></ul>
+            </div>
+            <div class="atelier-card rounded-2xl p-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">⚠ Missing / Bridge Shots</span>
+              <ul id="audit-missing" class="mt-3.5 space-y-2 text-sm text-stone-700 list-disc pl-4"></ul>
+            </div>
+            <div class="atelier-card rounded-2xl p-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-full">✂ Pacing &amp; Graphic Cues</span>
+              <ul id="audit-notes" class="mt-3.5 space-y-2 text-sm text-stone-700 list-disc pl-4"></ul>
+            </div>
+          </div>
+
+          <div class="atelier-card rounded-2xl p-6 space-y-5">
+            <h3 class="font-editorial text-xl font-bold text-stone-900 border-b border-stone-100 pb-3">YouTube Studio Upload Kit</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">Clickable Chapters</label>
+                  <button onclick="copyField('pub-chapters', this)" class="text-xs font-bold text-red-600 cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-chapters" rows="7" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-xs font-mono"></textarea>
+              </div>
+              <div class="lg:col-span-7 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">SEO Video Description</label>
+                  <button onclick="copyField('pub-description', this)" class="text-xs font-bold text-red-600 cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-description" rows="7" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm"></textarea>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">Pinned Comment Hook</label>
+                  <button onclick="copyField('pub-comment', this)" class="text-xs font-bold text-red-600 cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-comment" rows="3" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm"></textarea>
+              </div>
+              <div class="lg:col-span-7 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Tags</label>
+                  <button onclick="copyField('pub-tags', this)" class="text-xs font-bold text-red-600 cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-tags" rows="3" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-xs"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SAVED PROJECTS, 48H ANALYTICS & CTR RETROSPECTIVE -->
+      <section id="view-projects" class="hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Production Pipeline &amp; CTR Retrospective</h2>
+            <p class="text-sm text-stone-500 mt-1">Manage projects, log 48-hour YouTube Studio telemetry, run AI retrospectives, or export/restore JSON backups.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="retro-btn" onclick="runChannelRetrospective()" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">🧠 AI Channel Bible Retro</button>
+            <label class="bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-800 px-3.5 py-2.5 rounded-xl border border-stone-300 cursor-pointer">
+              ↑ Restore JSON
+              <input type="file" accept="application/json,.json" onchange="restoreProjectJson(event)" class="hidden" />
+            </label>
+            <button id="import-storage-btn" onclick="importStorageThumbnails()" class="bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-800 px-3.5 py-2.5 rounded-xl border border-stone-300 cursor-pointer">↓ Import Thumbnails</button>
+            <button onclick="loadProjects()" class="bg-white hover:bg-stone-50 text-xs font-bold text-stone-700 px-3.5 py-2.5 rounded-xl border border-stone-300 cursor-pointer">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="retro-box" class="hidden atelier-card p-6 rounded-2xl border-2 border-indigo-500/30 bg-indigo-50/30 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-600 text-white">Channel Performance Retrospective</span>
+            <button type="button" onclick="document.getElementById('retro-box').classList.add('hidden')" class="text-xs text-stone-400 cursor-pointer">✕</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <strong class="text-emerald-800 block mb-1.5">What Is Driving Clicks</strong>
+              <ul id="retro-wins" class="list-disc pl-4 space-y-1 text-stone-700"></ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <strong class="text-amber-800 block mb-1.5">Retention &amp; Hook Blind Spots</strong>
+              <ul id="retro-gaps" class="list-disc pl-4 space-y-1 text-stone-700"></ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <strong class="text-indigo-800 block mb-1.5">Suggested Channel Bible Rules</strong>
+              <ul id="retro-rules" class="list-disc pl-4 space-y-1 text-stone-700"></ul>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="applyRetroToBible()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">+ Append New Rules to Channel Bible</button>
+          </div>
+        </div>
+
+        <div id="projects-error" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+        <div id="projects-empty" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60">
+          <p class="text-sm text-stone-500">No saved videos yet. Lock a pitch in <strong class="text-stone-900">1. Ideation</strong> to start your first project.</p>
+        </div>
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- TAB 7: CHANNEL BIBLE, BACKUPS & PWA ICONS -->
+      <section id="view-bible" class="hidden space-y-6">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible, Backups &amp; App Setup</h2>
+          <p class="text-sm text-stone-500 mt-1">Your persistent voice, audience profile, and creative guardrails injected into every AI prompt.</p>
+        </div>
+
+        <div class="atelier-card p-6 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">System Persona &amp; Style Rules</span>
+            <span id="bible-saved" class="text-xs font-bold text-emerald-600 opacity-0 transition-opacity">✓ Synced to Cloud</span>
+          </div>
+          <textarea id="bible-input" rows="10" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-4 text-sm text-stone-900 leading-relaxed focus:bg-white focus:outline-none focus:border-red-600"></textarea>
+          <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches, scripts, Shorts, and publish kits.</p>
+            <button onclick="saveBible()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl cursor-pointer">Save Channel Bible</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="atelier-card p-6 rounded-2xl flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-stone-900">Full Project JSON Backup &amp; Restore</h3>
+              <p class="text-xs text-stone-500 mt-1">Export a portable JSON archive of your active project before long flights or restore a saved backup file.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="exportActiveProjectJson()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">↓ Export Active Project JSON</button>
+              <label class="bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-4 py-2.5 rounded-xl border border-stone-300 cursor-pointer">
+                ↑ Restore JSON File
+                <input type="file" accept="application/json,.json" onchange="restoreProjectJson(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="atelier-card p-6 rounded-2xl flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-stone-900">Mobile PWA App Icons (PNG)</h3>
+              <p class="text-xs text-stone-500 mt-1">Download both PNG icons and upload them to your GitHub root folder next to <code>manifest.webmanifest</code>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a id="dl-icon-192" download="icon-192.png" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">↓ icon-192.png</a>
+              <a id="dl-icon-512" download="icon-512.png" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">↓ icon-512.png</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://teixumxyjhethgzgffuc.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlaXh1bXh5amhldGhnemdmZnVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE5NjEsImV4cCI6MjExMjIxNzk2MX0.nWwu8ivm5tZOZd-gYri9h79CU5lftldXuHdHQRwA1y4";
+
+    const isSupabaseConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
+    const sb = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            storage: window.localStorage,
+            lock: async (_name, _acquireTimeout, fn) => await fn()
+          }
+        })
+      : null;
+
+    const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves smart travel logistics and real-world value.
+AUDIENCE: Travel, aviation/rail, and destination enthusiasts who enjoy clever itineraries and honest reviews.
+STYLE: Engaging, transparent about costs, strong storytelling without fluff.
+BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
+
+    let currentUser = null;
+    let activeProjectId = localStorage.getItem("active_project_id") || null;
+    let lastIdeasBatch = [];
+    let lastScriptData = JSON.parse(localStorage.getItem("cached_active_script") || "null");
+    let lastEditPublishData = null;
+    let lastRetroRules = [];
+    let checkedShots = JSON.parse(localStorage.getItem("checked_shots") || "[]");
+    let offlineQueue = JSON.parse(localStorage.getItem("offline_sync_queue") || "[]");
+    let projectsCache = {};
+    let defaultPhotoAvailable = true;
+    let isMobilePreview = false;
+    let isAbMobileZoom = false;
+    let abImageUrls = { A: null, B: null };
+    let editSourceMode = "video";
+    let uploadedVideoUri = null;
+    let uploadedVideoMime = null;
+    let deferredInstallPrompt = null;
+    let isFlushingQueue = false;
+    let activeRecognition = null;
+
+    // Teleprompter state
+    let tpPlaying = false;
+    let tpMirror = false;
+    let tpRafId = null;
+    let tpLastTs = 0;
+
+    // Geographical Route Map state
+    let mapAnimRafId = null;
+    let worldLandGeoJson = null;
+    let resolvedMapWaypoints = [];
+    let customGeocodeCache = JSON.parse(localStorage.getItem("geo_coords_cache") || "{}");
+
+    // Built-in offline coordinate gazetteer [lon, lat] for instant zero-latency plotting
+    const KNOWN_PLACES = {
+      "london": [-0.1276, 51.5072], "london lgw": [-0.1821, 51.1537], "lgw": [-0.1821, 51.1537], "gatwick": [-0.1821, 51.1537],
+      "london lhr": [-0.4543, 51.4700], "lhr": [-0.4543, 51.4700], "heathrow": [-0.4543, 51.4700],
+      "london stn": [0.2350, 51.8850], "stn": [0.2350, 51.8850], "stansted": [0.2350, 51.8850],
+      "london ltn": [-0.3683, 51.8747], "ltn": [-0.3683, 51.8747], "luton": [-0.3683, 51.8747],
+      "st pancras": [-0.1260, 51.5314], "manchester": [-2.2426, 53.4808], "man": [-2.2750, 53.3537],
+      "edinburgh": [-3.1883, 55.9533], "edi": [-3.3725, 55.9508], "dublin": [-6.2603, 53.3498], "dub": [-6.2701, 53.4213],
+      "dover": [1.3134, 51.1279], "dunkirk": [2.3768, 51.0344], "calais": [1.8587, 50.9513],
+      "paris": [2.3522, 48.8566], "cdg": [2.5479, 49.0097], "paris cdg": [2.5479, 49.0097],
+      "amsterdam": [4.9041, 52.3676], "ams": [4.7639, 52.3086], "brussels": [4.3517, 50.8503], "bru": [4.4844, 50.9014],
+      "dusseldorf": [6.7735, 51.2277], "düsseldorf": [6.7735, 51.2277], "dus": [6.7668, 51.2895],
+      "frankfurt": [8.6821, 50.1109], "fra": [8.5622, 50.0379], "munich": [11.5820, 48.1351], "muc": [11.7861, 48.3538],
+      "berlin": [13.4050, 52.5200], "ber": [13.5033, 52.3667], "rust": [7.7220, 48.2660], "europa-park": [7.7220, 48.2660],
+      "zurich": [8.5417, 47.3769], "zrh": [8.5492, 47.4647], "geneva": [6.1432, 46.2044], "gva": [6.1090, 46.2381],
+      "vienna": [16.3738, 48.2082], "vie": [16.5697, 48.1103], "prague": [14.4378, 50.0755], "prg": [14.2600, 50.1008],
+      "budapest": [19.0402, 47.4979], "bud": [19.2556, 47.4298], "warsaw": [21.0122, 52.2297], "waw": [20.9671, 52.1657],
+      "krakow": [19.9450, 50.0647], "krk": [19.7848, 50.0777],
+      "sofia": [23.3219, 42.6977], "sofia sof": [23.4114, 42.6967], "sof": [23.4114, 42.6967],
+      "plovdiv": [24.7453, 42.1354], "varna": [27.9147, 43.2141], "burgas": [27.4626, 42.5048], "samokov": [23.5528, 42.3370],
+      "rome": [12.4964, 41.9028], "fco": [12.2389, 41.8003], "milan": [9.1900, 45.4642], "mxp": [8.7281, 45.6301],
+      "venice": [12.3155, 45.4408], "naples": [14.2681, 40.8518],
+      "barcelona": [2.1734, 41.3851], "bcn": [2.0785, 41.2971], "madrid": [-3.7038, 40.4168], "mad": [-3.5668, 40.4719],
+      "lisbon": [-9.1393, 38.7223], "lis": [-9.1359, 38.7813], "porto": [-8.6291, 41.1579],
+      "athens": [23.7275, 37.9838], "ath": [23.9445, 37.9364], "rhodes": [28.2278, 36.4341],
+      "istanbul": [28.9784, 41.0082], "ist": [28.7519, 41.2753], "antalya": [30.7133, 36.8969], "ayt": [30.8005, 36.8987],
+      "dalaman": [28.7925, 36.7131], "dlm": [28.7925, 36.7131], "marmaris": [28.2709, 36.8550],
+      "oslo": [10.7522, 59.9139], "osl": [11.1004, 60.1939], "stockholm": [18.0686, 59.3293], "arn": [17.9186, 59.6519],
+      "copenhagen": [12.5683, 55.6761], "cph": [12.6560, 55.6180], "helsinki": [24.9384, 60.1699], "hel": [24.9633, 60.3172],
+      "reykjavik": [-21.9426, 64.1466], "kef": [-22.6056, 63.9850],
+      "new york": [-74.0060, 40.7128], "nyc": [-74.0060, 40.7128], "jfk": [-73.7781, 40.6413], "ewr": [-74.1745, 40.6895],
+      "boston": [-71.0589, 42.3601], "bos": [-71.0052, 42.3656], "miami": [-80.1918, 25.7617], "mia": [-80.2906, 25.7932],
+      "orlando": [-81.3792, 28.5383], "mco": [-81.3089, 28.4294], "tampa": [-82.4572, 27.9506], "tpa": [-82.5332, 27.9755],
+      "los angeles": [-118.2437, 34.0522], "lax": [-118.4085, 33.9416], "san francisco": [-122.4194, 37.7749], "sfo": [-122.3750, 37.6213],
+      "toronto": [-79.3832, 43.6532], "yyz": [-79.6306, 43.6777],
+      "dubai": [55.2708, 25.2048], "dxb": [55.3644, 25.2528], "doha": [51.5310, 25.2854], "doh": [51.6081, 25.2731],
+      "singapore": [103.8198, 1.3521], "sin": [103.9915, 1.3644], "bangkok": [100.5018, 13.7563], "bkk": [100.7501, 13.6900],
+      "tokyo": [139.6917, 35.6895], "hnd": [139.7798, 35.5494], "nrt": [140.3929, 35.7720],
+      "seoul": [126.9780, 37.5665], "icn": [126.4407, 37.4602], "sydney": [151.2093, -33.8688], "syd": [151.1772, -33.9461]
+    };
+
+    // Embedded offline landmass polygons (Europe, UK, Mediterranean, Americas, Asia) so a real map renders even in Airplane Mode
+    const OFFLINE_FALLBACK_LAND = [
+      [[-10.5,36],[-9.5,43],[-2,43.5],[2,49],[8,54],[10,57.5],[14,54.5],[20,54.5],[24,59.5],[30,60],[40,66],[55,68],[68,69],[105,77],[140,73],[175,66],[160,55],[140,42],[122,40],[121,23],[108,21],[103,1.5],[98,16],[88,22],[80,8],[72,21],[62,25],[56,26],[48,30],[43,13],[35,28],[35,36],[26,41],[29,45],[39,45],[28,41],[23,37],[16,38],[12,44],[14,45.5],[9,44],[3,42.5],[-5.5,36],[-10.5,36]],
+      [[-6,50],[-5.5,55],[-3,58.6],[0,57.5],[1.7,52.6],[1.3,51.1],[-2,50.6],[-6,50]],
+      [[-10.2,51.5],[-9.8,55.2],[-6,55.1],[-6.2,52.2],[-10.2,51.5]],
+      [[5,58.5],[5,62.5],[15,68.5],[28,71],[30,65],[24,65.5],[20,63.5],[18,59],[13,55.5],[11,59],[5,58.5]],
+      [[-17,15],[-13,28],[-6,35.8],[10,37],[11,33],[25,31.5],[33,31],[43,12],[51,12],[40,-5],[35,-24],[20,-34.8],[15,-28],[12,-6],[9,4],[-8,5],[-17,15]],
+      [[-165,60],[-140,70],[-95,72],[-65,62],[-55,47],[-70,41],[-81,25],[-97,26],[-87,21],[-78,8],[-84,10],[-105,20],[-117,32],[-125,49],[-150,60],[-165,60]],
+      [[-80,10],[-62,10],[-35,-6],[-39,-15],[-53,-33],[-68,-54],[-75,-48],[-71,-18],[-81,-4],[-80,10]],
+      [[114,-22],[130,-12],[142,-11],[153,-28],[147,-38],[131,-32],[115,-34],[114,-22]]
+    ];
+
+    async function loadWorldMapVectors() {
+      const statusEl = document.getElementById("map-geo-status");
+      try {
+        const res = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json", { mode: "cors" });
+        if (!res.ok) throw new Error("CDN unavailable");
+        const topo = await res.json();
+        if (window.topojson && topo.objects?.countries) {
+          worldLandGeoJson = window.topojson.feature(topo, topo.objects.countries);
+          if (statusEl) statusEl.textContent = "✓ World vector map loaded";
+        }
+      } catch {
+        if (statusEl) statusEl.textContent = "✓ Offline coastline map active";
+      }
+      await updateMapWaypoints(false);
+    }
+
+    async function geocodeStopName(rawName) {
+      const clean = String(rawName || "").trim();
+      if (!clean) return null;
+      const key = clean.toLowerCase();
+
+      if (KNOWN_PLACES[key]) {
+        return { name: clean, lon: KNOWN_PLACES[key][0], lat: KNOWN_PLACES[key][1] };
+      }
+
+      const tokens = key.replace(/[()]/g, " ").split(/\s+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (KNOWN_PLACES[tok]) {
+          return { name: clean, lon: KNOWN_PLACES[tok][0], lat: KNOWN_PLACES[tok][1] };
+        }
+      }
+
+      if (customGeocodeCache[key]) {
+        return { name: clean, lon: customGeocodeCache[key][0], lat: customGeocodeCache[key][1] };
+      }
+
+      if (navigator.onLine) {
+        try {
+          const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=1&language=en&format=json`);
+          if (res.ok) {
+            const data = await res.json();
+            const hit = data.results?.[0];
+            if (hit && Number.isFinite(hit.longitude) && Number.isFinite(hit.latitude)) {
+              customGeocodeCache[key] = [hit.longitude, hit.latitude];
+              localStorage.setItem("geo_coords_cache", JSON.stringify(customGeocodeCache));
+              return { name: clean, lon: hit.longitude, lat: hit.latitude };
+            }
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    async function updateMapWaypoints(animateAfter = true) {
+      const btn = document.getElementById("map-plot-btn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Plotting...";
+      }
+      try {
+        const rawStops = document.getElementById("map-stops").value
+          .split(/[,→>-]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const results = await Promise.all(rawStops.map(geocodeStopName));
+        resolvedMapWaypoints = results.filter(Boolean);
+        if (resolvedMapWaypoints.length === 0) {
+          resolvedMapWaypoints = [
+            { name: "London LGW", lon: -0.1821, lat: 51.1537 },
+            { name: "Sofia SOF", lon: 23.4114, lat: 42.6967 }
+          ];
+        }
+        if (animateAfter) playRouteMapPreview();
+        else drawRouteMapFrame(1);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "📍 Plot Route";
+        }
+      }
+    }
+
+    function syncMapFromLedger() {
+      const stops = [];
+      (ledgerState.entries || []).forEach((e) => {
+        if (e.route) {
+          e.route.split(/[,→>-]+/).map((s) => s.trim()).filter(Boolean).forEach((part) => {
+            if (stops[stops.length - 1]?.toLowerCase() !== part.toLowerCase()) stops.push(part);
+          });
+        }
+      });
+      if (stops.length >= 2) {
+        document.getElementById("map-stops").value = stops.join(", ");
+      }
+      updateMapWaypoints(true);
+    }
+
+    function haversineKm(p1, p2) {
+      const R = 6371;
+      const dLat = ((p2.lat - p1.lat) * Math.PI) / 180;
+      const dLon = ((p2.lon - p1.lon) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((p1.lat * Math.PI) / 180) *
+          Math.cos((p2.lat * Math.PI) / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function mercatorY(lat) {
+      const clamped = Math.max(-82, Math.min(82, lat));
+      const rad = (clamped * Math.PI) / 180;
+      return Math.log(Math.tan(Math.PI / 4 + rad / 2));
+    }
+
+    function drawRouteMapFrame(progress = 1) {
+      const canvas = document.getElementById("route-map-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = 1920, H = 1080;
+
+      const theme = document.getElementById("map-theme").value;
+      const isFlight = document.getElementById("map-mode").value === "flight";
+      const pts = resolvedMapWaypoints.length > 0
+        ? resolvedMapWaypoints
+        : [{ name: "London LGW", lon: -0.1821, lat: 51.1537 }, { name: "Sofia SOF", lon: 23.4114, lat: 42.6967 }];
+
+      const palette =
+        theme === "editorial"
+          ? { ocean: "#DDE8EE", land: "#F4EFE6", border: "#9C9488", grid: "rgba(28,25,23,0.08)", text: "#1C1917", hudBg: "rgba(255,255,255,0.93)", accent: isFlight ? "#DC2626" : "#059669" }
+          : theme === "night"
+          ? { ocean: "#030712", land: "#111827", border: "#F59E0B", grid: "rgba(245,158,11,0.08)", text: "#FEF3C7", hudBg: "rgba(3,7,18,0.9)", accent: isFlight ? "#F59E0B" : "#10B981" }
+          : { ocean: "#07111F", land: "#1E293B", border: "#38BDF8", grid: "rgba(56,189,248,0.09)", text: "#F8FAFC", hudBg: "rgba(15,23,42,0.92)", accent: isFlight ? "#EF4444" : "#10B981" };
+
+      ctx.fillStyle = palette.ocean;
+      ctx.fillRect(0, 0, W, H);
+
+      let minLon = Infinity, maxLon = -Infinity, minMy = Infinity, maxMy = -Infinity;
+      pts.forEach((p) => {
+        const my = mercatorY(p.lat);
+        if (p.lon < minLon) minLon = p.lon;
+        if (p.lon > maxLon) maxLon = p.lon;
+        if (my < minMy) minMy = my;
+        if (my > maxMy) maxMy = my;
+      });
+
+      const spanLon = Math.max(8, (maxLon - minLon) * 1.65);
+      const spanMy = Math.max(0.16, (maxMy - minMy) * 1.75);
+      const centerLon = (minLon + maxLon) / 2;
+      const centerMy = (minMy + maxMy) / 2;
+
+      const scaleX = (W * 0.82) / ((spanLon * Math.PI) / 180);
+      const scaleY = (H * 0.74) / spanMy;
+      const scale = Math.min(scaleX, scaleY);
+
+      const project = (lon, lat) => {
+        const x = W / 2 + (((lon - centerLon) * Math.PI) / 180) * scale;
+        const y = H * 0.53 - (mercatorY(lat) - centerMy) * scale;
+        return [x, y];
+      };
+
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1.5;
+      for (let lon = -180; lon <= 180; lon += 10) {
+        const [gx] = project(lon, 0);
+        if (gx >= 0 && gx <= W) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+      }
+      for (let lat = -70; lat <= 80; lat += 10) {
+        const [, gy] = project(0, lat);
+        if (gy >= 0 && gy <= H) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = palette.land;
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = theme === "night" ? 1.4 : 1.8;
+
+      const drawPolygonRings = (rings) => {
+        ctx.beginPath();
+        rings.forEach((ring) => {
+          ring.forEach((coord, idx) => {
+            const [px, py] = project(coord[0], coord[1]);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+        });
+        ctx.fill();
+        ctx.stroke();
+      };
+
+      if (worldLandGeoJson?.features) {
+        worldLandGeoJson.features.forEach((feat) => {
+          const geom = feat.geometry;
+          if (!geom) return;
+          if (geom.type === "Polygon") drawPolygonRings(geom.coordinates);
+          else if (geom.type === "MultiPolygon") geom.coordinates.forEach((poly) => drawPolygonRings(poly));
+        });
+      } else {
+        OFFLINE_FALLBACK_LAND.forEach((ring) => drawPolygonRings([ring]));
+      }
+
+      const screenPts = pts.map((p) => {
+        const [x, y] = project(p.lon, p.lat);
+        return { ...p, x, y };
+      });
+
+      let totalKm = 0;
+      for (let i = 0; i < pts.length - 1; i++) totalKm += haversineKm(pts[i], pts[i + 1]);
+
+      ctx.save();
+      ctx.setLineDash([14, 14]);
+      ctx.strokeStyle = theme === "editorial" ? "rgba(28,25,23,0.28)" : "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 4;
+      for (let i = 0; i < screenPts.length - 1; i++) {
+        const p1 = screenPts[i], p2 = screenPts[i + 1];
+        const distPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const arcLift = isFlight ? Math.min(220, distPx * 0.24) : Math.min(35, distPx * 0.06);
+        const cx = (p1.x + p2.x) / 2;
+        const cy = (p1.y + p2.y) / 2 - arcLift;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.quadraticCurveTo(cx, cy, p2.x, p2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const totalSegments = Math.max(1, screenPts.length - 1);
+      const scaledProgress = progress * totalSegments;
+      let headX = screenPts[0].x, headY = screenPts[0].y, headAngle = 0;
+
+      if (screenPts.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = palette.accent;
+        ctx.shadowColor = palette.accent;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+
+        for (let i = 0; i < totalSegments; i++) {
+          const segT = Math.max(0, Math.min(1, scaledProgress - i));
+          if (segT <= 0) break;
+          const p1 = screenPts[i], p2 = screenPts[i + 1];
+          const distPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const arcLift = isFlight ? Math.min(220, distPx * 0.24) : Math.min(35, distPx * 0.06);
+          const cx = (p1.x + p2.x) / 2;
+          const cy = (p1.y + p2.y) / 2 - arcLift;
+
+          ctx.beginPath();
+          const steps = 48;
+          const maxStep = Math.floor(steps * segT);
+          for (let s = 0; s <= maxStep; s++) {
+            const t = s / steps;
+            const bx = (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * cx + t * t * p2.x;
+            const by = (1 - t) * (1 - t) * p1.y + 2 * (1 - t) * t * cy + t * t * p2.y;
+            if (s === 0) ctx.moveTo(bx, by);
+            else ctx.lineTo(bx, by);
+
+            if (s === maxStep) {
+              const dx = 2 * (1 - t) * (cx - p1.x) + 2 * t * (p2.x - cx);
+              const dy = 2 * (1 - t) * (cy - p1.y) + 2 * t * (p2.y - cy);
+              headX = bx;
+              headY = by;
+              headAngle = Math.atan2(dy, dx);
+            }
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      screenPts.forEach((pt, idx) => {
+        const reached = scaledProgress >= idx - 0.02;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, reached ? 15 : 10, 0, Math.PI * 2);
+        ctx.fillStyle = reached ? palette.accent : "#64748B";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+
+        const label = pt.name.toUpperCase();
+        ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 28;
+        const pillH = 40;
+        const pillX = pt.x - pillW / 2;
+        const pillY = pt.y + 24;
+
+        roundRect(ctx, pillX, pillY, pillW, pillH, 10);
+        ctx.fillStyle = palette.hudBg;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = reached ? palette.accent : "rgba(255,255,255,0.2)";
+        ctx.stroke();
+
+        ctx.fillStyle = palette.text;
+        ctx.textAlign = "center";
+        ctx.fillText(label, pt.x, pillY + 28);
+      });
+      ctx.textAlign = "left";
+
+      if (screenPts.length > 1) {
+        ctx.save();
+        ctx.translate(headX, headY);
+        ctx.rotate(headAngle);
+        ctx.fillStyle = "#FACC15";
+        ctx.shadowColor = "rgba(0,0,0,0.5)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(26, 0);
+        ctx.lineTo(-16, -15);
+        ctx.lineTo(-8, 0);
+        ctx.lineTo(-16, 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const cur = ledgerState.currency || "£";
+      const totalSpend = (ledgerState.entries || []).reduce((s, e) => s + (Number(e.cost) || 0), 0);
+      const miles = Math.round(totalKm * 0.621371);
+      roundRect(ctx, 72, 64, 860, 114, 22);
+      ctx.fillStyle = palette.hudBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = palette.accent;
+      ctx.stroke();
+
+      ctx.fillStyle = palette.accent;
+      ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(
+        `${isFlight ? "✈️ FLIGHT ROUTE" : "🚆 RAIL CORRIDOR"}  •  ${Math.round(totalKm).toLocaleString()} KM (${miles.toLocaleString()} MI)`,
+        104,
+        106
+      );
+
+      ctx.fillStyle = palette.text;
+      ctx.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+      const routeHeadline = `${pts[0].name} → ${pts[pts.length - 1].name}${totalSpend > 0 ? `  •  ${cur}${totalSpend.toFixed(2)}` : ""}`;
+      ctx.fillText(routeHeadline, 104, 148);
+    }
+
+    function playRouteMapPreview() {
+      if (mapAnimRafId) cancelAnimationFrame(mapAnimRafId);
+      const durationMs = 3600;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / durationMs);
+        drawRouteMapFrame(p);
+        if (p < 1) mapAnimRafId = requestAnimationFrame(step);
+      }
+      mapAnimRafId = requestAnimationFrame(step);
+    }
+
+    function downloadRouteMapPng() {
+      drawRouteMapFrame(1);
+      const canvas = document.getElementById("route-map-canvas");
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "geographical-route-map-1080p.png";
+      a.click();
+    }
+
+    async function exportRouteMapWebm() {
+      const canvas = document.getElementById("route-map-canvas");
+      const btn = document.getElementById("export-map-btn");
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+        return alert("Video recording is not supported in this mobile browser—use desktop Chrome or Edge to export 1080p WebM clips.");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "🎬 Recording 4s 1080p...";
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 });
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "geographical-route-map-1080p.webm";
+        a.click();
+        URL.revokeObjectURL(url);
+        btn.disabled = false;
+        btn.textContent = "🎬 Export 1080p Video (.webm)";
+      };
+
+      recorder.start();
+      const durationMs = 4000;
+      const start = performance.now();
+      function recordStep(now) {
+        const p = Math.min(1, (now - start) / durationMs);
+        drawRouteMapFrame(p);
+        if (p < 1) requestAnimationFrame(recordStep);
+        else setTimeout(() => recorder.stop(), 350);
+      }
+      requestAnimationFrame(recordStep);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderOverlayCanvas() {
+      const canvas = document.getElementById("overlay-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 1920, 1080);
+
+      const template = document.getElementById("overlay-template").value;
+      const cur = ledgerState.currency || "£";
+      const cap = Number(ledgerState.budgetCap) || 200;
+      const entries = ledgerState.entries || [];
+      const total = entries.reduce((sum, e) => sum + (Number(e.cost) || 0), 0);
+      const lastEntry = entries[entries.length - 1];
+      const clockInfo = computeClockSummary();
+
+      if (template === "budget-hud") {
+        const x = 96, y = 820, w = 680, h = 176;
+        roundRect(ctx, x, y, w, h, 24);
+        ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = total > cap ? "#EF4444" : "#10B981";
+        ctx.stroke();
+
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("LIVE TRIP SPEND", x + 44, y + 52);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 54px 'Plus Jakarta Sans', sans-serif";
+        const spendStr = `${cur}${total.toFixed(2)}`;
+        ctx.fillText(spendStr, x + 44, y + 112);
+
+        const spendWidth = ctx.measureText(spendStr).width;
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(` / ${cur}${cap.toFixed(0)} CAP`, x + 54 + spendWidth, y + 112);
+      } else if (template === "clock-pill") {
+        const x = 96, y = 80, w = 820, h = 112;
+        roundRect(ctx, x, y, w, h, 24);
+        ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(clockInfo.hudText, x + 44, y + 52);
+        ctx.fillStyle = "#FCD34D";
+        ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(lastEntry ? `LATEST: ${lastEntry.label.toUpperCase()} (${cur}${Number(lastEntry.cost).toFixed(2)})` : "READY FOR DEPARTURE", x + 44, y + 86);
+      } else {
+        const x = 96, y = 850, w = 1728, h = 146;
+        roundRect(ctx, x, y, w, h, 24);
+        ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
+        ctx.fill();
+        ctx.fillStyle = "#F87171";
+        ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(`ROUTE LOG  •  TOTAL SPEND: ${cur}${total.toFixed(2)}`, x + 44, y + 48);
+        const stops = entries.map((e) => e.route || e.label).filter(Boolean).slice(-5);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText((stops.length ? stops : ["DEPARTURE", "DESTINATION"]).join("   →   "), x + 44, y + 104);
+      }
+    }
+
+    function downloadOverlayPng() {
+      const canvas = document.getElementById("overlay-canvas");
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `travel-overlay-${document.getElementById("overlay-template").value}.png`;
+      a.click();
+    }
+
+    // --- TAB 5: MULTI-CLIP EDIT LOGGER & AI ASSET BRIEFS ---
+    function renderAssetBriefs(data) {
+      document.getElementById("assets-video-grid").innerHTML = (data.video_prompts || []).map((v) => `
+        <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-800">${escapeHtml(v.shot_purpose)} (${escapeHtml(v.timestamp_hint)})</span>
+            <button type="button" onclick="copyTextDirect(this, ${JSON.stringify(v.prompt).replace(/'/g, "&#39;")})" class="text-xs font-bold text-indigo-600 cursor-pointer">Copy</button>
+          </div>
+          <p class="text-xs text-stone-700 bg-white p-3 rounded-lg border">${escapeHtml(v.prompt)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("assets-audio-grid").innerHTML = (data.audio_cues || []).map((a) => `
+        <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-900">${escapeHtml(a.cue_name)} • ${escapeHtml(a.duration_bpm)}</span>
+            <button type="button" onclick="copyTextDirect(this, ${JSON.stringify(a.suno_prompt).replace(/'/g, "&#39;")})" class="text-xs font-bold text-amber-800 cursor-pointer">Copy</button>
+          </div>
+          <p class="text-xs font-mono text-stone-800 bg-white p-3 rounded-lg border">${escapeHtml(a.suno_prompt)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("assets-gfx-grid").innerHTML = (data.motion_graphics || []).map((g) => `
+        <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+          <span class="text-[11px] font-bold text-emerald-700 uppercase">${escapeHtml(g.timestamp_hint)} • ${escapeHtml(g.graphic_type)}</span>
+          <p class="text-xs font-extrabold text-stone-900 mt-1">${escapeHtml(g.on_screen_copy)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("assets-status").classList.add("hidden");
+      document.getElementById("assets-output").classList.remove("hidden");
+    }
+
+    async function generateAssetBriefs() {
+      const btn = document.getElementById("assets-btn");
+      const status = document.getElementById("assets-status");
+      const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      btn.disabled = true;
+      btn.textContent = "🎬 Building...";
+      status.classList.remove("hidden");
+      status.textContent = "Generating Google Veo / Flow B-roll prompts and Suno AI soundtrack cues...";
+
+      try {
+        const data = await postJson("/api/shorts-assets", {
+          action: "generate-assets",
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging,
+          scriptData: lastScriptData,
+          ledgerData: ledgerState
+        });
+        renderAssetBriefs(data);
+        await persistPackagingExtras((pkg) => { pkg.asset_briefs = data; });
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎬 Generate B-Roll & Audio Prompts";
+      }
+    }
+
+    function setEditSource(mode) {
+      editSourceMode = mode;
+      document.getElementById("edit-video-box").classList.toggle("hidden", mode !== "video");
+      document.getElementById("edit-transcript-box").classList.toggle("hidden", mode !== "transcript");
+      document.getElementById("src-btn-video").className = mode === "video" ? "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer" : "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 cursor-pointer";
+      document.getElementById("src-btn-transcript").className = mode === "transcript" ? "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer" : "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 cursor-pointer";
+    }
+
+    function resetUploadedFile() {
+      uploadedVideoUri = null;
+      uploadedVideoMime = null;
+      const count = document.getElementById("edit-video-file").files.length;
+      document.getElementById("edit-upload-badge").textContent = `${count} clip(s) selected—ready to stitch & log.`;
+    }
+
+    function getVideoFileDuration(file) {
+      return new Promise((resolve) => {
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        video.onloadedmetadata = () => {
+          URL.revokeObjectURL(video.src);
+          resolve(Number.isFinite(video.duration) ? video.duration : 0);
+        };
+        video.onerror = () => resolve(0);
+        video.src = URL.createObjectURL(file);
+      });
+    }
+
+    function parseTimecodeSeconds(tc) {
+      const parts = String(tc || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0] || 0;
+    }
+
+    function formatMmSs(totalSeconds) {
+      const s = Math.max(0, Math.round(totalSeconds));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function renderEditPublishOutput(data) {
+      lastEditPublishData = data;
+      document.getElementById("markers-list").innerHTML = (data.markers || []).map((m) => {
+        const c = (m.color || "GREEN").toUpperCase();
+        const badgeStyle = c === "RED" ? "bg-red-50 text-red-700 border-red-200" : c === "AMBER" ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return `
+          <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg border ${badgeStyle}">${escapeHtml(m.timecode)} • ${escapeHtml(c)}</span>
+              <span class="text-sm font-bold text-stone-900">${escapeHtml(m.label)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-600 sm:max-w-lg">${escapeHtml(m.note)}</p>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("audit-heroes").innerHTML = (data.hero_moments || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+      document.getElementById("audit-missing").innerHTML = (data.missing_coverage || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+      document.getElementById("audit-notes").innerHTML = (data.edit_notes || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+
+      const pk = data.publish_kit || {};
+      document.getElementById("pub-chapters").value = pk.chapters || "";
+      document.getElementById("pub-description").value = pk.description || "";
+      document.getElementById("pub-comment").value = pk.pinned_comment || "";
+      document.getElementById("pub-tags").value = pk.tags || "";
+
+      document.getElementById("edit-status").classList.add("hidden");
+      document.getElementById("edit-output").classList.remove("hidden");
+    }
+
+    async function runEditPublish() {
+      const btn = document.getElementById("edit-analyze-btn");
+      const status = document.getElementById("edit-status");
+      const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      const transcript = document.getElementById("edit-transcript-text").value.trim();
+      const videoFiles = Array.from(document.getElementById("edit-video-file").files || []);
+      const appendMode = document.getElementById("append-markers-check").checked;
+
+      if (editSourceMode === "video" && videoFiles.length === 0) {
+        status.classList.remove("hidden");
+        status.textContent = "Select one or more video files first, or switch to 'Paste Transcript / Notes'.";
+        return;
+      }
+
+      btn.disabled = true;
+      document.getElementById("edit-output").classList.add("hidden");
+      status.classList.remove("hidden");
+
+      const ledgerNote = ledgerState.entries?.length > 0
+        ? "\n\nVERIFIED TRIP LEDGER:\n" + ledgerState.entries.map((e) => `- ${e.time || ""} ${e.category}: ${e.label} (${ledgerState.currency}${Number(e.cost).toFixed(2)})`).join("\n")
+        : "";
+      const fieldNotesBlock = ledgerState.notes?.length > 0
+        ? "\n\nFIELD LOCATION NOTES:\n" + ledgerState.notes.map((n) => `- [${n.time}] ${n.place ? `(${n.place}) ` : ""}${n.text}`).join("\n")
+        : "";
+
+      try {
+        if (editSourceMode === "video") {
+          let mergedMarkers = appendMode && lastEditPublishData?.markers ? [...lastEditPublishData.markers] : [];
+          let cumulativeOffsetSec = mergedMarkers.length > 0
+            ? parseTimecodeSeconds(mergedMarkers[mergedMarkers.length - 1].timecode) + 5
+            : 0;
+          let latestData = null;
+
+          for (let i = 0; i < videoFiles.length; i++) {
+            const vf = videoFiles[i];
+            btn.textContent = `Clip ${i + 1}/${videoFiles.length}...`;
+            status.textContent = `Uploading & logging Clip ${i + 1} of ${videoFiles.length}: ${vf.name}...`;
+
+            const clipDuration = await getVideoFileDuration(vf);
+            const { uploadUrl } = await postJson("/api/edit-publish", {
+              action: "init-upload",
+              fileName: vf.name,
+              fileSize: vf.size,
+              mimeType: vf.type || "video/mp4"
+            });
+
+            const upRes = await fetch(uploadUrl, {
+              method: "POST",
+              headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize" },
+              body: vf
+            });
+            if (!upRes.ok) throw new Error(`Upload failed for ${vf.name} (HTTP ${upRes.status}).`);
+            const fileMeta = await upRes.json();
+
+            const clipData = await postJson("/api/edit-publish", {
+              action: "analyze",
+              channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+              packaging,
+              scriptData: lastScriptData,
+              checkedShots,
+              fileUri: fileMeta.file?.uri,
+              mimeType: fileMeta.file?.mimeType || vf.type || "video/mp4",
+              transcript: `Clip ${i + 1} (${vf.name})${ledgerNote}${fieldNotesBlock}`
+            });
+
+            const offsetMarkers = (clipData.markers || []).map((m) => ({
+              ...m,
+              timecode: formatMmSs(parseTimecodeSeconds(m.timecode) + cumulativeOffsetSec),
+              label: videoFiles.length > 1 ? `[Clip ${i + 1}] ${m.label}` : m.label
+            }));
+
+            mergedMarkers = [...mergedMarkers, ...offsetMarkers];
+            cumulativeOffsetSec += clipDuration > 0 ? clipDuration : 60;
+            latestData = clipData;
+          }
+
+          latestData.markers = mergedMarkers;
+          document.getElementById("stitched-summary-text").textContent = `${mergedMarkers.length} stitched markers across ${videoFiles.length} clip(s)`;
+          renderEditPublishOutput(latestData);
+        } else {
+          btn.textContent = "Analysing...";
+          status.textContent = "Cross-referencing notes against your script & building YouTube Studio publish pack...";
+          const data = await postJson("/api/edit-publish", {
+            action: "analyze",
+            channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+            packaging,
+            scriptData: lastScriptData,
+            checkedShots,
+            transcript: `${transcript}${ledgerNote}${fieldNotesBlock}`.trim()
+          });
+          if (appendMode && lastEditPublishData?.markers) {
+            data.markers = [...lastEditPublishData.markers, ...(data.markers || [])];
+          }
+          renderEditPublishOutput(data);
+        }
+
+        if (sb && currentUser && activeProjectId && navigator.onLine && lastEditPublishData) {
+          await sb.from("projects").update({
+            publish_data: lastEditPublishData,
+            status: "ready_to_publish",
+            updated_at: new Date().toISOString()
+          }).eq("id", activeProjectId);
+          await loadProjects();
+        }
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Edit & Publish Kit";
+      }
+    }
+
+    function copyField(id, btnEl) {
+      navigator.clipboard.writeText(document.getElementById(id).value);
+      const orig = btnEl.textContent;
+      btnEl.textContent = "✓ Copied";
+      setTimeout(() => (btnEl.textContent = orig), 2000);
+    }
+
+    function formatSmpte(tc, fps = 25) {
+      const totalFrames = parseTimecodeSeconds(tc) * fps;
+      const hh = String(Math.floor(totalFrames / (3600 * fps))).padStart(2, "0");
+      const mm = String(Math.floor((totalFrames % (3600 * fps)) / (60 * fps))).padStart(2, "0");
+      const ss = String(Math.floor((totalFrames % (60 * fps)) / fps)).padStart(2, "0");
+      const ff = String(totalFrames % fps).padStart(2, "0");
+      return `${hh}:${mm}:${ss}:${ff}`;
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadMarkersCSV() {
+      if (!lastEditPublishData?.markers) return;
+      const rows = [["#", "Record In", "Color", "Name", "Notes"]];
+      lastEditPublishData.markers.forEach((m, i) => {
+        const c = (m.color || "GREEN").toUpperCase();
+        const col = c === "RED" ? "Red" : c === "AMBER" ? "Yellow" : "Green";
+        rows.push([i + 1, formatSmpte(m.timecode), col, `"${String(m.label || "").replace(/"/g, '""')}"`, `"${String(m.note || "").replace(/"/g, '""')}"`]);
+      });
+      triggerDownload("master-timeline-markers.csv", rows.map((r) => r.join(",")).join("\n"), "text/csv");
+    }
+
+    function downloadMarkersEDL() {
+      if (!lastEditPublishData?.markers) return;
+      let edl = "TITLE: TRAVEL STUDIO MASTER MARKERS\nFCM: NON-DROP FRAME\n\n";
+      lastEditPublishData.markers.forEach((m, i) => {
+        const num = String(i + 1).padStart(3, "0");
+        const tc = formatSmpte(m.timecode);
+        const c = (m.color || "GREEN").toUpperCase();
+        const col = c === "RED" ? "ResolveColorRed" : c === "AMBER" ? "ResolveColorYellow" : "ResolveColorGreen";
+        edl += `${num}  001      V     C        ${tc} ${tc} ${tc} ${tc}\n |C:${col} |M:${m.label} - ${m.note} |D:1\n\n`;
+      });
+      triggerDownload("master-timeline-markers.edl", edl, "text/plain");
+    }
+
+    // --- TAB 6: PROJECTS, 48H ANALYTICS, RETROSPECTIVE & JSON BACKUP ---
+    function openAnalyticsModal(id) {
+      const p = projectsCache[id];
+      if (!p) return;
+      const an = p.packaging?.analytics || {};
+      document.getElementById("an-project-id").value = id;
+      document.getElementById("an-modal-title").textContent = p.title;
+      document.getElementById("an-ctr").value = an.ctr || "";
+      document.getElementById("an-retention").value = an.retention || "";
+      document.getElementById("an-views").value = an.views || "";
+      document.getElementById("an-winner").value = an.winner || "Single";
+      document.getElementById("an-notes").value = an.notes || "";
+      document.getElementById("analytics-modal").classList.remove("hidden");
+    }
+
+    function closeAnalyticsModal() {
+      document.getElementById("analytics-modal").classList.add("hidden");
+    }
+
+    document.getElementById("analytics-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("an-project-id").value;
+      const p = projectsCache[id];
+      if (!p) return;
+
+      const pkg = p.packaging || { title: p.title };
+      pkg.analytics = {
+        ctr: parseFloat(document.getElementById("an-ctr").value) || 0,
+        retention: parseFloat(document.getElementById("an-retention").value) || 0,
+        views: parseInt(document.getElementById("an-views").value, 10) || 0,
+        winner: document.getElementById("an-winner").value,
+        notes: document.getElementById("an-notes").value.trim()
+      };
+
+      if (activeProjectId === id) localStorage.setItem("locked_packaging", JSON.stringify(pkg));
+      if (sb && currentUser && navigator.onLine) {
+        await sb.from("projects").update({ packaging: pkg, updated_at: new Date().toISOString() }).eq("id", id);
+        await loadProjects();
+      }
+      closeAnalyticsModal();
+    });
+
+    async function runChannelRetrospective() {
+      const list = Object.values(projectsCache);
+      const tracked = list.filter((p) => p.packaging?.analytics && (p.packaging.analytics.ctr > 0 || p.packaging.analytics.views > 0));
+      if (tracked.length === 0) {
+        return alert("Log 48h YouTube Studio stats on at least one project card (click '📊 Stats') before running an AI Retrospective.");
+      }
+
+      const btn = document.getElementById("retro-btn");
+      btn.disabled = true;
+      btn.textContent = "🧠 Analysing Channel...";
+
+      const summary = tracked.map((p) => {
+        const a = p.packaging.analytics;
+        return `- Title: "${p.title}" | CTR: ${a.ctr}% | Retention: ${a.retention}% | 48h Views: ${a.views} | Winner: ${a.winner} | Notes: ${a.notes}`;
+      }).join("\n");
+
+      try {
+        const data = await postJson("/api/edit-publish", {
+          action: "analyze",
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging: { title: "Channel Performance Retrospective" },
+          transcript: `Analyse these 48-hour YouTube Studio metrics across my recent travel uploads. Put what drove high CTR/views into hero_moments, put retention/packaging blind spots into missing_coverage, and put 3 concrete new Channel Bible rules into edit_notes:\n\n${summary}`
+        });
+
+        lastRetroRules = data.edit_notes || [];
+        document.getElementById("retro-wins").innerHTML = (data.hero_moments || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+        document.getElementById("retro-gaps").innerHTML = (data.missing_coverage || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+        document.getElementById("retro-rules").innerHTML = lastRetroRules.map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+        document.getElementById("retro-box").classList.remove("hidden");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🧠 AI Channel Bible Retro";
+      }
+    }
+
+    async function applyRetroToBible() {
+      if (!lastRetroRules.length) return;
+      const addition = `\n\nLEARNED FROM 48H ANALYTICS:\n${lastRetroRules.map((r) => `- ${r}`).join("\n")}`;
+      bibleInput.value = `${bibleInput.value.trim()}${addition}`;
+      await saveBible();
+      switchTab("bible");
+    }
+
+    function exportActiveProjectJson() {
+      const pkg = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      if (!pkg.title && !activeProjectId) return alert("Lock or open a project first to export a backup.");
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        title: pkg.title || "Travel Project",
+        packaging: pkg,
+        thumbnailUrl: localStorage.getItem("active_thumb_url") || null,
+        scriptData: lastScriptData,
+        checkedShots,
+        ledgerState,
+        publishData: lastEditPublishData
+      };
+      const slug = (pkg.title || "travel-project").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 32);
+      triggerDownload(`${slug}-backup.json`, JSON.stringify(backup, null, 2), "application/json");
+    }
+
+    async function restoreProjectJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        const pkg = backup.packaging || { title: backup.title || "Restored Project" };
+        ledgerState = backup.ledgerState || pkg.ledger || { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [], notes: [] };
+        checkedShots = backup.checkedShots || [];
+        lastScriptData = backup.scriptData || null;
+        lastEditPublishData = backup.publishData || null;
+
+        localStorage.setItem("locked_packaging", JSON.stringify(pkg));
+        localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+        localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+        if (backup.thumbnailUrl) localStorage.setItem("active_thumb_url", backup.thumbnailUrl);
+        if (lastScriptData) localStorage.setItem("cached_active_script", JSON.stringify(lastScriptData));
+
+        if (sb && currentUser && navigator.onLine) {
+          const { data } = await sb.from("projects").insert({
+            user_id: currentUser.id,
+            title: pkg.title || "Restored Project",
+            category: pkg.category || "Travel Video",
+            packaging: pkg,
+            thumbnail_url: backup.thumbnailUrl || null,
+            script_data: lastScriptData,
+            checked_shots: checkedShots,
+            publish_data: lastEditPublishData || {}
+          }).select("id").single();
+          if (data) {
+            activeProjectId = data.id;
+            localStorage.setItem("active_project_id", data.id);
+          }
+          await loadProjects();
+        }
+        renderLockedBanner();
+        renderLedgerUI();
+        if (lastScriptData) renderScriptOutput(lastScriptData);
+        alert(`Restored "${pkg.title || "Project"}" successfully.`);
+      } catch (err) {
+        alert(`Could not restore JSON backup: ${err.message}`);
+      }
+    }
+
+    async function importStorageThumbnails() {
+      if (!sb || !currentUser || !navigator.onLine) return;
+      const btn = document.getElementById("import-storage-btn");
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+      try {
+        const { data: files, error } = await sb.storage.from("thumbnails").list(currentUser.id, { limit: 100 });
+        if (error) throw error;
+        const existingUrls = new Set(Object.values(projectsCache).map((p) => p.thumbnail_url).filter(Boolean));
+        let imported = 0;
+        for (const f of (files || []).filter((f) => f.name && !f.name.startsWith(".") && f.id)) {
+          const { data: urlData } = sb.storage.from("thumbnails").getPublicUrl(`${currentUser.id}/${f.name}`);
+          if (!existingUrls.has(urlData.publicUrl)) {
+            await sb.from("projects").insert({
+              user_id: currentUser.id,
+              title: `Recovered Thumbnail (${new Date().toLocaleDateString("en-GB")})`,
+              category: "Travel Video",
+              packaging: {},
+              thumbnail_url: urlData.publicUrl,
+              status: "thumbnail_ready"
+            });
+            imported++;
+          }
+        }
+        await loadProjects();
+        alert(imported > 0 ? `Imported ${imported} thumbnail(s).` : "All Storage thumbnails are already imported.");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↓ Import Thumbnails";
+      }
+    }
+
+    function renderProjectsList(list) {
+      projectsCache = {};
+      list.forEach((p) => (projectsCache[p.id] = p));
+      const badge = document.getElementById("project-count-badge");
+      badge.textContent = list.length;
+      badge.classList.toggle("hidden", list.length === 0);
+
+      document.getElementById("projects-empty").classList.toggle("hidden", list.length > 0);
+      document.getElementById("projects-grid").innerHTML = list.map((p) => {
+        const an = p.packaging?.analytics;
+        const statsBadge = an && (an.ctr > 0 || an.views > 0)
+          ? `<span class="text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">${an.ctr}% CTR • ${an.retention}% AVD</span>`
+          : "";
+        return `
+          <article class="atelier-card rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="aspect-video bg-stone-100 border-b border-stone-200 relative flex items-center justify-center overflow-hidden">
+                ${p.thumbnail_url ? `<img src="${escapeHtml(p.thumbnail_url)}" class="w-full h-full object-cover" alt="" />` : `<span class="text-xs text-stone-400">No thumbnail yet</span>`}
+              </div>
+              <div class="p-5 space-y-2">
+                <h3 class="font-editorial text-lg font-bold text-stone-900 line-clamp-2">${escapeHtml(p.title)}</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs text-stone-500">${escapeHtml(p.category || "Travel")}</span>
+                  ${statsBadge}
+                </div>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-1 flex items-center gap-2">
+              <button onclick="openProject('${p.id}')" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">Open</button>
+              <button onclick="openAnalyticsModal('${p.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">📊 Stats</button>
+              <button onclick="deleteProject('${p.id}')" class="bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-600 border border-stone-200 text-xs font-semibold py-2.5 px-2.5 rounded-xl cursor-pointer">✕</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadProjects() {
+      if (!sb || !currentUser) return;
+      if (!navigator.onLine) {
+        renderProjectsList(JSON.parse(localStorage.getItem("cached_projects_list") || "[]"));
+        return;
+      }
+      const { data, error } = await sb.from("projects").select("*").order("updated_at", { ascending: false });
+      if (error) return;
+      const list = data || [];
+      localStorage.setItem("cached_projects_list", JSON.stringify(list));
+      renderProjectsList(list);
+    }
+
+    function openProject(id) {
+      const p = projectsCache[id];
+      if (!p) return;
+      activeProjectId = p.id;
+      const pkg = p.packaging || { title: p.title };
+      abImageUrls = { A: p.thumbnail_url || null, B: pkg.ab_test?.variantB?.imageUrl || null };
+      ledgerState = pkg.ledger || { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [], notes: [] };
+      if (!Array.isArray(ledgerState.entries)) ledgerState.entries = [];
+      if (!Array.isArray(ledgerState.notes)) ledgerState.notes = [];
+
+      localStorage.setItem("active_project_id", p.id);
+      localStorage.setItem("locked_packaging", JSON.stringify(pkg));
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+      if (p.thumbnail_url) localStorage.setItem("active_thumb_url", p.thumbnail_url);
+      else localStorage.removeItem("active_thumb_url");
+      checkedShots = Array.isArray(p.checked_shots) ? p.checked_shots : [];
+      localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
+
+      renderLockedBanner();
+      renderLedgerUI();
+      if (p.thumbnail_url) showThumbnailPreview(p.thumbnail_url);
+      if (p.script_data) renderScriptOutput(p.script_data);
+      renderShortsCards(pkg.shorts || []);
+      if (pkg.asset_briefs) renderAssetBriefs(pkg.asset_briefs);
+      if (p.publish_data && Object.keys(p.publish_data).length > 0) {
+        renderEditPublishOutput(p.publish_data);
+        switchTab("edit");
+      } else {
+        switchTab(p.script_data ? "script" : "thumbnail");
+      }
+    }
+
+    async function deleteProject(id) {
+      if (!sb || !currentUser || !confirm("Delete this saved video project?")) return;
+      await sb.from("projects").delete().eq("id", id);
+      if (activeProjectId === id) clearLocked();
+      loadProjects();
+    }
+
+    // Boot geographical world map vectors and default route
+    loadWorldMapVectors();
+  </script>
+</body>
+</html>
