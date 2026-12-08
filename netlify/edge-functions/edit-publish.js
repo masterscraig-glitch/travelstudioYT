@@ -1,10 +1,9 @@
 import {
-  requireUser, callGeminiJson, jsonConfig, getGeminiKey, httpError, errorResponse, methodNotAllowed,
+  requireUser, callGeminiJson, jsonConfig, getGeminiKey, httpError, errorResponse, withStreaming,
   GEMINI_BASE, STR, arr, obj
 } from "../lib/gemini.js";
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const body = await req.json();
@@ -15,7 +14,7 @@ export default async (req) => {
   } catch (err) {
     return errorResponse(err, "Edit & Publish error:");
   }
-};
+});
 
 // Opens a resumable upload so the browser can send the video straight to Gemini.
 // The key goes in a header, so it never appears in the upload URL handed to the browser.
