@@ -79,7 +79,7 @@ async function analyze({
 You are a YouTube travel editor and publishing assistant.
 
 CHANNEL BIBLE:
-${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
+${channelBible || "Channel: Masters on the Move (@MastersOnTheMove). Craig Masters — dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 RULES:
 1. If a video clip is attached, log it with timecodes in MM:SS from the start of the clip. If there is no clip, build markers from the transcript and notes, estimating timecodes from the script's beat timings.

@@ -21,7 +21,7 @@ export default withStreaming(async (req) => {
       variantB = {},
       variantC = null
     } = await req.json();
-    const bible = channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs.";
+    const bible = channelBible || "Channel: Masters on the Move (@MastersOnTheMove). Craig Masters — dry British humour, pragmatic, fast-paced, transparent about costs.";
 
     if (action === "generate-challenger") {
       const slot = String(targetSlot).toUpperCase() === "C" ? "C" : "B";

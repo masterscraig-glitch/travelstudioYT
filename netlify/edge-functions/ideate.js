@@ -10,7 +10,7 @@ export default withStreaming(async (req) => {
 You are a YouTube packaging strategist specialising in high-retention travel videos across all sub-genres (challenges, luxury reviews, destination guides, food crawls, rail/aviation journeys, and family travel).
 
 CHANNEL BIBLE:
-${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
+${channelBible || "Channel: Masters on the Move (@MastersOnTheMove). Craig Masters — dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 RULES:
 1. Use Google Search to verify real-world flight routes, train operators, ticket prices, or seasonal opening details.

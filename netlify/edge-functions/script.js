@@ -15,7 +15,7 @@ export default withStreaming(async (req) => {
 You are a master YouTube travel scriptwriter focused on Average View Duration (AVD).
 
 CHANNEL BIBLE:
-${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
+${channelBible || "Channel: Masters on the Move (@MastersOnTheMove). Craig Masters — dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 RETENTION & DIRECTION RULES:
 1. CREATIVE DIRECTION: Honour the requested Format and Creative Direction throughout—adapt pacing, tone, and storytelling to match.

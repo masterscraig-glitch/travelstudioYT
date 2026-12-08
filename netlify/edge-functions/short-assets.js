@@ -7,7 +7,7 @@ export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const { action, channelBible, packaging = {}, scriptData = null, ledgerData = null } = await req.json();
-    const bible = channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs.";
+    const bible = channelBible || "Channel: Masters on the Move (@MastersOnTheMove). Craig Masters — dry British humour, pragmatic, fast-paced, transparent about costs.";
     const scriptSummary = scriptData?.beats
       ? scriptData.beats
           .map((b) => `${b.timestamp_target} ${b.section_name}: ${b.spoken_dialogue} (Visual: ${b.visual_cue})`)
