@@ -937,8 +937,560 @@
     }
   };
 
+
+  // =========================================================================
+  // 4. YOUTUBE DATA API V3 LINKER, 48H METRICS & CHANNEL RETROSPECTIVE
+  // =========================================================================
+  let activeYtModalProjectId = null;
+  let lastSyncedVideoPayload = null;
+  let cachedChannelVideos = [];
+  let lastRetrospectiveBible = "";
+
+  function fmtCompactNum(n) {
+    const num = Number(n) || 0;
+    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+    if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
+    return num.toLocaleString("en-GB");
+  }
+
+  function initYouTubeAndRetrospective() {
+    // 4a. Inject YouTube Link & 48h Metrics Modal into document.body
+    if (!$("yt-metrics-modal")) {
+      const modal = document.createElement("div");
+      modal.id = "yt-metrics-modal";
+      modal.className = "hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto";
+      modal.innerHTML = `
+        <div class="bg-white border border-stone-200 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+          <div class="px-6 py-4 bg-[#0F1E3D] text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="./avatar.png" alt="Masters on the Move" class="w-7 h-7 rounded-lg object-cover border border-white/20 shrink-0" />
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold truncate">Link Live YouTube Video &amp; 48h Metrics</h3>
+                <p id="ytm-proj-title" class="text-[11px] text-amber-300 truncate"></p>
+              </div>
+            </div>
+            <button type="button" onclick="window.__closeYtModal()" class="text-slate-300 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <!-- Step A: Fetch from @MastersOnTheMove or Paste URL -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-stone-500">1. Link Live YouTube URL or Video ID</label>
+                <button type="button" id="ytm-fetch-ch-btn" onclick="window.__loadChannelUploads()" class="text-xs font-semibold text-[#0F1E3D] hover:underline cursor-pointer">
+                  📡 Pick from @MastersOnTheMove uploads
+                </button>
+              </div>
+
+              <div id="ytm-channel-picker-wrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-slate-600">
+                  <span id="ytm-channel-summary" class="font-semibold">Recent uploads</span>
+                  <button type="button" onclick="document.getElementById('ytm-channel-picker-wrap').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 cursor-pointer">Hide</button>
+                </div>
+                <select id="ytm-channel-select" onchange="window.__selectChannelUpload()" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-stone-900"></select>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="ytm-url-input" type="text" placeholder="https://www.youtube.com/watch?v=... or youtu.be/..." class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-[#0F1E3D]" />
+                <button type="button" id="ytm-sync-btn" onclick="window.__syncYtVideoNow()" class="bg-[#0F1E3D] hover:bg-[#162B56] disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+                  ↻ Sync Live Stats
+                </button>
+              </div>
+              <p id="ytm-sync-status" class="text-xs text-stone-500"></p>
+            </div>
+
+            <!-- Live Video Preview Strip -->
+            <div id="ytm-live-card" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <img id="ytm-live-thumb" src="" alt="Live Thumbnail" class="w-full sm:w-36 aspect-video rounded-xl object-cover border border-slate-300 shrink-0 bg-slate-200" />
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">● Live on YouTube</span>
+                  <span id="ytm-live-date" class="text-[11px] text-stone-500"></span>
+                  <a id="ytm-live-link" href="#" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#0F1E3D] hover:underline ml-auto">Open on YouTube ↗</a>
+                </div>
+                <h4 id="ytm-live-title" class="text-sm font-bold text-stone-900 line-clamp-2"></h4>
+                <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold text-stone-700">
+                  <span id="ytm-live-views">👁 0 views</span>
+                  <span id="ytm-live-likes">👍 0 likes</span>
+                  <span id="ytm-live-comments">💬 0 comments</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step B: Private YouTube Studio 48h Metrics -->
+            <div class="pt-4 border-t border-stone-100 space-y-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-stone-500 block">2. YouTube Studio 48-Hour Performance (Feeds Channel Retrospective)</span>
+                <p class="text-[11px] text-stone-400 mt-0.5">Copy Impressions CTR % and Average Percentage Viewed from YouTube Studio → Analytics → Reach &amp; Engagement.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">48h Impressions CTR (%)</label>
+                  <input id="ytm-ctr" type="number" step="0.1" min="0" max="100" placeholder="e.g. 7.4" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold text-stone-900" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Avg % Viewed (AVD %)</label>
+                  <input id="ytm-avd" type="number" step="0.1" min="0" max="200" placeholder="e.g. 46.5" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold text-stone-900" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Test &amp; Compare Winner</label>
+                  <select id="ytm-ab-winner" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-semibold text-stone-900">
+                    <option value="">Not tested / N/A</option>
+                    <option value="Variant A">Variant A</option>
+                    <option value="Variant B">Variant B</option>
+                    <option value="Variant C">Variant C</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Post-Publish Takeaways (Optional)</label>
+                <input id="ytm-notes" type="text" placeholder="e.g. Strong spike from Browse features; thumbnail B outperformed A by +1.8% CTR" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-stone-900" />
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-stone-100 flex items-center justify-end gap-2.5">
+              <button type="button" onclick="window.__closeYtModal()" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Cancel</button>
+              <button type="button" id="ytm-save-btn" onclick="window.__saveYtMetrics()" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-xs cursor-pointer">
+                ✓ Save Link &amp; Metrics
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    // 4b. Wrap renderProjectsList to display live YouTube stats & Link/Metrics button on every card
+    if (typeof window.renderProjectsList === "function") {
+      const origRenderProjects = window.renderProjectsList;
+      window.renderProjectsList = function (list) {
+        origRenderProjects.call(this, list);
+        updateRetrospectiveCount();
+
+        const grid = $("projects-grid");
+        if (!grid || !Array.isArray(list)) return;
+
+        const articles = grid.querySelectorAll("article");
+        list.forEach((p, idx) => {
+          const card = articles[idx];
+          if (!card) return;
+          const pkg = p.packaging || {};
+          const yt = pkg.youtube || null;
+          const m = pkg.metrics || {};
+
+          // Top image overlay badge if linked to live YouTube
+          const imgWrap = card.querySelector(".aspect-video");
+          if (imgWrap && yt?.id) {
+            const liveBadge = document.createElement("a");
+            liveBadge.href = yt.url || `https://www.youtube.com/watch?v=${yt.id}`;
+            liveBadge.target = "_blank";
+            liveBadge.rel = "noopener";
+            liveBadge.className =
+              "absolute top-3 right-3 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white shadow-xs hover:bg-red-700 transition";
+            liveBadge.textContent = "▶ LIVE";
+            imgWrap.appendChild(liveBadge);
+          }
+
+          // Live stats & 48h CTR/AVD strip under project title/date
+          const bodyDiv = card.querySelector(".p-5");
+          if (bodyDiv && (yt?.id || m.ctr || m.avd)) {
+            const strip = document.createElement("div");
+            strip.className = "mt-3 pt-2.5 border-t border-stone-100 flex flex-wrap items-center gap-1.5 text-[11px]";
+            const pills = [];
+            if (yt?.id) {
+              pills.push(
+                `<span class="font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">👁 ${fmtCompactNum(yt.views)}</span>`
+              );
+              pills.push(
+                `<span class="font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">👍 ${fmtCompactNum(yt.likes)}</span>`
+              );
+            }
+            if (m.ctr) {
+              pills.push(
+                `<span class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">CTR ${esc(m.ctr)}%</span>`
+              );
+            }
+            if (m.avd) {
+              pills.push(
+                `<span class="font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">AVD ${esc(m.avd)}%</span>`
+              );
+            }
+            strip.innerHTML = pills.join("");
+            bodyDiv.appendChild(strip);
+          }
+
+          // Add "YouTube & Metrics" button in card footer
+          const footer = card.querySelector(".px-5.pb-5");
+          if (footer) {
+            const ytBtn = document.createElement("button");
+            ytBtn.type = "button";
+            ytBtn.className = yt?.id
+              ? "bg-[#0F1E3D] hover:bg-[#162B56] text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer shrink-0"
+              : "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer shrink-0";
+            ytBtn.textContent = yt?.id ? "📊 Stats" : "🔗 Link YT";
+            ytBtn.title = "Link live YouTube URL & log 48h CTR/AVD metrics";
+            ytBtn.onclick = () => window.__openYtModal(p.id);
+
+            const delBtn = footer.querySelector("button:last-child");
+            if (delBtn) footer.insertBefore(ytBtn, delBtn);
+            else footer.appendChild(ytBtn);
+          }
+        });
+      };
+    }
+
+    // 4c. Inject Post-Publish Retrospective Audit Card into Tab 7 (Channel Bible)
+    const viewBible = $("view-bible");
+    if (viewBible && !$("retrospective-card")) {
+      const retroCard = document.createElement("div");
+      retroCard.id = "retrospective-card";
+      retroCard.className = "atelier-card p-6 rounded-2xl space-y-5 border-2 border-[#0F1E3D]/15";
+      retroCard.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-100 text-[#0F1E3D] border border-slate-200">
+                Closed-Loop Growth Audit
+              </span>
+              <h3 class="text-base font-extrabold text-stone-900">Post-Publish Channel Retrospective</h3>
+            </div>
+            <p class="text-xs text-stone-500 mt-1">Audits your linked YouTube videos, 48h CTR %, retention, and A/B/C winners to upgrade your Channel Bible with data-backed rules.</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="retro-eligible-count" class="text-xs font-semibold text-stone-500">0 videos linked</span>
+            <button type="button" id="retro-run-btn" onclick="window.__runChannelRetrospective()" class="bg-[#0F1E3D] hover:bg-[#162B56] disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+              🧠 Run Retrospective
+            </button>
+          </div>
+        </div>
+
+        <div id="retro-status" class="hidden text-xs font-medium text-stone-500 py-3 text-center"></div>
+
+        <div id="retro-output" class="hidden space-y-4 pt-2 border-t border-stone-100">
+          <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Headline Finding</span>
+            <p id="retro-headline" class="text-sm font-bold text-stone-900 mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">🏆 What Drove CTR</span>
+              <ul id="retro-ctr-list" class="mt-2 space-y-1.5 text-stone-700 list-disc pl-4"></ul>
+            </div>
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">📈 Retention Lessons</span>
+              <ul id="retro-ret-list" class="mt-2 space-y-1.5 text-stone-700 list-disc pl-4"></ul>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800">
+            <strong>🎯 Next Video Bet:</strong> <span id="retro-next-bet"></span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Proposed Data-Backed Channel Bible</span>
+              <button type="button" onclick="window.__applyRetrospectiveBible()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+                ✓ Apply Upgraded Bible &amp; Save
+              </button>
+            </div>
+            <pre id="retro-bible-preview" class="whitespace-pre-wrap font-sans text-xs text-stone-800 bg-stone-50 border border-stone-200 rounded-xl p-4 leading-relaxed"></pre>
+          </div>
+        </div>
+      `;
+      viewBible.appendChild(retroCard);
+      updateRetrospectiveCount();
+    }
+  }
+
+  function updateRetrospectiveCount() {
+    const el = $("retro-eligible-count");
+    if (!el || typeof projectsCache === "undefined") return;
+    const eligible = Object.values(projectsCache).filter((p) => {
+      const pkg = p.packaging || {};
+      return pkg.youtube?.id || pkg.metrics?.ctr || pkg.metrics?.avd || pkg.metrics?.views;
+    });
+    el.textContent = `${eligible.length} video(s) with stats`;
+  }
+
+  function renderLiveVideoCard(v) {
+    if (!v || !v.id) {
+      $("ytm-live-card").classList.add("hidden");
+      return;
+    }
+    $("ytm-live-thumb").src = v.thumbnailUrl || "./banner.jpg";
+    $("ytm-live-title").textContent = v.title || "Linked YouTube Video";
+    $("ytm-live-date").textContent = v.publishedAt
+      ? `Published ${new Date(v.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+      : "";
+    $("ytm-live-link").href = v.url || `https://www.youtube.com/watch?v=${v.id}`;
+    $("ytm-live-views").textContent = `👁 ${Number(v.views || 0).toLocaleString("en-GB")} views`;
+    $("ytm-live-likes").textContent = `👍 ${Number(v.likes || 0).toLocaleString("en-GB")} likes`;
+    $("ytm-live-comments").textContent = `💬 ${Number(v.comments || 0).toLocaleString("en-GB")} comments`;
+    $("ytm-live-card").classList.remove("hidden");
+  }
+
+  window.__openYtModal = function (projectId) {
+    const p = typeof projectsCache !== "undefined" ? projectsCache[projectId] : null;
+    if (!p) return;
+
+    activeYtModalProjectId = projectId;
+    const pkg = p.packaging || {};
+    const yt = pkg.youtube || null;
+    const m = pkg.metrics || {};
+    lastSyncedVideoPayload = yt;
+
+    $("ytm-proj-title").textContent = p.title || "Untitled Project";
+    $("ytm-url-input").value = yt?.url || "";
+    $("ytm-sync-status").textContent = yt?.syncedAt
+      ? `Last synced ${new Date(yt.syncedAt).toLocaleString("en-GB")}`
+      : "Paste a live YouTube link or pick from @MastersOnTheMove uploads.";
+    $("ytm-ctr").value = m.ctr ?? "";
+    $("ytm-avd").value = m.avd ?? "";
+
+    const defaultWinner =
+      m.ab_winner || (pkg.ab_test?.winner ? `Variant ${pkg.ab_test.winner}` : "");
+    $("ytm-ab-winner").value = defaultWinner;
+    $("ytm-notes").value = m.notes || "";
+
+    renderLiveVideoCard(yt);
+    $("yt-metrics-modal").classList.remove("hidden");
+  };
+
+  window.__closeYtModal = function () {
+    $("yt-metrics-modal").classList.add("hidden");
+    activeYtModalProjectId = null;
+  };
+
+  window.__loadChannelUploads = async function () {
+    const btn = $("ytm-fetch-ch-btn");
+    const status = $("ytm-sync-status");
+    btn.disabled = true;
+    btn.textContent = "📡 Loading uploads...";
+    status.textContent = "Fetching recent uploads from @MastersOnTheMove...";
+
+    try {
+      const data = await postJson("/api/youtube-sync", {
+        action: "channel-videos",
+        handle: "MastersOnTheMove"
+      });
+      cachedChannelVideos = data.videos || [];
+      const ch = data.channel || {};
+      $("ytm-channel-summary").textContent = `${ch.title || "@MastersOnTheMove"} • ${fmtCompactNum(ch.subscribers)} subs • ${cachedChannelVideos.length} recent uploads`;
+
+      const sel = $("ytm-channel-select");
+      sel.innerHTML =
+        `<option value="">— Select a live video from @MastersOnTheMove —</option>` +
+        cachedChannelVideos
+          .map(
+            (v, i) =>
+              `<option value="${i}">${esc(v.title)} (${fmtCompactNum(v.views)} views)</option>`
+          )
+          .join("");
+
+      $("ytm-channel-picker-wrap").classList.remove("hidden");
+      status.textContent =
+        cachedChannelVideos.length > 0
+          ? "Pick your upload from the dropdown above."
+          : "No public uploads found on @MastersOnTheMove yet — paste an Unlisted video URL below.";
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "📡 Pick from @MastersOnTheMove uploads";
+    }
+  };
+
+  window.__selectChannelUpload = function () {
+    const idx = $("ytm-channel-select").value;
+    if (idx === "") return;
+    const v = cachedChannelVideos[Number(idx)];
+    if (!v) return;
+    $("ytm-url-input").value = v.url;
+    lastSyncedVideoPayload = { ...v, syncedAt: new Date().toISOString() };
+    renderLiveVideoCard(lastSyncedVideoPayload);
+    $("ytm-sync-status").textContent = "✓ Selected from @MastersOnTheMove uploads — click Save Link & Metrics below.";
+  };
+
+  window.__syncYtVideoNow = async function () {
+    const urlVal = $("ytm-url-input").value.trim();
+    if (!urlVal) {
+      alert("Paste a live YouTube video URL or 11-character ID first.");
+      return;
+    }
+    const btn = $("ytm-sync-btn");
+    const status = $("ytm-sync-status");
+    btn.disabled = true;
+    btn.textContent = "Syncing...";
+    status.textContent = "Pulling live stats from YouTube Data API v3...";
+
+    try {
+      const data = await postJson("/api/youtube-sync", {
+        action: "sync-video",
+        videoUrl: urlVal
+      });
+      lastSyncedVideoPayload = data.video;
+      $("ytm-url-input").value = data.video.url;
+      renderLiveVideoCard(data.video);
+      status.textContent = `✓ Synced "${data.video.title}" (${Number(data.video.views).toLocaleString("en-GB")} views)`;
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "↻ Sync Live Stats";
+    }
+  };
+
+  window.__saveYtMetrics = async function () {
+    if (!activeYtModalProjectId || typeof projectsCache === "undefined") return;
+    const p = projectsCache[activeYtModalProjectId];
+    if (!p) return;
+
+    const btn = $("ytm-save-btn");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    try {
+      const urlVal = $("ytm-url-input").value.trim();
+      if (urlVal && (!lastSyncedVideoPayload || lastSyncedVideoPayload.url !== urlVal)) {
+        try {
+          const synced = await postJson("/api/youtube-sync", {
+            action: "sync-video",
+            videoUrl: urlVal
+          });
+          lastSyncedVideoPayload = synced.video;
+        } catch {
+          // Allow saving manual URL + metrics even if video is still Private
+          lastSyncedVideoPayload = {
+            ...(lastSyncedVideoPayload || {}),
+            url: urlVal,
+            syncedAt: new Date().toISOString()
+          };
+        }
+      }
+
+      const pkg = { ...(p.packaging || {}) };
+      if (lastSyncedVideoPayload) pkg.youtube = lastSyncedVideoPayload;
+
+      const ctrVal = $("ytm-ctr").value.trim();
+      const avdVal = $("ytm-avd").value.trim();
+      pkg.metrics = {
+        ctr: ctrVal !== "" ? Number(ctrVal) : null,
+        avd: avdVal !== "" ? Number(avdVal) : null,
+        views: lastSyncedVideoPayload?.views ?? pkg.metrics?.views ?? null,
+        ab_winner: $("ytm-ab-winner").value || "",
+        notes: $("ytm-notes").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      const nextStatus = lastSyncedVideoPayload?.id ? "published" : p.status;
+
+      if (typeof activeProjectId !== "undefined" && activeProjectId === p.id) {
+        localStorage.setItem("locked_packaging", JSON.stringify(pkg));
+      }
+
+      if (sb && currentUser && !String(p.id).startsWith("local-") && navigator.onLine) {
+        const { error } = await sb
+          .from("projects")
+          .update({
+            packaging: pkg,
+            status: nextStatus,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", p.id);
+        if (error) throw error;
+        await loadProjects();
+      } else {
+        p.packaging = pkg;
+        p.status = nextStatus;
+        renderProjectsList(Object.values(projectsCache));
+      }
+
+      window.__closeYtModal();
+    } catch (err) {
+      alert(`Could not save YouTube metrics: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✓ Save Link & Metrics";
+    }
+  };
+
+  window.__runChannelRetrospective = async function () {
+    if (typeof projectsCache === "undefined") return;
+    const eligible = Object.values(projectsCache)
+      .filter((p) => {
+        const pkg = p.packaging || {};
+        return pkg.youtube?.id || pkg.metrics?.ctr || pkg.metrics?.avd || pkg.metrics?.views;
+      })
+      .map((p) => {
+        const pkg = p.packaging || {};
+        const m = pkg.metrics || {};
+        return {
+          title: pkg.youtube?.title || p.title,
+          category: p.category || pkg.category || "Travel",
+          thumbnail_text: pkg.thumbnail_text || "",
+          hook_premise: pkg.hook_premise || "",
+          metrics: {
+            ab_winner: m.ab_winner || (pkg.ab_test?.winner ? `Variant ${pkg.ab_test.winner}` : "N/A"),
+            ctr: m.ctr,
+            avd: m.avd,
+            views: pkg.youtube?.views ?? m.views,
+            notes: m.notes || ""
+          }
+        };
+      });
+
+    if (eligible.length === 0) {
+      alert("Link at least one live YouTube video (or log 48h CTR/AVD metrics) in Projects first.");
+      return;
+    }
+
+    const btn = $("retro-run-btn");
+    const status = $("retro-status");
+    btn.disabled = true;
+    btn.textContent = "🧠 Auditing Channel...";
+    status.classList.remove("hidden");
+    status.textContent = `Analysing ${eligible.length} published video(s) and drafting Channel Bible upgrades...`;
+
+    try {
+      const data = await postJson("/api/retrospective", {
+        channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+        projects: eligible
+      });
+
+      $("retro-headline").textContent = data.headline_finding || "";
+      $("retro-ctr-list").innerHTML = (data.ctr_winners || [])
+        .map((item) => `<li>${esc(item)}</li>`)
+        .join("");
+      $("retro-ret-list").innerHTML = (data.retention_lessons || [])
+        .map((item) => `<li>${esc(item)}</li>`)
+        .join("");
+      $("retro-next-bet").textContent = data.next_video_bet || "";
+      lastRetrospectiveBible = data.updated_channel_bible || "";
+      $("retro-bible-preview").textContent = lastRetrospectiveBible;
+
+      status.classList.add("hidden");
+      $("retro-output").classList.remove("hidden");
+    } catch (err) {
+      status.textContent = `Error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🧠 Run Retrospective";
+    }
+  };
+
+  window.__applyRetrospectiveBible = function () {
+    if (!lastRetrospectiveBible) return;
+    const input = $("bible-input");
+    if (input) input.value = lastRetrospectiveBible;
+    if (typeof saveBible === "function") saveBible();
+  };
+
   // Boot all upgrades once DOM is ready
   function boot() {
+    initYouTubeAndRetrospective();
     initAbcUpgrade();
     initHistoryUI();
     initAudioStudio();
