@@ -3,12 +3,16 @@ export const TEXT_MODELS = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-fl
 export const IMAGE_MODEL = "gemini-3.1-flash-image";
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com";
 
-// Netlify Edge Functions must start responding within about 40 seconds.
-const TIME_BUDGET_MS = 36000;
+// Total time we'll wait on Gemini for one request (streaming keeps Netlify's connection alive meanwhile).
+const TIME_BUDGET_MS = 55000;
+// Models that returned 404 ("not found") are skipped for the rest of this server instance's life.
+const unavailableModels = new Set();
 
 export const STR = { type: "STRING" };
 export const arr = (items) => ({ type: "ARRAY", items });
 export const obj = (properties) => ({ type: "OBJECT", properties, required: Object.keys(properties) });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function httpError(status, message) {
   const err = new Error(message);
@@ -23,6 +27,50 @@ export function methodNotAllowed() {
 export function errorResponse(err, label) {
   console.error(label, err);
   return Response.json({ error: err.message || "Something went wrong." }, { status: err.status || 500 });
+}
+
+// Wraps a function so it replies instantly and streams keep-alive spaces until the real JSON is ready.
+// This stops Netlify cutting slow Gemini calls off at ~40 seconds.
+export function withStreaming(handler) {
+  return async (req) => {
+    if (req.method !== "POST") return methodNotAllowed();
+    const bodyText = await req.text();
+    const replay = new Request(req.url, { method: "POST", headers: req.headers, body: bodyText });
+    const enc = new TextEncoder();
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        controller.enqueue(enc.encode(" "));
+        const ping = setInterval(() => {
+          try {
+            controller.enqueue(enc.encode(" "));
+          } catch {}
+        }, 5000);
+        let out;
+        try {
+          const res = await handler(replay);
+          out = await res.text();
+          if (!out.trim()) out = JSON.stringify({ error: `Empty response (HTTP ${res.status}).` });
+        } catch (err) {
+          console.error("Unhandled function error:", err);
+          out = JSON.stringify({ error: err.message || "Something went wrong." });
+        } finally {
+          clearInterval(ping);
+        }
+        controller.enqueue(enc.encode(out));
+        controller.close();
+      }
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    });
+  };
 }
 
 export function getGeminiKey() {
@@ -83,50 +131,71 @@ function responseText(data) {
 export async function callGeminiJson(body, models = TEXT_MODELS) {
   const apiKey = getGeminiKey();
   const deadline = Date.now() + TIME_BUDGET_MS;
-  let lastError = "All models are temporarily busy. Please try again.";
+  let lastError = "Gemini is busy right now. Please try again in a moment.";
+  let triedAny = false;
 
-  for (const model of models) {
-    const remaining = deadline - Date.now();
-    if (remaining < 5000) break; // not enough time left to try another model
+  // Two passes: if every model is busy on the first pass, wait briefly and try again.
+  for (let round = 0; round < 2; round++) {
+    if (round > 0) {
+      if (deadline - Date.now() < 10000) break;
+      await sleep(1500);
+    }
+    for (const model of models) {
+      if (unavailableModels.has(model)) continue;
+      const remaining = deadline - Date.now();
+      if (remaining < 5000) break;
+      triedAny = true;
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), remaining);
-    let res;
-    let data;
-    try {
-      res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-      data = await res.json().catch(() => ({}));
-    } catch (err) {
-      if (err.name === "AbortError") {
-        throw httpError(504, "Gemini took too long to answer. Try again, or make the request a little simpler.");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), remaining);
+      let res;
+      let data;
+      try {
+        res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        data = await res.json().catch(() => ({}));
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw httpError(504, "Gemini took too long to answer. Try again, or make the request a little simpler.");
+        }
+        lastError = err.message || lastError;
+        continue;
+      } finally {
+        clearTimeout(timer);
       }
-      lastError = err.message || lastError;
-      continue;
-    } finally {
-      clearTimeout(timer);
-    }
 
-    if (res.ok) {
-      if (data.candidates?.[0]?.finishReason === "MAX_TOKENS") {
-        throw httpError(502, "The response was cut off. Try again, or choose a shorter runtime.");
+      if (res.ok) {
+        if (data.candidates?.[0]?.finishReason === "MAX_TOKENS") {
+          throw httpError(502, "The response was cut off. Try again, or choose a shorter runtime.");
+        }
+        const text = responseText(data);
+        if (!text) {
+          lastError = "Gemini returned an empty response.";
+          continue;
+        }
+        return parseModelJson(text);
       }
-      const text = responseText(data);
-      if (!text) throw httpError(502, "Gemini returned an empty response. Try again.");
-      return parseModelJson(text);
-    }
 
-    lastError = data.error?.message || `Gemini API error (${res.status})`;
-    // 404 = that model name isn't available on your key; 429/500/503 = busy. Try the next one.
-    if ([404, 429, 500, 503].includes(res.status)) {
-      console.warn(`${model} failed (${res.status}), trying next model...`);
-      continue;
+      lastError = data.error?.message || `Gemini API error (${res.status})`;
+      if (res.status === 404) {
+        unavailableModels.add(model);
+        console.warn(`${model} not found (404) - skipping it from now on.`);
+        continue;
+      }
+      if ([429, 500, 503].includes(res.status)) {
+        console.warn(`${model} busy (${res.status}), trying next model...`);
+        continue;
+      }
+      throw httpError(res.status, lastError);
     }
-    throw httpError(res.status, lastError);
+  }
+
+  if (!triedAny) {
+    throw httpError(500, "None of the Gemini models in TEXT_MODELS are available on your API key.");
   }
   throw httpError(503, lastError);
 }
