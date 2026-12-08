@@ -2,7 +2,14 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#DC2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Travel Studio" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./Craig.jpg" />
   <title>Travel Studio — YouTube Creator Atelier</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -71,7 +78,7 @@
             Craft travel stories worth clicking.
           </h1>
           <p class="text-sm text-stone-300 mt-4 leading-relaxed">
-            Your end-to-end YouTube production suite—from live-grounded ideation and A/B thumbnail testing to real-time trip expense overlays, Shorts spin-offs, and AI post-production briefs.
+            Your end-to-end YouTube production suite—from live-grounded ideation and A/B thumbnail testing to offline field shot lists, trip expense overlays, and AI post-production briefs.
           </p>
         </div>
 
@@ -90,7 +97,7 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold">4</span>
-            <span>Live route/expense ledger &amp; 1080p PNG overlays</span>
+            <span>Offline field mode, route ledger &amp; 1080p overlays</span>
           </div>
           <div class="flex items-center gap-3">
             <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold">5</span>
@@ -106,7 +113,7 @@
             Private Creator Access
           </span>
           <h2 class="text-2xl font-extrabold text-stone-900 mt-3">Sign in to your studio</h2>
-          <p class="text-xs text-stone-500 mt-1">Enter your Supabase creator credentials to unlock your workspace.</p>
+          <p class="text-xs text-stone-500 mt-1">Sign in once while online to cache your workspace for offline field use.</p>
         </div>
 
         <form id="login-form" class="space-y-4">
@@ -134,20 +141,27 @@
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/90">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
 
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-7 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shadow-red-600/25 shrink-0">
               <svg class="w-4 h-4 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-lg font-extrabold tracking-tight text-stone-900">Travel Studio</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">YouTube</span>
+              <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">Field PWA</span>
             </div>
           </div>
 
+          <!-- Mobile / Tablet Sync Pill, Install & Sign Out -->
           <div class="flex xl:hidden items-center gap-2">
-            <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
-            <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            <button type="button" onclick="flushOfflineQueue(true)" class="sync-pill inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">
+              <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="sync-text">Synced</span>
+            </button>
+            <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-[11px] font-bold bg-stone-900 text-white px-2.5 py-1.5 rounded-lg cursor-pointer">
+              📲 Install
+            </button>
+            <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
               Sign Out
             </button>
           </div>
@@ -183,13 +197,17 @@
           </button>
         </nav>
 
-        <div class="hidden xl:flex items-center gap-3 pl-2">
+        <!-- Desktop Sync Pill, Install & Sign Out -->
+        <div class="hidden xl:flex items-center gap-2.5 pl-2">
+          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn hidden text-xs font-bold bg-stone-900 hover:bg-stone-800 text-white px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer">
+            📲 Install App
+          </button>
           <div class="flex items-center gap-2 text-xs text-stone-600">
             <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
-            <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Synced
-            </span>
+            <button type="button" onclick="flushOfflineQueue(true)" class="sync-pill inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">
+              <span class="sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="sync-text">Synced</span>
+            </button>
           </div>
           <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 border border-stone-200 hover:border-red-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
             Sign Out
@@ -197,6 +215,11 @@
         </div>
       </div>
     </header>
+
+    <!-- Offline Airplane-Mode Banner -->
+    <div id="offline-banner" class="hidden bg-amber-950 text-amber-100 px-4 py-2 text-xs font-medium text-center border-b border-amber-800">
+      ✈️ <strong>Offline Field Mode Active:</strong> Tick off shots, log expenses, and add field notes freely—changes will sync automatically when you reconnect.
+    </div>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
 
@@ -221,7 +244,7 @@
             ⚔️ A/B Hooks
           </button>
           <button onclick="switchTab('script')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
-            3. Script &amp; Shorts →
+            3. Script &amp; Shots →
           </button>
           <button onclick="switchTab('ledger')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
             4. Ledger →
@@ -651,7 +674,7 @@
       <section id="view-script" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script, Shorts Spin-Offs &amp; Shot List</h2>
-          <p class="text-sm text-stone-500 mt-1">Main episode rundown synced with your Trip Ledger, plus standalone vertical Shorts scripts and an on-location checklist.</p>
+          <p class="text-sm text-stone-500 mt-1">Main episode rundown synced with your Trip Ledger, plus standalone vertical Shorts scripts and an offline-ready checklist.</p>
         </div>
 
         <div class="atelier-card p-5 rounded-2xl mb-6 space-y-4">
@@ -720,7 +743,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
                 <h3 class="text-base font-extrabold text-stone-900">On-Location Field Shot List</h3>
-                <p class="text-xs text-stone-500 mt-0.5">Tick off shots on your phone while filming—progress syncs automatically.</p>
+                <p class="text-xs text-stone-500 mt-0.5">Works offline on flights &amp; trains—ticked shots sync automatically when signal returns.</p>
               </div>
               <div class="flex items-center gap-3">
                 <div class="w-32 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
@@ -735,13 +758,13 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 4: LIVE ROUTE, CLOCK & EXPENSE LEDGER + PNG OVERLAY STUDIO      -->
+      <!-- TAB 4: LIVE ROUTE, CLOCK & EXPENSE LEDGER + FIELD NOTES + OVERLAYS  -->
       <!-- =================================================================== -->
       <section id="view-ledger" class="hidden space-y-8">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Live Route, Clock &amp; Expense Ledger</h2>
-            <p class="text-sm text-stone-500 mt-1">Track real trip spend and timestamps on the move, sync receipts into your script, and export transparent 1920×1080 PNG overlays.</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Trip Ledger, Field Notes &amp; Timeline Overlays</h2>
+            <p class="text-sm text-stone-500 mt-1">Log expenses, timestamps, and field notes offline on the move, sync into your script, and export 1920×1080 PNG overlays.</p>
           </div>
           <button onclick="syncLedgerToScript()" class="self-start md:self-auto bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
             ↻ Regenerate Script with Real Receipts
@@ -850,11 +873,31 @@
         <div class="atelier-card rounded-2xl overflow-hidden">
           <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Chronological Expense &amp; Route Log</h3>
-            <span class="text-xs text-stone-400">Auto-synced to Supabase</span>
+            <span class="text-xs text-stone-400">Offline-first • Auto-synced</span>
           </div>
           <div id="ledger-entries-list" class="divide-y divide-stone-200/80">
             <div class="p-8 text-center text-sm text-stone-400">No expenses or stops logged yet. Add your first flight, train, or coffee above.</div>
           </div>
+        </div>
+
+        <!-- Offline Field Notes / Quick Location Memos -->
+        <div class="atelier-card p-6 rounded-2xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-stone-900">Timestamped Field Notes &amp; Location Memos</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Jot or voice-dictate quick notes on your phone during flights and train rides—automatically included in your Edit &amp; Publish audit.</p>
+            </div>
+          </div>
+
+          <form id="field-note-form" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="field-note-location" type="text" placeholder="Location / Stop (e.g. Sofia Central)" class="sm:w-56 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-900" />
+            <input id="field-note-text" type="text" required placeholder="Type or tap keyboard mic to dictate a quick filming note..." class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-900" />
+            <button type="submit" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+              + Save Note
+            </button>
+          </form>
+
+          <div id="field-notes-list" class="space-y-2"></div>
         </div>
 
         <!-- Transparent 1920x1080 Timeline Overlay Generator -->
@@ -891,7 +934,7 @@
           <p class="text-sm text-stone-500 mt-1">Generate copy-paste Veo/Flow B-roll &amp; Suno music prompts, log raw footage into timeline markers, and export YouTube Studio copy.</p>
         </div>
 
-        <!-- Module 3: AI B-Roll & Suno Audio Asset Briefs -->
+        <!-- AI B-Roll & Suno Audio Asset Briefs -->
         <div class="atelier-card p-6 rounded-2xl space-y-5 border-2 border-indigo-500/20">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -911,19 +954,16 @@
           <div id="assets-status" class="hidden text-xs font-medium text-stone-500 py-4 text-center"></div>
 
           <div id="assets-output" class="hidden space-y-6 pt-2">
-            <!-- Video Prompts -->
             <div>
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">AI Video B-Roll &amp; Animated Map Prompts (16:9)</h4>
               <div id="assets-video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
 
-            <!-- Suno Audio Prompts -->
             <div>
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Suno AI Soundtrack &amp; Sting Prompts</h4>
               <div id="assets-audio-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
 
-            <!-- Motion Graphics Callouts -->
             <div>
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Editor Motion Graphic &amp; Receipt Callouts</h4>
               <div id="assets-gfx-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -950,11 +990,11 @@
 
           <div id="edit-transcript-box" class="hidden space-y-2">
             <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Rough Transcript or Voice Memo Notes</label>
-            <textarea id="edit-transcript-text" rows="5" placeholder="Paste your raw spoken transcript, DaVinci auto-captions, or voice notes from your shoot (include rough timestamps like 01:45 if available)..." class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
+            <textarea id="edit-transcript-text" rows="5" placeholder="Paste your raw spoken transcript, DaVinci auto-captions, or voice notes from your shoot (your saved Trip Ledger & Field Notes are included automatically)..." class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            <span id="edit-upload-badge" class="text-xs font-semibold text-stone-500">Cross-references your locked script, checked field shots &amp; Trip Ledger automatically.</span>
+            <span id="edit-upload-badge" class="text-xs font-semibold text-stone-500">Cross-references your locked script, checked field shots, Trip Ledger &amp; Field Notes.</span>
             <button id="edit-analyze-btn" onclick="runEditPublish()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer shrink-0">
               Generate Edit &amp; Publish Kit
             </button>
@@ -1129,10 +1169,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     let currentUser = null;
     let activeProjectId = localStorage.getItem("active_project_id") || null;
     let lastIdeasBatch = [];
-    let lastScriptData = null;
+    let lastScriptData = JSON.parse(localStorage.getItem("cached_script_data") || "null");
     let lastEditPublishData = null;
     let checkedShots = JSON.parse(localStorage.getItem("checked_shots") || "[]");
-    let projectsCache = {};
+    let projectsCache = JSON.parse(localStorage.getItem("cached_projects_map") || "{}");
+    let offlineSyncQueue = JSON.parse(localStorage.getItem("offline_sync_queue") || "{}");
     let defaultPhotoAvailable = true;
     let isMobilePreview = false;
     let isAbMobileZoom = false;
@@ -1140,15 +1181,169 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     let editSourceMode = "video";
     let uploadedVideoUri = null;
     let uploadedVideoMime = null;
+    let deferredInstallPrompt = null;
 
     let ledgerState = JSON.parse(
       localStorage.getItem("active_ledger") ||
-      '{"currency":"£","budgetCap":200,"startTime":"","endTime":"","entries":[]}'
+      '{"currency":"£","budgetCap":200,"startTime":"","endTime":"","entries":[],"notes":[]}'
     );
+    if (!Array.isArray(ledgerState.notes)) ledgerState.notes = [];
+
+    // --- PWA SERVICE WORKER & INSTALL PROMPT ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service worker registration skipped:", err.message);
+        });
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.querySelectorAll(".pwa-install-btn").forEach((btn) => btn.classList.remove("hidden"));
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      document.querySelectorAll(".pwa-install-btn").forEach((btn) => btn.classList.add("hidden"));
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        alert("To install on iPhone/iPad: tap the Share button in Safari and choose 'Add to Home Screen'.");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.querySelectorAll(".pwa-install-btn").forEach((btn) => btn.classList.add("hidden"));
+    }
+
+    // --- NETWORK & OFFLINE SYNC QUEUE MONITOR ---
+    function updateConnectivityUI(isSyncing = false) {
+      const online = navigator.onLine;
+      document.getElementById("offline-banner").classList.toggle("hidden", online);
+
+      const pendingCount = Object.values(offlineSyncQueue).reduce(
+        (sum, item) => sum + (item.changes || 1),
+        0
+      );
+
+      document.querySelectorAll(".sync-pill").forEach((pill) => {
+        const dot = pill.querySelector(".sync-dot");
+        const txt = pill.querySelector(".sync-text");
+
+        if (isSyncing) {
+          pill.className = "sync-pill inline-flex items-center gap-1.5 font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer";
+          dot.className = "sync-dot w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping";
+          txt.textContent = "Syncing...";
+        } else if (!online) {
+          pill.className = "sync-pill inline-flex items-center gap-1.5 font-semibold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded-full cursor-pointer";
+          dot.className = "sync-dot w-1.5 h-1.5 rounded-full bg-amber-500";
+          txt.textContent = pendingCount > 0 ? `Offline • ${pendingCount} queued` : "Offline Mode";
+        } else if (pendingCount > 0) {
+          pill.className = "sync-pill inline-flex items-center gap-1.5 font-semibold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded-full cursor-pointer";
+          dot.className = "sync-dot w-1.5 h-1.5 rounded-full bg-amber-500";
+          txt.textContent = `Tap to Sync (${pendingCount})`;
+        } else {
+          pill.className = "sync-pill inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer";
+          dot.className = "sync-dot w-1.5 h-1.5 rounded-full bg-emerald-500";
+          txt.textContent = "Synced";
+        }
+      });
+    }
+
+    function queueProjectUpdate(projectId, patch) {
+      if (!projectId) return;
+      const existing = offlineSyncQueue[projectId] || { changes: 0, payload: {} };
+      offlineSyncQueue[projectId] = {
+        changes: existing.changes + 1,
+        payload: {
+          ...existing.payload,
+          ...patch,
+          updated_at: new Date().toISOString()
+        }
+      };
+      localStorage.setItem("offline_sync_queue", JSON.stringify(offlineSyncQueue));
+      updateConnectivityUI();
+    }
+
+    async function saveProjectFieldSync(projectId, patch) {
+      if (!projectId) return;
+
+      if (projectsCache[projectId]) {
+        projectsCache[projectId] = {
+          ...projectsCache[projectId],
+          ...patch,
+          updated_at: new Date().toISOString()
+        };
+        localStorage.setItem("cached_projects_map", JSON.stringify(projectsCache));
+      }
+
+      if (!navigator.onLine || !sb || !currentUser) {
+        queueProjectUpdate(projectId, patch);
+        return;
+      }
+
+      try {
+        const { error } = await sb
+          .from("projects")
+          .update({ ...patch, updated_at: new Date().toISOString() })
+          .eq("id", projectId);
+        if (error) throw error;
+        updateConnectivityUI();
+      } catch (err) {
+        console.warn("Queued update after network failure:", err.message);
+        queueProjectUpdate(projectId, patch);
+      }
+    }
+
+    async function flushOfflineQueue(manual = false) {
+      const projectIds = Object.keys(offlineSyncQueue);
+      if (projectIds.length === 0) {
+        updateConnectivityUI();
+        if (manual && navigator.onLine && currentUser) await loadProjects();
+        return;
+      }
+      if (!navigator.onLine || !sb || !currentUser) {
+        updateConnectivityUI();
+        return;
+      }
+
+      updateConnectivityUI(true);
+      for (const pid of projectIds) {
+        const entry = offlineSyncQueue[pid];
+        if (!entry) continue;
+        try {
+          const { error } = await sb
+            .from("projects")
+            .update(entry.payload)
+            .eq("id", pid);
+          if (!error) {
+            delete offlineSyncQueue[pid];
+          }
+        } catch (err) {
+          console.warn("Flush retry pending for project:", pid, err.message);
+        }
+      }
+      localStorage.setItem("offline_sync_queue", JSON.stringify(offlineSyncQueue));
+      updateConnectivityUI(false);
+      await loadProjects();
+    }
+
+    window.addEventListener("online", () => flushOfflineQueue(false));
+    window.addEventListener("offline", () => updateConnectivityUI(false));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        flushOfflineQueue(false);
+      }
+    });
 
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
     setEntryTimeNow();
+    updateConnectivityUI();
     switchTab("ideate");
     initAuth();
 
@@ -1190,7 +1385,20 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
     }
 
-    // --- STRICT AUTHENTICATION GATE ---
+    // --- OFFLINE-RESILIENT AUTHENTICATION GATE ---
+    function getCachedOfflineUser() {
+      try {
+        const key = Object.keys(localStorage).find(
+          (k) => k.startsWith("sb-") && k.endsWith("-auth-token")
+        );
+        if (!key) return null;
+        const parsed = JSON.parse(localStorage.getItem(key) || "null");
+        return parsed?.user || null;
+      } catch {
+        return null;
+      }
+    }
+
     async function initAuth() {
       if (!sb) {
         document.getElementById("auth-loading").classList.add("hidden");
@@ -1198,27 +1406,38 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         return;
       }
 
+      // If offline on a flight/train, immediately unlock using the cached session
+      if (!navigator.onLine) {
+        const offlineUser = getCachedOfflineUser();
+        if (offlineUser) {
+          await handleSessionChange({ user: offlineUser }, true);
+          return;
+        }
+      }
+
       try {
         const sessionPromise = sb.auth.getSession();
         const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Session check timed out")), 3000)
+          setTimeout(() => reject(new Error("Session check timed out")), 3500)
         );
 
         const { data: { session } } = await Promise.race([sessionPromise, timeoutPromise]);
-        await handleSessionChange(session);
+        await handleSessionChange(session, false);
       } catch (err) {
         console.warn("Auth check fallback triggered:", err.message);
-        Object.keys(localStorage)
-          .filter((k) => k.startsWith("sb-"))
-          .forEach((k) => localStorage.removeItem(k));
-        document.getElementById("auth-loading").classList.add("hidden");
-        document.getElementById("auth-gate").classList.remove("hidden");
+        const cachedUser = getCachedOfflineUser();
+        if (cachedUser) {
+          await handleSessionChange({ user: cachedUser }, true);
+        } else {
+          document.getElementById("auth-loading").classList.add("hidden");
+          document.getElementById("auth-gate").classList.remove("hidden");
+        }
       }
 
-      sb.auth.onAuthStateChange((_event, nextSession) => handleSessionChange(nextSession));
+      sb.auth.onAuthStateChange((_event, nextSession) => handleSessionChange(nextSession, false));
     }
 
-    async function handleSessionChange(session) {
+    async function handleSessionChange(session, isOfflineFallback = false) {
       currentUser = session?.user || null;
       document.getElementById("auth-loading").classList.add("hidden");
 
@@ -1232,11 +1451,17 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("app-shell").classList.remove("hidden");
       renderLockedBanner();
       renderLedgerUI();
-      try {
-        await loadCloudBible();
-        await loadProjects();
-      } catch (err) {
-        console.warn("Initial cloud sync warning:", err.message);
+      if (lastScriptData) renderScriptOutput(lastScriptData);
+      renderProjectsFromCache();
+
+      if (!isOfflineFallback && navigator.onLine) {
+        try {
+          await flushOfflineQueue(false);
+          await loadCloudBible();
+          await loadProjects();
+        } catch (err) {
+          console.warn("Initial cloud sync warning:", err.message);
+        }
       }
     }
 
@@ -1269,7 +1494,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     // --- CHANNEL BIBLE ---
     async function loadCloudBible() {
-      if (!sb || !currentUser) return;
+      if (!sb || !currentUser || !navigator.onLine) return;
       const { data } = await sb
         .from("channel_settings")
         .select("channel_bible")
@@ -1287,7 +1512,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       localStorage.setItem("channel_bible", text);
       const badge = document.getElementById("bible-saved");
 
-      if (sb && currentUser) {
+      if (sb && currentUser && navigator.onLine) {
         const { error } = await sb.from("channel_settings").upsert({
           user_id: currentUser.id,
           channel_bible: text,
@@ -1297,6 +1522,9 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           alert(`Could not save Channel Bible: ${error.message}`);
           return;
         }
+        badge.textContent = "✓ Synced to Cloud";
+      } else {
+        badge.textContent = "✓ Saved Locally";
       }
 
       badge.classList.remove("opacity-0");
@@ -1305,6 +1533,9 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     // --- NAVIGATION & API HELPER ---
     async function postJson(url, payload) {
+      if (!navigator.onLine) {
+        throw new Error("You are currently offline. Reconnect to Wi-Fi or mobile data to run AI generation.");
+      }
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1335,7 +1566,10 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         }
       });
       if (tab === "ledger") renderLedgerUI();
-      if (tab === "projects" && currentUser) loadProjects();
+      if (tab === "projects") {
+        renderProjectsFromCache();
+        if (currentUser && navigator.onLine) loadProjects();
+      }
     }
 
     function openAbTester() {
@@ -1348,11 +1582,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
       updaterFn(packaging);
       localStorage.setItem("locked_packaging", JSON.stringify(packaging));
-      if (sb && currentUser && activeProjectId) {
-        await sb.from("projects").update({
-          packaging,
-          updated_at: new Date().toISOString()
-        }).eq("id", activeProjectId);
+      if (activeProjectId) {
+        await saveProjectFieldSync(activeProjectId, { packaging });
       }
     }
 
@@ -1363,16 +1594,17 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       activeProjectId = null;
       localStorage.removeItem("active_project_id");
       localStorage.removeItem("active_thumb_url");
+      localStorage.removeItem("cached_script_data");
       checkedShots = [];
       lastScriptData = null;
       lastEditPublishData = null;
       abImageUrls = { A: null, B: null };
-      ledgerState = { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [] };
+      ledgerState = { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [], notes: [] };
       localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
       localStorage.setItem("checked_shots", "[]");
       localStorage.setItem("locked_packaging", JSON.stringify(idea));
 
-      if (sb && currentUser) {
+      if (sb && currentUser && navigator.onLine) {
         const { data, error } = await sb
           .from("projects")
           .insert({
@@ -1404,10 +1636,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       lastScriptData = null;
       lastEditPublishData = null;
       abImageUrls = { A: null, B: null };
-      ledgerState = { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [] };
+      ledgerState = { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [], notes: [] };
       localStorage.removeItem("active_project_id");
       localStorage.removeItem("locked_packaging");
       localStorage.removeItem("active_thumb_url");
+      localStorage.removeItem("cached_script_data");
       localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
       localStorage.setItem("checked_shots", "[]");
       checkedShots = [];
@@ -1429,7 +1662,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("thumb-text").value = idea.thumbnail_text || "";
       document.getElementById("script-direction").value = idea.creative_direction || "";
 
-      // Update ledger pill on banner
       const ledgerPill = document.getElementById("banner-ledger-pill");
       if (ledgerState.entries && ledgerState.entries.length > 0) {
         const total = ledgerState.entries.reduce((s, e) => s + (Number(e.cost) || 0), 0);
@@ -1439,7 +1671,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ledgerPill.classList.add("hidden");
       }
 
-      // Populate A/B Variant A & B
       document.getElementById("ab-title-A").value = idea.title || "";
       document.getElementById("ab-scene-A").value = idea.thumbnail_visual || "";
       document.getElementById("ab-text-A").value = idea.thumbnail_text || "";
@@ -1986,6 +2217,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     function renderScriptOutput(data) {
       lastScriptData = data;
+      localStorage.setItem("cached_script_data", JSON.stringify(data));
       document.getElementById("beats-list").innerHTML = (data.beats || []).map((b) => `
         <div class="p-6 hover:bg-stone-50/70 transition grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-2">
@@ -2047,11 +2279,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
       updateShotProgress();
 
-      if (sb && currentUser && activeProjectId) {
-        await sb.from("projects").update({
-          checked_shots: checkedShots,
-          updated_at: new Date().toISOString()
-        }).eq("id", activeProjectId);
+      if (activeProjectId) {
+        await saveProjectFieldSync(activeProjectId, { checked_shots: checkedShots });
       }
     }
 
@@ -2228,7 +2457,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       setTimeout(() => (btn.textContent = "Copy MD"), 2000);
     }
 
-    // --- TAB 4: LIVE ROUTE, CLOCK & EXPENSE LEDGER + OVERLAY STUDIO ---
+    // --- TAB 4: LIVE ROUTE, CLOCK & EXPENSE LEDGER + FIELD NOTES + OVERLAY STUDIO ---
     function setEntryTimeNow() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, "0");
@@ -2281,6 +2510,55 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       await persistPackagingExtras((pkg) => {
         pkg.ledger = ledgerState;
       });
+    }
+
+    document.getElementById("field-note-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const note = {
+        id: Date.now().toString(),
+        time: timeStr,
+        location: document.getElementById("field-note-location").value.trim() || "On Location",
+        text: document.getElementById("field-note-text").value.trim()
+      };
+      if (!note.text) return;
+
+      ledgerState.notes.push(note);
+      document.getElementById("field-note-text").value = "";
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+      renderFieldNotes();
+      await persistPackagingExtras((pkg) => {
+        pkg.ledger = ledgerState;
+      });
+    });
+
+    async function removeFieldNote(id) {
+      ledgerState.notes = ledgerState.notes.filter((n) => n.id !== id);
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+      renderFieldNotes();
+      await persistPackagingExtras((pkg) => {
+        pkg.ledger = ledgerState;
+      });
+    }
+
+    function renderFieldNotes() {
+      const container = document.getElementById("field-notes-list");
+      const notes = ledgerState.notes || [];
+      if (notes.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-400">No field memos saved yet.</p>`;
+        return;
+      }
+      container.innerHTML = notes.map((n) => `
+        <div class="flex items-start justify-between gap-3 bg-stone-50 p-3 rounded-xl border border-stone-200 text-xs">
+          <div>
+            <span class="font-mono font-bold text-red-600">[${escapeHtml(n.time)}]</span>
+            <span class="font-bold text-stone-900 ml-1">${escapeHtml(n.location)}:</span>
+            <span class="text-stone-700 ml-1">${escapeHtml(n.text)}</span>
+          </div>
+          <button type="button" onclick="removeFieldNote('${n.id}')" class="text-stone-400 hover:text-red-600 cursor-pointer shrink-0">✕</button>
+        </div>
+      `).join("");
     }
 
     function computeClockSummary() {
@@ -2376,6 +2654,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         `).join("");
       }
 
+      renderFieldNotes();
       renderOverlayCanvas();
     }
 
@@ -2409,7 +2688,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const clockInfo = computeClockSummary();
 
       if (template === "budget-hud") {
-        // Bottom-left broadcast Budget Counter HUD (1920x1080 safe margin)
         const x = 96, y = 820, w = 680, h = 176;
         roundRect(ctx, x, y, w, h, 24);
         ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
@@ -2418,7 +2696,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.strokeStyle = total > cap ? "#EF4444" : "#10B981";
         ctx.stroke();
 
-        // Accent strip
         roundRect(ctx, x + 24, y + 24, 10, h - 48, 5);
         ctx.fillStyle = total > cap ? "#EF4444" : "#10B981";
         ctx.fill();
@@ -2437,7 +2714,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
         ctx.fillText(` / ${cur}${cap.toFixed(0)} CAP`, x + 64 + spendWidth, y + 112);
 
-        // Progress bar
         const barX = x + 54, barY = y + 134, barW = w - 84, barH = 14;
         roundRect(ctx, barX, barY, barW, barH, 7);
         ctx.fillStyle = "rgba(255,255,255,0.14)";
@@ -2450,7 +2726,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           ctx.fill();
         }
       } else if (template === "clock-pill") {
-        // Top-left Clock & Latest Stop Pill
         const x = 96, y = 80, w = 820, h = 112;
         roundRect(ctx, x, y, w, h, 24);
         ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
@@ -2459,7 +2734,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.strokeStyle = "#DC2626";
         ctx.stroke();
 
-        // Red live dot
         ctx.beginPath();
         ctx.arc(x + 44, y + 56, 11, 0, Math.PI * 2);
         ctx.fillStyle = "#EF4444";
@@ -2476,7 +2750,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           : "READY FOR DEPARTURE";
         ctx.fillText(subText, x + 72, y + 86);
       } else if (template === "route-bar") {
-        // Full lower-third Route Progress Bar
         const x = 96, y = 850, w = 1728, h = 146;
         roundRect(ctx, x, y, w, h, 24);
         ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
@@ -2731,6 +3004,14 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
                 .join("\n")
             : "";
 
+        const fieldNotesText =
+          ledgerState.notes?.length > 0
+            ? `\n\nOFFLINE FIELD NOTES:\n` +
+              ledgerState.notes.map((n) => `- [${n.time}] ${n.location}: ${n.text}`).join("\n")
+            : "";
+
+        const combinedNotes = ledgerNote + fieldNotesText;
+
         const data = await postJson("/api/edit-publish", {
           action: "analyze",
           channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
@@ -2739,7 +3020,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           checkedShots,
           fileUri: editSourceMode === "video" ? uploadedVideoUri : null,
           mimeType: editSourceMode === "video" ? uploadedVideoMime : null,
-          transcript: editSourceMode === "transcript" ? transcript + ledgerNote : ledgerNote
+          transcript: editSourceMode === "transcript" ? transcript + combinedNotes : combinedNotes
         });
 
         renderEditPublishOutput(data);
@@ -2829,7 +3110,10 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     // --- TAB 6: SAVED PROJECTS LIBRARY ---
     async function importStorageThumbnails() {
-      if (!sb || !currentUser) return;
+      if (!sb || !currentUser || !navigator.onLine) {
+        alert("Reconnect to the internet to scan Supabase Storage.");
+        return;
+      }
       const btn = document.getElementById("import-storage-btn");
       btn.disabled = true;
       btn.textContent = "Scanning Storage...";
@@ -2887,25 +3171,10 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
     }
 
-    async function loadProjects() {
-      if (!sb || !currentUser) return;
-      const errBox = document.getElementById("projects-error");
-      errBox.classList.add("hidden");
-
-      const { data, error } = await sb
-        .from("projects")
-        .select("*")
-        .order("updated_at", { ascending: false });
-
-      if (error) {
-        errBox.textContent = `Database error loading projects: ${error.message}`;
-        errBox.classList.remove("hidden");
-        return;
-      }
-
-      const list = data || [];
-      projectsCache = {};
-      list.forEach((p) => (projectsCache[p.id] = p));
+    function renderProjectsFromCache() {
+      const list = Object.values(projectsCache).sort(
+        (a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0)
+      );
 
       const badge = document.getElementById("project-count-badge");
       badge.textContent = list.length;
@@ -2914,14 +3183,19 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("projects-empty").classList.toggle("hidden", list.length > 0);
       document.getElementById("projects-grid").innerHTML = list.map((p) => {
         const hasPublish = p.publish_data && Object.keys(p.publish_data).length > 0;
-        const statusLabel = hasPublish
+        const isQueued = !!offlineSyncQueue[p.id];
+        const statusLabel = isQueued
+          ? "Offline Changes Queued"
+          : hasPublish
           ? "Publish Ready"
           : p.script_data
           ? "Scripted"
           : p.thumbnail_url
           ? "Thumbnail Ready"
           : "Packaging Locked";
-        const statusColor = hasPublish
+        const statusColor = isQueued
+          ? "text-amber-900 bg-amber-100 border-amber-300"
+          : hasPublish
           ? "text-sky-800 bg-sky-50 border-sky-200"
           : p.script_data
           ? "text-emerald-800 bg-emerald-50 border-emerald-200"
@@ -2960,6 +3234,39 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }).join("");
     }
 
+    async function loadProjects() {
+      renderProjectsFromCache();
+      if (!sb || !currentUser || !navigator.onLine) return;
+
+      const errBox = document.getElementById("projects-error");
+      errBox.classList.add("hidden");
+
+      const { data, error } = await sb
+        .from("projects")
+        .select("*")
+        .order("updated_at", { ascending: false });
+
+      if (error) {
+        errBox.textContent = `Database error loading projects: ${error.message}`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const list = data || [];
+      const nextCache = {};
+      list.forEach((p) => {
+        // Preserve un-synced local offline changes over older server rows
+        if (offlineSyncQueue[p.id] && projectsCache[p.id]) {
+          nextCache[p.id] = projectsCache[p.id];
+        } else {
+          nextCache[p.id] = p;
+        }
+      });
+      projectsCache = nextCache;
+      localStorage.setItem("cached_projects_map", JSON.stringify(projectsCache));
+      renderProjectsFromCache();
+    }
+
     function openProject(id) {
       const p = projectsCache[id];
       if (!p) return;
@@ -2967,7 +3274,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       activeProjectId = p.id;
       const pkg = p.packaging || { title: p.title };
       abImageUrls = { A: p.thumbnail_url || null, B: pkg.ab_test?.variantB?.imageUrl || null };
-      ledgerState = pkg.ledger || { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [] };
+      ledgerState = pkg.ledger || { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [], notes: [] };
+      if (!Array.isArray(ledgerState.notes)) ledgerState.notes = [];
 
       localStorage.setItem("active_project_id", p.id);
       localStorage.setItem("locked_packaging", JSON.stringify(pkg));
@@ -2997,6 +3305,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         renderScriptOutput(p.script_data);
       } else {
         lastScriptData = null;
+        localStorage.removeItem("cached_script_data");
         document.getElementById("script-output").classList.add("hidden");
         document.getElementById("copy-script-btn").classList.add("hidden");
         document.getElementById("script-status").classList.remove("hidden");
@@ -3022,9 +3331,16 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     async function deleteProject(id) {
-      if (!sb || !currentUser) return;
+      if (!sb || !currentUser || !navigator.onLine) {
+        alert("Reconnect to the internet to delete cloud projects.");
+        return;
+      }
       if (!confirm("Delete this saved video project?")) return;
       await sb.from("projects").delete().eq("id", id);
+      delete projectsCache[id];
+      delete offlineSyncQueue[id];
+      localStorage.setItem("cached_projects_map", JSON.stringify(projectsCache));
+      localStorage.setItem("offline_sync_queue", JSON.stringify(offlineSyncQueue));
       if (activeProjectId === id) clearLocked();
       loadProjects();
     }
