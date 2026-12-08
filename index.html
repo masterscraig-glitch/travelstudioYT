@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#DC2626" />
+  <meta name="theme-color" content="#0F1E3D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Travel Studio" />
+  <meta name="apple-mobile-web-app-title" content="Masters on the Move" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Travel Studio — YouTube Creator Atelier</title>
+  <title>Masters on the Move — Travel Creator Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,10 +28,10 @@
       letter-spacing: -0.025em;
     }
     .paper-canvas {
-      background-color: #F9F8F6;
+      background-color: #F8F9FB;
       background-image:
-        radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.025) 0px, transparent 45%),
-        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.025) 0px, transparent 40%);
+        radial-gradient(at 0% 0%, rgba(15, 30, 61, 0.04) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(217, 155, 38, 0.045) 0px, transparent 42%);
     }
     .atelier-card {
       background: #FFFFFF;
@@ -56,64 +56,67 @@
 
   <!-- 0. SESSION CHECK LOADER -->
   <div id="auth-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
-    <div class="w-12 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/20 mb-4 animate-pulse">
-      <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-    </div>
-    <p class="text-sm font-semibold text-stone-500">Verifying studio credentials...</p>
+    <img src="./avatar.png" alt="Masters on the Move" class="w-14 h-14 rounded-2xl object-cover shadow-lg shadow-slate-900/20 mb-4 animate-pulse border border-slate-200" />
+    <p class="text-sm font-semibold text-stone-600">Verifying Masters on the Move studio credentials...</p>
   </div>
 
   <!-- 1. PRIVATE SIGN-IN GATE -->
   <div id="auth-gate" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8">
     <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden atelier-card shadow-xl">
 
-      <div class="lg:col-span-6 bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+      <div class="lg:col-span-6 bg-gradient-to-br from-[#0A1428] via-[#0F1E3D] to-[#162B56] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full border border-white/10 pointer-events-none"></div>
-        <div class="absolute -right-6 -bottom-6 w-44 h-44 rounded-full border border-red-500/20 pointer-events-none"></div>
+        <div class="absolute -right-6 -bottom-6 w-44 h-44 rounded-full border border-amber-400/20 pointer-events-none"></div>
 
         <div>
-          <div class="inline-flex items-center gap-3 mb-8">
-            <div class="w-11 h-8 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30">
-              <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          <div class="flex items-center gap-3 mb-6">
+            <img src="./avatar.png" alt="Masters on the Move" class="w-11 h-11 rounded-xl object-cover border border-white/20 shadow-lg shrink-0" />
+            <div>
+              <div class="text-lg font-extrabold tracking-tight leading-tight">Masters on the Move</div>
+              <div class="text-xs font-semibold text-amber-400">@MastersOnTheMove</div>
             </div>
-            <span class="text-lg font-extrabold tracking-tight">Travel Studio</span>
           </div>
 
-          <h1 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight text-white">
-            Craft travel stories worth clicking.
+          <div class="rounded-2xl overflow-hidden border border-white/15 shadow-lg mb-6 bg-[#0B1730]">
+            <img src="./banner.jpg" alt="Masters on the Move Channel Banner" class="w-full aspect-video object-cover" />
+          </div>
+
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold leading-tight text-white">
+            Travel challenges &amp; real adventures, built end to end.
           </h1>
-          <p class="text-sm text-stone-300 mt-4 leading-relaxed">
-            Your end-to-end YouTube production suite—from live-grounded ideation and A/B thumbnail testing to offline field shot lists, trip expense overlays, and AI post-production briefs.
+          <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
+            From live-grounded ideation and 3-way A/B/C thumbnail testing to offline field shot lists, trip overlays, audio tools, and post-production kits.
           </p>
         </div>
 
-        <div class="space-y-3 mt-10 pt-8 border-t border-white/10 text-xs text-stone-300">
+        <div class="space-y-2.5 mt-8 pt-6 border-t border-white/10 text-xs text-slate-200">
           <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold">1</span>
+            <span class="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold">1</span>
             <span>Live-grounded ideation &amp; hook validation</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">2</span>
-            <span>16:9 thumbnail studio &amp; A/B variant tester</span>
+            <span class="w-6 h-6 rounded-lg bg-sky-400/20 text-sky-300 flex items-center justify-center font-bold">2</span>
+            <span>16:9 thumbnail studio &amp; 3-way A/B/C tester</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold">3</span>
+            <span class="w-6 h-6 rounded-lg bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-bold">3</span>
             <span>Retention scripts, Shorts spin-offs &amp; shot lists</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold">4</span>
+            <span class="w-6 h-6 rounded-lg bg-indigo-400/20 text-indigo-300 flex items-center justify-center font-bold">4</span>
             <span>Offline field ledger, voice notes &amp; 1080p overlays</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold">5</span>
-            <span>AI footage markers, Veo/Suno briefs &amp; publish kit</span>
+            <span class="w-6 h-6 rounded-lg bg-rose-400/20 text-rose-300 flex items-center justify-center font-bold">5</span>
+            <span>Audio studio, timeline markers &amp; publish kit</span>
           </div>
         </div>
       </div>
 
       <div class="lg:col-span-6 bg-white p-8 sm:p-10 flex flex-col justify-center">
         <div class="mb-6">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F1E3D] bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full">
+            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
             Private Creator Access
           </span>
           <h2 class="text-2xl font-extrabold text-stone-900 mt-3">Sign in to your studio</h2>
@@ -123,17 +126,17 @@
         <form id="login-form" class="space-y-4">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Email Address</label>
-            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 transition" />
+            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-[#0F1E3D] focus:ring-2 focus:ring-[#0F1E3D]/15 transition" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Password</label>
-            <input id="auth-password" type="password" required placeholder="••••••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 transition" />
+            <input id="auth-password" type="password" required placeholder="••••••••••••" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-3 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-[#0F1E3D] focus:ring-2 focus:ring-[#0F1E3D]/15 transition" />
           </div>
 
           <p id="auth-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3.5 py-2.5 rounded-xl"></p>
 
-          <button id="login-submit-btn" type="submit" class="w-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md shadow-red-600/20 transition cursor-pointer">
-            Unlock Creator Studio →
+          <button id="login-submit-btn" type="submit" class="w-full bg-[#0F1E3D] hover:bg-[#162B56] disabled:opacity-50 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-md shadow-slate-900/20 transition cursor-pointer">
+            Unlock Masters on the Move Studio →
           </button>
         </form>
       </div>
@@ -153,14 +156,12 @@
 
         <!-- Brand -->
         <div class="flex items-center gap-2.5 shrink-0">
-          <div class="w-9 h-6.5 py-1 rounded-lg bg-red-600 flex items-center justify-center shadow-xs shadow-red-600/20 shrink-0">
-            <svg class="w-3.5 h-3.5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-          </div>
+          <img src="./avatar.png" alt="Masters on the Move" class="w-8 h-8 rounded-lg object-cover border border-slate-200 shadow-2xs shrink-0" />
           <div class="leading-tight whitespace-nowrap">
-            <div class="text-[14px] font-bold tracking-tight text-stone-900">Travel Studio</div>
-            <div class="hidden sm:block text-[10px] font-medium text-stone-400">YouTube Creator Atelier</div>
+            <div class="text-[14px] font-bold tracking-tight text-[#0F1E3D]">Masters on the Move</div>
+            <div class="hidden sm:block text-[10px] font-semibold text-amber-600">@MastersOnTheMove</div>
           </div>
-          <span class="hidden md:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200/80 whitespace-nowrap shrink-0 ml-1">Field PWA</span>
+          <span class="hidden md:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80 whitespace-nowrap shrink-0 ml-1">Field PWA</span>
         </div>
 
         <!-- Centered Single-Row Segmented Navigation -->
@@ -188,7 +189,7 @@
           <span class="h-4 w-px bg-stone-300/70 mx-1 shrink-0" aria-hidden="true"></span>
           <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
             <span>Projects</span>
-            <span id="project-count-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white leading-none">0</span>
+            <span id="project-count-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0F1E3D] text-white leading-none">0</span>
           </button>
           <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer">
             <span>Bible</span>
@@ -227,7 +228,17 @@
 
     <div class="flex min-h-[calc(100vh-61px)]">
       <!-- Desktop Workspace Sidebar -->
-      <aside id="studio-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-white border-r border-stone-200/80 px-3.5 py-5 gap-6">
+      <aside id="studio-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-white border-r border-stone-200/80 px-3.5 py-4 gap-5">
+        <div class="rounded-xl overflow-hidden border border-slate-200/90 bg-[#0F1E3D] shadow-2xs">
+          <img src="./banner.jpg" alt="Masters on the Move Banner" class="w-full h-20 object-cover" />
+          <div class="px-3 py-2 flex items-center gap-2 bg-[#0F1E3D] text-white">
+            <img src="./avatar.png" alt="Avatar" class="w-6 h-6 rounded-md object-cover border border-white/25 shrink-0" />
+            <div class="min-w-0 leading-tight">
+              <div class="text-[11px] font-bold truncate">Masters on the Move</div>
+              <div class="text-[9px] font-medium text-amber-400 truncate">@MastersOnTheMove</div>
+            </div>
+          </div>
+        </div>
         <div>
           <div class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Studio Workspace</div>
           <div class="space-y-0.5">
@@ -531,12 +542,12 @@
                 </div>
 
                 <div id="yt-feed-meta" class="hidden flex items-start gap-3 mt-3.5 px-1">
-                  <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-stone-200 shrink-0 mt-0.5" alt="Channel Avatar" />
+                  <img src="./avatar.png" onerror="this.style.display='none'" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5" alt="Masters on the Move" />
                   <div>
                     <h4 id="yt-preview-title" class="text-sm sm:text-base font-bold text-stone-900 leading-snug line-clamp-2">
                       Your Locked Video Title Appears Here
                     </h4>
-                    <p class="text-xs text-stone-500 mt-1">Craig Masters • 142K views • 2 hours ago</p>
+                    <p class="text-xs text-stone-500 mt-1">Masters on the Move • 142K views • 2 hours ago</p>
                   </div>
                 </div>
               </div>
@@ -617,10 +628,10 @@
                   <span class="absolute bottom-2 right-2 bg-black/85 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">14:28</span>
                 </div>
                 <div class="flex items-start gap-2.5 mt-3 px-0.5">
-                  <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-stone-200 shrink-0 mt-0.5" alt="Avatar" />
+                  <img src="./avatar.png" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5" alt="Masters on the Move" />
                   <div class="min-w-0">
                     <h4 id="ab-feed-title-A" class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">Variant A Title Preview</h4>
-                    <p class="text-[11px] text-stone-500 mt-0.5">Craig Masters • 142K views • 2 hours ago</p>
+                    <p class="text-[11px] text-stone-500 mt-0.5">Masters on the Move • 142K views • 2 hours ago</p>
                   </div>
                 </div>
               </div>
@@ -689,10 +700,10 @@
                   <span class="absolute bottom-2 right-2 bg-black/85 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">14:28</span>
                 </div>
                 <div class="flex items-start gap-2.5 mt-3 px-0.5">
-                  <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-stone-200 shrink-0 mt-0.5" alt="Avatar" />
+                  <img src="./avatar.png" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5" alt="Masters on the Move" />
                   <div class="min-w-0">
                     <h4 id="ab-feed-title-B" class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">Variant B Title Preview</h4>
-                    <p class="text-[11px] text-stone-500 mt-0.5">Craig Masters • 142K views • 2 hours ago</p>
+                    <p class="text-[11px] text-stone-500 mt-0.5">Masters on the Move • 142K views • 2 hours ago</p>
                   </div>
                 </div>
               </div>
@@ -1189,23 +1200,48 @@
       <!-- =================================================================== -->
       <!-- TAB 7: CHANNEL BIBLE                                                -->
       <!-- =================================================================== -->
-      <section id="view-bible" class="hidden">
-        <div class="mb-6">
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible</h2>
-          <p class="text-sm text-stone-500 mt-1">Your persistent voice, audience profile, and creative guardrails injected into every AI prompt.</p>
+      <section id="view-bible" class="hidden space-y-6">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible &amp; Brand Identity</h2>
+          <p class="text-sm text-stone-500 mt-1">Your official channel identity, persistent voice, and creative guardrails injected into every AI prompt.</p>
         </div>
 
-        <div class="atelier-card p-6 rounded-2xl">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">System Persona &amp; Style Rules</span>
-            <span id="bible-saved" class="text-xs font-bold text-emerald-600 opacity-0 transition-opacity">✓ Synced to Cloud</span>
+        <div class="atelier-card rounded-2xl overflow-hidden">
+          <div class="relative bg-[#0F1E3D]">
+            <img src="./banner.jpg" alt="Masters on the Move Channel Banner" class="w-full h-36 sm:h-48 object-cover" />
           </div>
-          <textarea id="bible-input" rows="10" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-4 text-sm text-stone-900 leading-relaxed focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
-          <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches, scripts, Shorts, and publish kits.</p>
-            <button onclick="saveBible()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
-              Save Channel Bible
-            </button>
+          <div class="px-6 py-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100">
+            <div class="flex items-center gap-3.5">
+              <img src="./avatar.png" alt="Masters on the Move Avatar" class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-md -mt-8 sm:-mt-10 bg-[#0F1E3D] shrink-0" />
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-bold text-stone-900">Masters on the Move</h3>
+                  <span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">@MastersOnTheMove</span>
+                </div>
+                <p class="text-xs text-stone-500 mt-0.5">Travel Challenges &amp; Real Adventures • Hosted by Craig Masters</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="./banner.jpg" download="masters-on-the-move-banner.jpg" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 transition">↓ Banner</a>
+              <a href="./avatar.png" download="masters-on-the-move-avatar.png" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 transition">↓ Avatar</a>
+            </div>
+          </div>
+
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">System Persona &amp; Style Rules</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="resetDefaultBible()" class="text-xs font-semibold text-slate-600 hover:text-[#0F1E3D] underline cursor-pointer">Load Updated Brand Default</button>
+                <span id="bible-saved" class="text-xs font-bold text-emerald-600 opacity-0 transition-opacity">✓ Synced to Cloud</span>
+              </div>
+            </div>
+            <textarea id="bible-input" rows="10" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-4 text-sm text-stone-900 leading-relaxed focus:bg-white focus:outline-none focus:border-[#0F1E3D] transition"></textarea>
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches, scripts, Shorts, and publish kits.</p>
+              <button onclick="saveBible()" class="bg-[#0F1E3D] hover:bg-[#162B56] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                Save Channel Bible
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -1233,9 +1269,10 @@
         })
       : null;
 
-    const DEFAULT_BIBLE = `PERSONA: Dry British humour, pragmatic, slightly sceptical of luxury hype, loves smart travel logistics and real-world value.
-AUDIENCE: Travel, aviation/rail, and destination enthusiasts who enjoy clever itineraries and honest reviews.
-STYLE: Engaging, transparent about costs, strong storytelling without fluff.
+    const DEFAULT_BIBLE = `CHANNEL: Masters on the Move (@MastersOnTheMove) — Travel Challenges & Real Adventures
+PERSONA: Craig Masters — dry British humour, pragmatic, slightly sceptical of luxury hype, loves smart travel logistics and honest verdicts.
+AUDIENCE: Travel, aviation/rail, and adventure enthusiasts who enjoy tight transit challenges, clever itineraries, and unfiltered real-world reviews.
+STYLE: High-momentum storytelling without fluff, mixing time-boxed transit challenges, overnight rail journeys, honest hotel/destination verdicts (testing whether upgrades are worth the fare), and occasional family trips. Include real costs when relevant without letting receipts dominate the story.
 BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In today's video".`;
 
     let currentUser = null;
@@ -1619,6 +1656,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         bibleInput.value = data.channel_bible;
         localStorage.setItem("channel_bible", data.channel_bible);
       }
+    }
+
+    function resetDefaultBible() {
+      bibleInput.value = DEFAULT_BIBLE;
+      saveBible();
     }
 
     async function saveBible() {

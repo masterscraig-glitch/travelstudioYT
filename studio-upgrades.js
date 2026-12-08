@@ -110,10 +110,10 @@
             <span class="absolute bottom-2 right-2 bg-black/85 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">14:28</span>
           </div>
           <div class="flex items-start gap-2.5 mt-3 px-0.5">
-            <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-stone-200 shrink-0 mt-0.5" alt="Avatar" />
+            <img src="./avatar.png" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0 mt-0.5" alt="Masters on the Move" />
             <div class="min-w-0">
               <h4 id="ab-feed-title-C" class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">Variant C Title Preview</h4>
-              <p class="text-[11px] text-stone-500 mt-0.5">Craig Masters • 142K views • 2 hours ago</p>
+              <p class="text-[11px] text-stone-500 mt-0.5">Masters on the Move • 142K views • 2 hours ago</p>
             </div>
           </div>
         </div>

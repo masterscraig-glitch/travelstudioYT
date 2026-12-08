@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "Travel Studio — YouTube Creator Atelier",
-  "short_name": "Travel Studio",
+  "name": "Masters on the Move — Travel Creator Studio",
+  "short_name": "Masters Move",
   "description": "Packaging-first YouTube travel ideation, A/B thumbnails, retention scripts, live expense ledger, and offline field mode.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#F8F7F4",
-  "theme_color": "#DC2626",
+  "theme_color": "#0F1E3D",
   "icons": [
     {
       "src": "/icon-192.png",
