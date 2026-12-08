@@ -3,6 +3,9 @@ export const TEXT_MODELS = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-fl
 export const IMAGE_MODEL = "gemini-3.1-flash-image";
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com";
 
+// Netlify Edge Functions must start responding within about 40 seconds.
+const TIME_BUDGET_MS = 36000;
+
 export const STR = { type: "STRING" };
 export const arr = (items) => ({ type: "ARRAY", items });
 export const obj = (properties) => ({ type: "OBJECT", properties, required: Object.keys(properties) });
@@ -79,15 +82,34 @@ function responseText(data) {
 
 export async function callGeminiJson(body, models = TEXT_MODELS) {
   const apiKey = getGeminiKey();
+  const deadline = Date.now() + TIME_BUDGET_MS;
   let lastError = "All models are temporarily busy. Please try again.";
 
   for (const model of models) {
-    const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json().catch(() => ({}));
+    const remaining = deadline - Date.now();
+    if (remaining < 5000) break; // not enough time left to try another model
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), remaining);
+    let res;
+    let data;
+    try {
+      res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      data = await res.json().catch(() => ({}));
+    } catch (err) {
+      if (err.name === "AbortError") {
+        throw httpError(504, "Gemini took too long to answer. Try again, or make the request a little simpler.");
+      }
+      lastError = err.message || lastError;
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
 
     if (res.ok) {
       if (data.candidates?.[0]?.finishReason === "MAX_TOKENS") {
