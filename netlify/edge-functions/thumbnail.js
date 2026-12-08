@@ -1,9 +1,8 @@
 import {
-  requireUser, getGeminiKey, httpError, errorResponse, methodNotAllowed, GEMINI_BASE, IMAGE_MODEL
+  requireUser, getGeminiKey, httpError, errorResponse, withStreaming, GEMINI_BASE, IMAGE_MODEL
 } from "../lib/gemini.js";
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const {
@@ -45,16 +44,31 @@ TYPOGRAPHY & GRAPHIC DESIGN:
       ...refs.map((img) => ({ inline_data: { mime_type: img.mimeType, data: img.data } })),
       { text: promptText }
     ];
-
-    const res = await fetch(`${GEMINI_BASE}/v1beta/models/${IMAGE_MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": getGeminiKey() },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "16:9" } }
-      })
+    const requestBody = JSON.stringify({
+      contents: [{ role: "user", parts }],
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "16:9" } }
     });
-    const data = await res.json().catch(() => ({}));
+
+    let res;
+    let data = {};
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        res = await fetch(`${GEMINI_BASE}/v1beta/models/${IMAGE_MODEL}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": getGeminiKey() },
+          body: requestBody,
+          signal: AbortSignal.timeout(55000)
+        });
+      } catch (err) {
+        if (err.name === "TimeoutError" || err.name === "AbortError") {
+          throw httpError(504, "Image generation took too long. Try again.");
+        }
+        throw err;
+      }
+      data = await res.json().catch(() => ({}));
+      if (res.ok || ![429, 500, 503].includes(res.status) || attempt === 2) break;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
     if (!res.ok) throw httpError(res.status, data.error?.message || `Thumbnail API error (${res.status})`);
 
     const imagePart = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData || p.inline_data);
@@ -67,6 +81,6 @@ TYPOGRAPHY & GRAPHIC DESIGN:
   } catch (err) {
     return errorResponse(err, "Thumbnail error:");
   }
-};
+});
 
 export const config = { path: "/api/thumbnail" };
