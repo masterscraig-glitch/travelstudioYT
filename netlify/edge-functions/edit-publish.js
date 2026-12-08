@@ -1,7 +1,7 @@
 function parseModelJson(raw) {
   const cleaned = String(raw || "")
     .replace(/^```json\s*/i, "")
-    .replace(/```\s*$/i, "")
+    .replace(/```\s*\$/i, "")
     .trim();
   return JSON.parse(cleaned);
 }
@@ -25,6 +25,13 @@ async function waitForFileActive(fileUri, apiKey) {
     await new Promise((r) => setTimeout(r, 2000));
   }
   return false;
+}
+
+function formatSecondsToMmSs(totalSec) {
+  const s = Math.max(0, Math.round(Number(totalSec) || 0));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 export default async (req) => {
@@ -77,18 +84,27 @@ export default async (req) => {
       packaging = {},
       scriptData = null,
       checkedShots = [],
+      clips = [],
       fileUri = null,
       mimeType = null,
       transcript = ""
     } = body;
 
-    if (fileUri) {
-      const isReady = await waitForFileActive(fileUri, apiKey);
+    // Support both multi-clip array and legacy single-clip parameters
+    const normalizedClips =
+      Array.isArray(clips) && clips.length > 0
+        ? clips
+        : fileUri
+        ? [{ fileUri, mimeType: mimeType || "video/mp4", fileName: "Clip 1", durationSec: 0, offsetSec: 0 }]
+        : [];
+
+    for (const clip of normalizedClips) {
+      const isReady = await waitForFileActive(clip.fileUri, apiKey);
       if (!isReady) {
         return Response.json(
           {
             processing: true,
-            error: "Video is still transcoding on Google's servers. Wait 10 seconds and click Generate Edit & Publish Kit again."
+            error: `Clip "${clip.fileName || "video"}" is still transcoding on Google's servers. Wait 10 seconds and click Generate Edit & Publish Kit again (no re-upload needed).`
           },
           { status: 202 }
         );
@@ -102,12 +118,14 @@ CHANNEL BIBLE:
 ${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
 
 YOUR JOB:
-1. TIMELINE MARKERS: Analyse the footage or transcript against the locked script and shot list. Identify key moments with exact MM:SS timecodes. Assign each marker a colour:
-   - "GREEN": Hero A-roll take, strong hook line, or money shot to keep.
-   - "AMBER": Insert B-roll, map animation, price counter graphic, or sound-design pattern interrupt.
-   - "RED": Dead air, wind noise, stumble, or section to trim tightly.
+1. MULTI-CLIP STITCHED TIMELINE MARKERS: Analyse all attached video clips (in chronological sequence) or the rough transcript against the locked script and shot list.
+   - If multiple clips are attached with cumulative timeline offsets, calculate each marker's "timecode" as a CONTINUOUS MASTER TIMELINE MM:SS timecode (Clip Start Offset + local timestamp inside that clip) and prefix the label with "[Clip 1]", "[Clip 2]", etc.
+   - Assign each marker a colour:
+     * "GREEN": Hero A-roll take, strong hook line, or money shot to keep.
+     * "AMBER": Insert B-roll, animated route map, price counter graphic, or sound-design pattern interrupt.
+     * "RED": Dead air, wind noise, stumble, or section to trim tightly.
 2. COVERAGE & EDIT AUDIT:
-   - List the 3–5 strongest hero moments found.
+   - List the 3–5 strongest hero moments found across the clips.
    - Flag any planned script beats or field shots that appear missing or need voiceover bridging.
    - Give 3 sharp pacing/music/graphic edit notes.
 3. YOUTUBE STUDIO PUBLISH KIT:
@@ -132,6 +150,17 @@ YOUR JOB:
           .join("\n")
       : "No shot list recorded.";
 
+    const clipManifest =
+      normalizedClips.length > 0
+        ? `\nATTACHED VIDEO CLIPS IN SEQUENCE (${normalizedClips.length} clip(s)):\n` +
+          normalizedClips
+            .map(
+              (c, i) =>
+                `- Clip ${i + 1} ("${c.fileName || `Clip \${i + 1}`}"): Master Timeline Offset = ${formatSecondsToMmSs(c.offsetSec)} (${Math.round(c.offsetSec || 0)}s), Clip Duration = ${formatSecondsToMmSs(c.durationSec)}`
+            )
+            .join("\n")
+        : "";
+
     const contextPrompt = `
 PROJECT PACKAGING:
 - Title: ${packaging.title || "Travel Video"}
@@ -139,6 +168,7 @@ PROJECT PACKAGING:
 - Hook Premise: ${packaging.hook_premise || ""}
 - Stakes: ${packaging.stakes || ""}
 - Logistics: ${packaging.logistics_check || ""}
+${clipManifest}
 
 PLANNED SCRIPT BEATS:
 ${scriptSummary}
@@ -146,18 +176,18 @@ ${scriptSummary}
 FIELD SHOT LIST STATUS:
 ${shotSummary}
 
-${transcript ? `ROUGH TRANSCRIPT / FIELD NOTES:\n${transcript}` : "Analyse the attached video clip directly, paying attention to spoken dialogue, visual scenery, pacing, and audio clarity."}
+${transcript ? `ROUGH TRANSCRIPT / FIELD NOTES:\n\${transcript}` : "Analyse the attached video clip(s) directly in chronological order, paying attention to spoken dialogue, visual scenery, pacing, and audio clarity."}
     `.trim();
 
     const userParts = [];
-    if (fileUri) {
+    normalizedClips.forEach((clip) => {
       userParts.push({
         file_data: {
-          mime_type: mimeType || "video/mp4",
-          file_uri: fileUri
+          mime_type: clip.mimeType || "video/mp4",
+          file_uri: clip.fileUri
         }
       });
-    }
+    });
     userParts.push({ text: contextPrompt });
 
     const requestBody = JSON.stringify({
