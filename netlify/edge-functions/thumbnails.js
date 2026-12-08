@@ -1,11 +1,3 @@
-function parseModelJson(raw) {
-  const cleaned = String(raw || "")
-    .replace(/^```json\s*/i, "")
-    .replace(/```\s*\$/i, "")
-    .trim();
-  return JSON.parse(cleaned);
-}
-
 export default async (req) => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
@@ -17,111 +9,88 @@ export default async (req) => {
       throw new Error("GEMINI_API_KEY is missing in Netlify environment variables.");
     }
 
-    const { channelBible, category, destination, creativeDirection, budget } = await req.json();
-    const direction = creativeDirection || budget || "Grounded real-world logistics and strong storytelling";
+    const {
+      scene,
+      textOverlay,
+      emotion,
+      stylePreset = "Blockbuster Travel Documentary",
+      referenceImages = []
+    } = await req.json();
 
-    const systemInstruction = `
-You are a YouTube packaging strategist specialising in high-retention travel videos across all sub-genres (challenges, luxury reviews, destination guides, food crawls, rail/aviation journeys, and family travel).
+    const promptText = `
+Create an ultra-high-CTR, cinema-grade 16:9 YouTube travel thumbnail in the visual style of: ${stylePreset}.
 
-CHANNEL BIBLE:
-${channelBible || "Dry British humour, pragmatic, fast-paced, transparent about costs."}
+${
+  referenceImages.length > 0
+    ? `SUBJECT LIKENESS & WARDROBE: Use the exact facial likeness, bone structure, eyes, hair, and age of the man in the attached reference photo(s). Expression: ${emotion || "intense disbelief"}. Position him prominently in the foreground (left or right third), angled slightly toward the camera with dynamic body language. IMPORTANT: Seamlessly dress him in realistic, weather-appropriate travel attire (e.g., rugged travel jacket, casual crew-neck, or outdoor gear) that fits the scene rather than office clothing or lanyards.`
+    : `SUBJECT: A charismatic British male travel presenter in the foreground (left or right third) with an expression of ${emotion || "intense disbelief"}.`
+}
 
-RULES:
-1. Use Google Search to verify real-world flight routes, train operators, ticket prices, or seasonal opening details.
-2. Tailor the tone, pacing, and premise directly to the requested Format and Creative Direction—do NOT force every idea into a frantic budget challenge if the user asked for a relaxed review, guide, or scenic journey.
-3. Titles must be under 60 characters with a strong curiosity gap, clear value promise, or compelling contrast.
-4. Keep every field concise (1–2 crisp sentences max) so output stays fast and punchy.
-5. Thumbnail concepts: max 3 visual elements and 0–3 words of text.
-6. Use British English spelling.
+SCENE & STORYTELLING: ${scene}
+
+CINEMATOGRAPHY & LIGHTING:
+- Shot on a 24mm anamorphic cinema lens with shallow depth of field: tack-sharp foreground presenter, rich atmospheric background.
+- Dramatic three-point lighting: warm golden-hour or directional key light on the face, crisp cool rim-light separating the presenter from the background, and deep cinematic contrast.
+- Rich theatrical colour grading (deep teal shadows, warm amber highlights, natural skin tones).
+
+TYPOGRAPHY & GRAPHIC DESIGN:
+- ${
+      textOverlay
+        ? `Render the text "${textOverlay.toUpperCase()}" as massive, flagship YouTube creator display typography (inspired by cinema posters and high-budget travel documentaries). Use heavy condensed sans-serif lettering with subtle brushed metallic/3D bevel texture, a bold dark outer stroke, soft ambient drop shadow, and high-contrast white and electric-gold/crimson colour separation. Place it cleanly in the negative space of the upper opposite third, optionally tucked slightly behind the presenter's shoulder for 3D depth, ensuring 100% instant readability on a mobile screen.`
+        : "Do not include any text, words, or numbers anywhere in the image."
+    }
+- Keep the composition clean, dramatic, and uncluttered with maximum 3 focal elements.
     `.trim();
 
-    const userPrompt = `Generate 3 distinct YouTube travel video concepts for:
-- Format / Category: ${category}
-- Destination / Route: ${destination || "Anywhere compelling"}
-- Creative Direction, Angle & Constraints: ${direction}`;
+    const parts = [
+      ...referenceImages.slice(0, 3).map((img) => ({
+        inline_data: {
+          mime_type: img.mimeType,
+          data: img.data
+        }
+      })),
+      { text: promptText }
+    ];
 
-    const requestBody = JSON.stringify({
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "OBJECT",
-          properties: {
-            ideas: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  title: { type: "STRING" },
-                  thumbnail_visual: { type: "STRING" },
-                  thumbnail_text: { type: "STRING" },
-                  hook_premise: { type: "STRING" },
-                  stakes: { type: "STRING" },
-                  logistics_check: { type: "STRING" }
-                },
-                required: [
-                  "title",
-                  "thumbnail_visual",
-                  "thumbnail_text",
-                  "hook_premise",
-                  "stakes",
-                  "logistics_check"
-                ]
-              }
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts }],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: {
+              aspectRatio: "16:9"
             }
-          },
-          required: ["ideas"]
-        }
+          }
+        })
       }
-    });
+    );
 
-    const models = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash"];
-    let lastError = "All models are temporarily busy. Please try again.";
-
-    for (const model of models) {
-      const geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: requestBody
-        }
-      );
-
-      const geminiData = await geminiRes.json();
-
-      if (geminiRes.ok) {
-        const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error("No ideas returned by Gemini.");
-        const parsed = parseModelJson(rawText);
-        parsed.ideas = (parsed.ideas || []).map((idea) => ({
-          ...idea,
-          category,
-          creative_direction: direction
-        }));
-        return Response.json(parsed);
-      }
-
-      lastError = geminiData.error?.message || `Gemini API error (${geminiRes.status})`;
-      if (geminiRes.status === 503 || geminiRes.status === 429) {
-        console.warn(`${model} unavailable (${geminiRes.status}), failing over...`);
-        continue;
-      }
-      throw new Error(lastError);
+    const geminiData = await geminiRes.json();
+    if (!geminiRes.ok) {
+      throw new Error(geminiData.error?.message || `Thumbnail API error (${geminiRes.status})`);
     }
 
-    throw new Error(lastError);
+    const imagePart = geminiData.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+    if (!imagePart) {
+      throw new Error("No image returned by the model.");
+    }
+
+    return Response.json({
+      image: `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}`
+    });
   } catch (error) {
-    console.error("Ideation Edge Function Error:", error);
+    console.error("Thumbnail Edge Function Error:", error);
     return Response.json(
-      { error: error.message || "Failed to generate ideas" },
+      { error: error.message || "Failed to generate thumbnail" },
       { status: 500 }
     );
   }
 };
 
 export const config = {
-  path: "/api/ideate"
+  path: "/api/thumbnail"
 };
