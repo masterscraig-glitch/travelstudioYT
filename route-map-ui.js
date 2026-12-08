@@ -596,27 +596,27 @@
       return;
     }
     el.innerHTML = r.stops
-      .map(
-        (s, i) => `
-      <div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
-        <span class="w-6 h-6 rounded-lg bg-stone-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
-        <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-stone-900 truncate">${esc(s.name)}</div>
-          <div class="text-[10px] font-mono text-stone-400">${Number(s.lat).toFixed(3)}, ${Number(s.lon).toFixed(3)}</div>
-        </div>
-        ${
+      .map((s, i) => {
+        const modeControl =
           i < r.stops.length - 1
             ? `<select data-rm-mode="${i}" class="bg-white border border-stone-300 rounded-lg px-2 py-1 text-xs font-semibold text-stone-800">${Object.entries(
                 MODES
               )
                 .map(([k, v]) => `<option value="${k}" ${s.mode === k ? "selected" : ""}>${v}</option>`)
                 .join("")}</select>`
-            : `<span class="text-[11px] font-bold text-emerald-700 px-2">Finish</span>`
-        }
+            : `<span class="text-[11px] font-bold text-emerald-700 px-2">Finish</span>`;
+        return `
+      <div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+        <span class="w-6 h-6 rounded-lg bg-stone-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-bold text-stone-900 truncate">${esc(s.name)}</div>
+          <div class="text-[10px] font-mono text-stone-400">${Number(s.lat).toFixed(3)}, ${Number(s.lon).toFixed(3)}</div>
+        </div>
+        ${modeControl}
         <button type="button" data-rm-up="${i}" title="Move up" class="text-stone-400 hover:text-stone-900 px-1 cursor-pointer">↑</button>
         <button type="button" data-rm-del="${i}" title="Remove" class="text-stone-400 hover:text-red-600 px-1 cursor-pointer">✕</button>
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
   }
 
@@ -711,4 +711,130 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <div class="lg:col-span-5 space-y-4">
       <form id="rm-add-form" class="flex gap-2">
-        <input id="rm-add-input" type="text" placeholder="e.g. LGW → SOF → Plovdiv" class="flex-1 min-w-0 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none
+        <input id="rm-add-input" type="text" placeholder="e.g. LGW → SOF → Plovdiv" class="flex-1 min-w-0 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-sky-600" />
+        <button type="submit" id="rm-add-btn" class="bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0">+ Add</button>
+      </form>
+      <p class="text-[11px] text-stone-400 -mt-2">Airport codes, cities or stations. Offline, type coordinates: <span class="font-mono">42.6977, 23.3219 Sofia</span></p>
+
+      <div id="rm-stops" class="space-y-2"></div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-stone-100">
+        <div class="col-span-2">
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Map Title (optional)</label>
+          <input id="rm-title" type="text" placeholder="Defaults to first → last stop" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-sky-600" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Style</label>
+          <select id="rm-theme" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900">
+            <option value="dark">🌙 Night</option>
+            <option value="light">☀️ Daylight</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Clip Length</label>
+          <select id="rm-duration" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900">
+            <option value="6">6 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="12">12 seconds</option>
+            <option value="16">16 seconds</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 space-y-3">
+      <div class="rounded-2xl overflow-hidden border border-stone-300 bg-stone-900">
+        <canvas id="rm-canvas" width="1920" height="1080" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="rm-play" class="bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">▶ Play</button>
+        <input id="rm-scrub" type="range" min="0" max="1000" value="1000" class="flex-1 min-w-[120px] accent-sky-600 cursor-pointer" />
+        <button type="button" id="rm-png" class="bg-stone-100 hover:bg-stone-200 disabled:opacity-50 text-stone-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-300 transition cursor-pointer">↓ PNG (this frame)</button>
+        <button type="button" id="rm-video" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">🎬 Export Video Clip</button>
+      </div>
+      <p id="rm-status" class="text-xs font-medium text-stone-500 min-h-[1rem]"></p>
+    </div>
+  </div>
+</div>`;
+
+  function init() {
+    const view = $("view-edit");
+    if (!view || $("route-map-card")) return;
+    const holder = document.createElement("div");
+    holder.innerHTML = CARD_HTML.trim();
+    const card = holder.firstElementChild;
+    if (view.firstElementChild) view.firstElementChild.after(card);
+    else view.appendChild(card);
+
+    canvas = $("rm-canvas");
+
+    $("rm-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addStops($("rm-add-input").value);
+    });
+    $("rm-ledger-btn").addEventListener("click", pullFromLedger);
+
+    $("rm-stops").addEventListener("change", (e) => {
+      const i = e.target.dataset.rmMode;
+      if (i === undefined) return;
+      const stop = rm().stops[Number(i)];
+      if (stop) {
+        stop.mode = e.target.value;
+        save();
+      }
+    });
+    $("rm-stops").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || busy) return;
+      const r = rm();
+      if (btn.dataset.rmUp !== undefined) {
+        const i = Number(btn.dataset.rmUp);
+        if (i > 0) [r.stops[i - 1], r.stops[i]] = [r.stops[i], r.stops[i - 1]];
+        save();
+      } else if (btn.dataset.rmDel !== undefined) {
+        r.stops.splice(Number(btn.dataset.rmDel), 1);
+        save();
+      }
+    });
+
+    $("rm-title").addEventListener("change", (e) => {
+      rm().title = e.target.value.trim();
+      save();
+    });
+    $("rm-theme").addEventListener("change", (e) => {
+      rm().theme = e.target.value;
+      save();
+    });
+    $("rm-duration").addEventListener("change", (e) => {
+      rm().duration = Number(e.target.value) || 8;
+      save();
+    });
+
+    $("rm-play").addEventListener("click", () => {
+      if (playing) stopPlayback();
+      else if (scene) runTimeline(0, 0);
+    });
+    $("rm-scrub").addEventListener("input", (e) => {
+      stopPlayback();
+      progress = Number(e.target.value) / 1000;
+      render();
+    });
+    $("rm-png").addEventListener("click", exportPng);
+    $("rm-video").addEventListener("click", exportVideo);
+
+    // Redraw whenever the app reloads the ledger (opening a project, logging a stop, etc.)
+    const original = window.renderLedgerUI;
+    if (typeof original === "function") {
+      window.renderLedgerUI = function (...args) {
+        const out = original.apply(this, args);
+        refresh();
+        return out;
+      };
+    }
+
+    refresh();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
