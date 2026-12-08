@@ -29,6 +29,16 @@
       border: 1px solid #E7E5E4;
       box-shadow: 0 2px 14px -3px rgba(28, 25, 23, 0.06), 0 1px 3px -1px rgba(28, 25, 23, 0.03);
     }
+    .checkerboard-bg {
+      background-color: #1c1917;
+      background-image:
+        linear-gradient(45deg, #292524 25%, transparent 25%),
+        linear-gradient(-45deg, #292524 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #292524 75%),
+        linear-gradient(-45deg, transparent 75%, #292524 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
   </style>
 </head>
 <body class="paper-canvas min-h-screen antialiased selection:bg-red-500/15 selection:text-red-700">
@@ -61,7 +71,7 @@
             Craft travel stories worth clicking.
           </h1>
           <p class="text-sm text-stone-300 mt-4 leading-relaxed">
-            Your private YouTube production desk—built to lock high-CTR packaging, A/B test cinema-grade thumbnails, script retention beats, and log raw footage for upload.
+            Your end-to-end YouTube production suite—from live-grounded ideation and A/B thumbnail testing to real-time trip expense overlays, Shorts spin-offs, and AI post-production briefs.
           </p>
         </div>
 
@@ -76,11 +86,15 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold">3</span>
-            <span>Retention scripts &amp; synced field shot lists</span>
+            <span>Retention scripts, Shorts spin-offs &amp; shot lists</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold">4</span>
-            <span>AI rough-cut markers &amp; YouTube publish kit</span>
+            <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold">4</span>
+            <span>Live route/expense ledger &amp; 1080p PNG overlays</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold">5</span>
+            <span>AI footage markers, Veo/Suno briefs &amp; publish kit</span>
           </div>
         </div>
       </div>
@@ -118,7 +132,7 @@
   <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL -->
   <div id="app-shell" class="hidden">
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/90">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
 
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
@@ -140,27 +154,31 @@
         </div>
 
         <nav class="flex flex-wrap items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
-          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">1</span>
+          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">1</span>
             Ideation
           </button>
-          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">2</span>
+          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">2</span>
             Thumbnails &amp; A/B
           </button>
-          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">3</span>
-            Script &amp; Shots
+          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">3</span>
+            Script &amp; Shorts
           </button>
-          <button id="tab-edit" onclick="switchTab('edit')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">4</span>
+          <button id="tab-ledger" onclick="switchTab('ledger')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">4</span>
+            Trip Ledger
+          </button>
+          <button id="tab-edit" onclick="switchTab('edit')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">5</span>
             Edit &amp; Publish
           </button>
-          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            <span>Saved Projects</span>
+          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
+            <span>Projects</span>
             <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white">0</span>
           </button>
-          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
             Bible
           </button>
         </nav>
@@ -180,7 +198,7 @@
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
 
       <!-- Active Project Production Ribbon -->
       <div id="locked-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -193,20 +211,23 @@
               <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 ● Active Production
               </span>
-              <span class="text-xs text-stone-400">Saved in cloud</span>
+              <span id="banner-ledger-pill" class="hidden text-[11px] font-bold text-stone-700 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-full"></span>
             </div>
             <h2 id="locked-title" class="font-editorial text-lg sm:text-xl font-bold text-stone-900 mt-1"></h2>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button onclick="openAbTester()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 px-3 py-2 rounded-xl border border-amber-300 transition cursor-pointer">
-            ⚔️ A/B Test Hooks
+            ⚔️ A/B Hooks
           </button>
           <button onclick="switchTab('script')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
-            3. Script →
+            3. Script &amp; Shorts →
+          </button>
+          <button onclick="switchTab('ledger')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
+            4. Ledger →
           </button>
           <button onclick="switchTab('edit')" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
-            4. Edit &amp; Publish →
+            5. Edit &amp; Publish →
           </button>
           <button onclick="clearLocked()" class="text-xs font-semibold text-stone-400 hover:text-stone-700 px-2 py-2 cursor-pointer">
             Close
@@ -317,7 +338,6 @@
             <p class="text-sm text-stone-500 mt-1">Render single mockups or pit two competing Title + Thumbnail hooks side by side before publishing.</p>
           </div>
 
-          <!-- Mode Switcher: Single Studio vs A/B Variant Tester -->
           <div class="inline-flex items-center gap-1 bg-stone-200/75 p-1 rounded-xl border border-stone-300/80 self-start md:self-auto">
             <button type="button" id="thumb-mode-single" onclick="setThumbMode('single')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-xs transition cursor-pointer">
               🎨 Single Studio
@@ -430,7 +450,6 @@
 
         <!-- MODE B: TITLE & THUMBNAIL A/B VARIANT TESTER -->
         <div id="thumb-ab-panel" class="hidden space-y-6">
-          <!-- A/B Action Toolbar -->
           <div class="atelier-card p-4 sm:p-5 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2.5">
               <button type="button" id="ab-pitch-b-btn" onclick="generateAbChallenger()" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
@@ -449,7 +468,6 @@
             </button>
           </div>
 
-          <!-- AI CTR Verdict Output Card -->
           <div id="ab-verdict-box" class="hidden atelier-card p-5 sm:p-6 rounded-2xl border-2 border-indigo-500/30 bg-gradient-to-br from-indigo-50/50 via-white to-amber-50/40 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -479,10 +497,8 @@
             <p id="ab-synergy-tip" class="text-xs text-indigo-900 bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 rounded-xl font-medium"></p>
           </div>
 
-          <!-- Side-by-Side Variant Comparison Grid -->
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-
-            <!-- VARIANT A CARD -->
+            <!-- VARIANT A -->
             <article id="ab-card-A" class="atelier-card rounded-2xl p-5 sm:p-6 space-y-5 border-2 border-stone-200 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
@@ -492,11 +508,10 @@
                 <span id="ab-count-A" class="text-xs font-mono font-bold text-emerald-700">0/60</span>
               </div>
 
-              <!-- Live YouTube Feed Preview A -->
               <div class="ab-yt-wrap mx-auto transition-all duration-300">
                 <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center shadow-xs">
                   <div id="ab-status-A" class="text-xs text-stone-500 text-center px-6">
-                    Click <strong class="text-stone-900">Render Variant A</strong> below to generate this thumbnail.
+                    Click <strong class="text-stone-900">Render A</strong> below to generate this thumbnail.
                   </div>
                   <img id="ab-preview-A" class="hidden w-full h-full object-cover" alt="Variant A Thumbnail" />
                   <span class="absolute bottom-2 right-2 bg-black/85 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">14:28</span>
@@ -510,7 +525,6 @@
                 </div>
               </div>
 
-              <!-- Variant A Inputs -->
               <div class="space-y-3.5 pt-3 border-t border-stone-100">
                 <div>
                   <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Video Title A</label>
@@ -543,7 +557,6 @@
                 </div>
               </div>
 
-              <!-- Variant A Actions -->
               <div class="pt-2 flex flex-wrap items-center gap-2">
                 <button type="button" id="ab-render-btn-A" onclick="renderAbVariant('A')" class="bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
                   Render A
@@ -557,7 +570,7 @@
               </div>
             </article>
 
-            <!-- VARIANT B CARD -->
+            <!-- VARIANT B -->
             <article id="ab-card-B" class="atelier-card rounded-2xl p-5 sm:p-6 space-y-5 border-2 border-stone-200 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
@@ -567,7 +580,6 @@
                 <span id="ab-count-B" class="text-xs font-mono font-bold text-emerald-700">0/60</span>
               </div>
 
-              <!-- Live YouTube Feed Preview B -->
               <div class="ab-yt-wrap mx-auto transition-all duration-300">
                 <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-stone-100 border border-stone-200 flex items-center justify-center shadow-xs">
                   <div id="ab-status-B" class="text-xs text-stone-500 text-center px-6">
@@ -585,7 +597,6 @@
                 </div>
               </div>
 
-              <!-- Variant B Inputs -->
               <div class="space-y-3.5 pt-3 border-t border-stone-100">
                 <div>
                   <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Video Title B</label>
@@ -618,7 +629,6 @@
                 </div>
               </div>
 
-              <!-- Variant B Actions -->
               <div class="pt-2 flex flex-wrap items-center gap-2">
                 <button type="button" id="ab-render-btn-B" onclick="renderAbVariant('B')" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
                   Render B
@@ -636,12 +646,12 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 3: SCRIPT & SHOT LIST                                           -->
+      <!-- TAB 3: SCRIPT, SHORTS & SHOT LIST                                   -->
       <!-- =================================================================== -->
       <section id="view-script" class="hidden">
         <div class="mb-6">
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script &amp; Field Shot List</h2>
-          <p class="text-sm text-stone-500 mt-1">Beat-by-beat storytelling shaped by your creative direction, paired with an on-location checklist.</p>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script, Shorts Spin-Offs &amp; Shot List</h2>
+          <p class="text-sm text-stone-500 mt-1">Main episode rundown synced with your Trip Ledger, plus standalone vertical Shorts scripts and an on-location checklist.</p>
         </div>
 
         <div class="atelier-card p-5 rounded-2xl mb-6 space-y-4">
@@ -672,18 +682,40 @@
         </div>
 
         <div id="script-status" class="text-center py-16 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60 text-stone-500 text-sm">
-          Lock a concept in <strong class="text-stone-900">1. Ideation</strong> (or open one from <strong class="text-stone-900">Saved Projects</strong>), then click <strong class="text-stone-900">Write Script</strong>.
+          Lock a concept in <strong class="text-stone-900">1. Ideation</strong> (or open one from <strong class="text-stone-900">Projects</strong>), then click <strong class="text-stone-900">Write Script</strong>.
         </div>
 
         <div id="script-output" class="hidden space-y-8">
           <div class="atelier-card rounded-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Production Rundown</h3>
+              <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Main Episode Production Rundown</h3>
               <span class="text-xs font-medium text-stone-500">Hook → Setup → Escalation → Payoff</span>
             </div>
             <div id="beats-list" class="divide-y divide-stone-200/80"></div>
           </div>
 
+          <!-- YouTube Shorts & Vertical Teaser Engine -->
+          <div class="atelier-card rounded-2xl p-6 space-y-5 border-2 border-rose-500/20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-200">
+                    9:16 Vertical Spin-Offs
+                  </span>
+                  <h3 class="text-base font-extrabold text-stone-900">YouTube Shorts &amp; Teaser Engine</h3>
+                </div>
+                <p class="text-xs text-stone-500 mt-1">Extract 3 standalone 45–60s vertical scripts with 3-second scroll-stoppers and seamless loop endings.</p>
+              </div>
+              <button id="shorts-btn" onclick="generateShorts()" class="bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+                📱 Generate 3 Shorts Scripts
+              </button>
+            </div>
+
+            <div id="shorts-status" class="hidden text-xs font-medium text-stone-500 py-4 text-center"></div>
+            <div id="shorts-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+          </div>
+
+          <!-- Field Shot List -->
           <div class="atelier-card rounded-2xl p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
@@ -703,15 +735,204 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 4: EDIT & PUBLISH ASSISTANT                                     -->
+      <!-- TAB 4: LIVE ROUTE, CLOCK & EXPENSE LEDGER + PNG OVERLAY STUDIO      -->
       <!-- =================================================================== -->
-      <section id="view-edit" class="hidden">
-        <div class="mb-6">
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Edit Logger &amp; YouTube Publish Kit</h2>
-          <p class="text-sm text-stone-500 mt-1">Drop a raw video clip or paste your rough transcript to generate DaVinci/Premiere markers, coverage notes, and YouTube Studio upload copy.</p>
+      <section id="view-ledger" class="hidden space-y-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Live Route, Clock &amp; Expense Ledger</h2>
+            <p class="text-sm text-stone-500 mt-1">Track real trip spend and timestamps on the move, sync receipts into your script, and export transparent 1920×1080 PNG overlays.</p>
+          </div>
+          <button onclick="syncLedgerToScript()" class="self-start md:self-auto bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+            ↻ Regenerate Script with Real Receipts
+          </button>
         </div>
 
-        <div class="atelier-card p-6 rounded-2xl mb-8 space-y-5">
+        <!-- Trip Parameters & Live Budget KPIs -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 atelier-card p-5 sm:p-6 rounded-2xl space-y-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Trip Clock &amp; Budget Settings</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Currency</label>
+                <select id="ledger-currency" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold text-stone-900">
+                  <option value="£">£ GBP</option>
+                  <option value="€">€ EUR</option>
+                  <option value="$">$ USD</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Budget Cap</label>
+                <input id="ledger-cap" type="number" step="1" value="200" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold text-stone-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Trip Start</label>
+                <input id="ledger-start" type="datetime-local" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs text-stone-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Target Deadline</label>
+                <input id="ledger-end" type="datetime-local" onchange="saveLedgerMeta()" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs text-stone-900" />
+              </div>
+            </div>
+
+            <!-- Add Expense / Route Stop Form -->
+            <form id="ledger-entry-form" class="pt-4 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Category</label>
+                <select id="entry-cat" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900">
+                  <option value="Flight">✈️ Flight</option>
+                  <option value="Rail / Metro">🚆 Rail / Metro</option>
+                  <option value="Hotel / Stay">🏨 Hotel / Stay</option>
+                  <option value="Food & Drink">🍜 Food &amp; Drink</option>
+                  <option value="Attraction">🎟️ Attraction</option>
+                  <option value="Taxi / Bus">🚕 Taxi / Bus</option>
+                  <option value="Other">🧾 Other</option>
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Item / Description</label>
+                <input id="entry-label" type="text" required placeholder="e.g. Wizz Air LGW–SOF" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-900" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Cost</label>
+                <input id="entry-cost" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-stone-900" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Route / Stop Tag</label>
+                <input id="entry-route" type="text" placeholder="e.g. LGW → SOF" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-900" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Time (HH:MM)</label>
+                <div class="flex gap-1.5">
+                  <input id="entry-time" type="time" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs text-stone-900" />
+                  <button type="button" onclick="setEntryTimeNow()" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold px-2.5 rounded-xl border border-stone-300 cursor-pointer">Now</button>
+                </div>
+              </div>
+              <div class="sm:col-span-8">
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl shadow-xs transition cursor-pointer">
+                  + Log Expense &amp; Route Stop
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Live KPI Summary Card -->
+          <div class="lg:col-span-5 atelier-card p-6 rounded-2xl flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-stone-400">Live Spend vs Cap</span>
+                <span id="ledger-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">On Budget</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="ledger-total-display" class="font-editorial text-4xl font-bold text-stone-900">£0.00</span>
+                <span id="ledger-cap-display" class="text-sm font-semibold text-stone-400">/ £200.00</span>
+              </div>
+              <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden border border-stone-200 mt-3">
+                <div id="ledger-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="ledger-remaining-text" class="text-xs font-semibold text-stone-600 mt-2">£200.00 remaining</p>
+            </div>
+
+            <div class="pt-4 border-t border-stone-100 grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-stone-50 p-3 rounded-xl border border-stone-200/80">
+                <span class="text-stone-400 font-bold uppercase text-[10px] block">Clock Status</span>
+                <span id="ledger-clock-display" class="text-sm font-extrabold text-stone-900 mt-0.5 block">Set trip times</span>
+              </div>
+              <div class="bg-stone-50 p-3 rounded-xl border border-stone-200/80">
+                <span class="text-stone-400 font-bold uppercase text-[10px] block">Logged Stops</span>
+                <span id="ledger-stops-count" class="text-sm font-extrabold text-stone-900 mt-0.5 block">0 legs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logged Entries Table -->
+        <div class="atelier-card rounded-2xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Chronological Expense &amp; Route Log</h3>
+            <span class="text-xs text-stone-400">Auto-synced to Supabase</span>
+          </div>
+          <div id="ledger-entries-list" class="divide-y divide-stone-200/80">
+            <div class="p-8 text-center text-sm text-stone-400">No expenses or stops logged yet. Add your first flight, train, or coffee above.</div>
+          </div>
+        </div>
+
+        <!-- Transparent 1920x1080 Timeline Overlay Generator -->
+        <div class="atelier-card p-6 rounded-2xl space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-editorial text-xl font-bold text-stone-900">Transparent 1920×1080 Timeline Graphic Overlays</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Export alpha-transparent PNG graphics generated from your live ledger—drop straight onto Track 2 in DaVinci Resolve, Premiere, or CapCut.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="overlay-template" onchange="renderOverlayCanvas()" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs font-bold text-stone-900">
+                <option value="budget-hud">💰 Live Budget Counter HUD</option>
+                <option value="clock-pill">⏱️ Trip Clock &amp; Location Pill</option>
+                <option value="route-bar">🗺️ Route Progress Lower-Third</option>
+              </select>
+              <button onclick="downloadOverlayPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                ↓ Download 1920×1080 Transparent PNG
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-stone-300 checkerboard-bg p-3">
+            <canvas id="overlay-canvas" width="1920" height="1080" class="w-full h-auto rounded-xl shadow-lg"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: EDIT, AI ASSET BRIEFS & PUBLISH ASSISTANT                    -->
+      <!-- =================================================================== -->
+      <section id="view-edit" class="hidden space-y-8">
+        <div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Edit Logger, AI Asset Briefs &amp; Publish Kit</h2>
+          <p class="text-sm text-stone-500 mt-1">Generate copy-paste Veo/Flow B-roll &amp; Suno music prompts, log raw footage into timeline markers, and export YouTube Studio copy.</p>
+        </div>
+
+        <!-- Module 3: AI B-Roll & Suno Audio Asset Briefs -->
+        <div class="atelier-card p-6 rounded-2xl space-y-5 border-2 border-indigo-500/20">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Veo • Flow • LTX • Suno AI
+                </span>
+                <h3 class="text-base font-extrabold text-stone-900">AI B-Roll &amp; Audio Asset Briefs</h3>
+              </div>
+              <p class="text-xs text-stone-500 mt-1">Converts your script's visual cues and pattern interrupts into ready-to-paste generative video and soundtrack prompts.</p>
+            </div>
+            <button id="assets-btn" onclick="generateAssetBriefs()" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0">
+              🎬 Generate B-Roll &amp; Audio Prompts
+            </button>
+          </div>
+
+          <div id="assets-status" class="hidden text-xs font-medium text-stone-500 py-4 text-center"></div>
+
+          <div id="assets-output" class="hidden space-y-6 pt-2">
+            <!-- Video Prompts -->
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">AI Video B-Roll &amp; Animated Map Prompts (16:9)</h4>
+              <div id="assets-video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Suno Audio Prompts -->
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Suno AI Soundtrack &amp; Sting Prompts</h4>
+              <div id="assets-audio-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Motion Graphics Callouts -->
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-3">Editor Motion Graphic &amp; Receipt Callouts</h4>
+              <div id="assets-gfx-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rough-Cut Logger & YouTube Studio Publish Kit -->
+        <div class="atelier-card p-6 rounded-2xl space-y-5">
           <div class="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-4">
             <button type="button" id="src-btn-video" onclick="setEditSource('video')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white transition cursor-pointer">
               🎬 Upload Video Clip (Direct to Gemini)
@@ -733,7 +954,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            <span id="edit-upload-badge" class="text-xs font-semibold text-stone-500">Cross-references your locked script &amp; checked field shots automatically.</span>
+            <span id="edit-upload-badge" class="text-xs font-semibold text-stone-500">Cross-references your locked script, checked field shots &amp; Trip Ledger automatically.</span>
             <button id="edit-analyze-btn" onclick="runEditPublish()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer shrink-0">
               Generate Edit &amp; Publish Kit
             </button>
@@ -827,13 +1048,13 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 5: SAVED PROJECTS LIBRARY                                       -->
+      <!-- TAB 6: SAVED PROJECTS LIBRARY                                       -->
       <!-- =================================================================== -->
       <section id="view-projects" class="hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Production Pipeline</h2>
-            <p class="text-sm text-stone-500 mt-1">All your locked pitches, rendered thumbnails, scripts, and publish kits synced in Supabase.</p>
+            <p class="text-sm text-stone-500 mt-1">All your locked pitches, rendered thumbnails, scripts, expense ledgers, and publish kits synced in Supabase.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button id="import-storage-btn" onclick="importStorageThumbnails()" class="bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-800 px-3.5 py-2.5 rounded-xl border border-stone-300 transition cursor-pointer">
@@ -855,7 +1076,7 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 6: CHANNEL BIBLE                                                -->
+      <!-- TAB 7: CHANNEL BIBLE                                                -->
       <!-- =================================================================== -->
       <section id="view-bible" class="hidden">
         <div class="mb-6">
@@ -870,7 +1091,7 @@
           </div>
           <textarea id="bible-input" rows="10" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-4 text-sm text-stone-900 leading-relaxed focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
           <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches, scripts, and publish kits.</p>
+            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches, scripts, Shorts, and publish kits.</p>
             <button onclick="saveBible()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
               Save Channel Bible
             </button>
@@ -920,8 +1141,14 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     let uploadedVideoUri = null;
     let uploadedVideoMime = null;
 
+    let ledgerState = JSON.parse(
+      localStorage.getItem("active_ledger") ||
+      '{"currency":"£","budgetCap":200,"startTime":"","endTime":"","entries":[]}'
+    );
+
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
+    setEntryTimeNow();
     switchTab("ideate");
     initAuth();
 
@@ -1004,6 +1231,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("auth-gate").classList.add("hidden");
       document.getElementById("app-shell").classList.remove("hidden");
       renderLockedBanner();
+      renderLedgerUI();
       try {
         await loadCloudBible();
         await loadProjects();
@@ -1094,18 +1322,19 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     function switchTab(tab) {
-      ["ideate", "thumbnail", "script", "edit", "projects", "bible"].forEach((t) => {
+      ["ideate", "thumbnail", "script", "ledger", "edit", "projects", "bible"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         const num = btn.querySelector(".step-num");
         if (t === tab) {
-          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
-          if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-red-600 text-white";
+          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
+          if (num) num.className = "step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-red-600 text-white";
         } else {
-          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
-          if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-stone-200/80 text-stone-600";
+          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
+          if (num) num.className = "step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center bg-stone-200/80 text-stone-600";
         }
       });
+      if (tab === "ledger") renderLedgerUI();
       if (tab === "projects" && currentUser) loadProjects();
     }
 
@@ -1115,6 +1344,18 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     // --- ACTIVE PROJECT & PACKAGING ---
+    async function persistPackagingExtras(updaterFn) {
+      const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      updaterFn(packaging);
+      localStorage.setItem("locked_packaging", JSON.stringify(packaging));
+      if (sb && currentUser && activeProjectId) {
+        await sb.from("projects").update({
+          packaging,
+          updated_at: new Date().toISOString()
+        }).eq("id", activeProjectId);
+      }
+    }
+
     async function lockPackagingByIndex(idx) {
       const idea = lastIdeasBatch[idx];
       if (!idea) return;
@@ -1126,6 +1367,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       lastScriptData = null;
       lastEditPublishData = null;
       abImageUrls = { A: null, B: null };
+      ledgerState = { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [] };
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
       localStorage.setItem("checked_shots", "[]");
       localStorage.setItem("locked_packaging", JSON.stringify(idea));
 
@@ -1152,6 +1395,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
 
       renderLockedBanner();
+      renderLedgerUI();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1160,9 +1404,11 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       lastScriptData = null;
       lastEditPublishData = null;
       abImageUrls = { A: null, B: null };
+      ledgerState = { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [] };
       localStorage.removeItem("active_project_id");
       localStorage.removeItem("locked_packaging");
       localStorage.removeItem("active_thumb_url");
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
       localStorage.setItem("checked_shots", "[]");
       checkedShots = [];
       renderLockedBanner();
@@ -1183,7 +1429,17 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       document.getElementById("thumb-text").value = idea.thumbnail_text || "";
       document.getElementById("script-direction").value = idea.creative_direction || "";
 
-      // Populate A/B Variant A from locked packaging & restore saved B if present
+      // Update ledger pill on banner
+      const ledgerPill = document.getElementById("banner-ledger-pill");
+      if (ledgerState.entries && ledgerState.entries.length > 0) {
+        const total = ledgerState.entries.reduce((s, e) => s + (Number(e.cost) || 0), 0);
+        ledgerPill.textContent = `${ledgerState.currency || "£"}${total.toFixed(2)} logged (${ledgerState.entries.length} stops)`;
+        ledgerPill.classList.remove("hidden");
+      } else {
+        ledgerPill.classList.add("hidden");
+      }
+
+      // Populate A/B Variant A & B
       document.getElementById("ab-title-A").value = idea.title || "";
       document.getElementById("ab-scene-A").value = idea.thumbnail_visual || "";
       document.getElementById("ab-text-A").value = idea.thumbnail_text || "";
@@ -1431,7 +1687,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
     });
 
-    // --- A/B VARIANT TESTER LOGIC ---
     function syncAbLivePreview(slot) {
       const titleVal = document.getElementById(`ab-title-${slot}`).value;
       document.getElementById(`ab-feed-title-${slot}`).textContent =
@@ -1449,11 +1704,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       isAbMobileZoom = !isAbMobileZoom;
       const btn = document.getElementById("ab-mobile-btn");
       document.querySelectorAll(".ab-yt-wrap").forEach((el) => {
-        if (isAbMobileZoom) {
-          el.classList.add("max-w-[250px]");
-        } else {
-          el.classList.remove("max-w-[250px]");
-        }
+        if (isAbMobileZoom) el.classList.add("max-w-[250px]");
+        else el.classList.remove("max-w-[250px]");
       });
       btn.textContent = isAbMobileZoom ? "🖥️ Desktop Feed Size" : "📱 Test Mobile Feed Size";
     }
@@ -1499,9 +1751,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         document.getElementById("ab-scene-B").value = data.scene || "";
         document.getElementById("ab-text-B").value = data.textOverlay || "";
         if (data.emotion) document.getElementById("ab-emotion-B").value = data.emotion;
-        if (data.angle_strategy) {
-          document.getElementById("ab-strategy-B").textContent = data.angle_strategy;
-        }
+        if (data.angle_strategy) document.getElementById("ab-strategy-B").textContent = data.angle_strategy;
         syncAbLivePreview("B");
       } catch (err) {
         alert(`Could not pitch Variant B: ${err.message}`);
@@ -1563,10 +1813,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
       try {
         const sharedRefs = await collectReferenceImages();
-        await Promise.all([
-          renderAbVariant("A", sharedRefs),
-          renderAbVariant("B", sharedRefs)
-        ]);
+        await Promise.all([renderAbVariant("A", sharedRefs), renderAbVariant("B", sharedRefs)]);
       } finally {
         btn.disabled = false;
         btn.textContent = "🎬 Render Both A & B";
@@ -1726,7 +1973,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
     }
 
-    // --- TAB 3: SCRIPT & SHOT LIST ---
+    // --- TAB 3: SCRIPT, SHORTS & SHOT LIST ---
     function updateShotProgress() {
       if (!lastScriptData?.field_shot_list) return;
       let total = 0;
@@ -1838,7 +2085,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
           packaging,
           creativeDirection: customDirection,
-          targetLength: document.getElementById("script-length").value
+          targetLength: document.getElementById("script-length").value,
+          ledgerData: ledgerState
         });
 
         checkedShots = [];
@@ -1885,6 +2133,84 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
     }
 
+    function renderShortsCards(shorts) {
+      const grid = document.getElementById("shorts-grid");
+      if (!shorts || shorts.length === 0) {
+        grid.innerHTML = "";
+        return;
+      }
+      grid.innerHTML = shorts.map((s, idx) => `
+        <article class="bg-stone-50 rounded-2xl p-5 border border-stone-200 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                Short #${idx + 1} • ${escapeHtml(s.angle_badge || "Vertical Hook")}
+              </span>
+              <button type="button" onclick="copyTextDirect(this, ${JSON.stringify(
+                `${s.short_title}\n\n[0-3s HOOK]: ${s.hook_0_3s}\n\n${s.spoken_script}\n\n[LOOP]: ${s.loop_bridge}`
+              ).replace(/'/g, "&#39;")})" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">
+                Copy
+              </button>
+            </div>
+            <h4 class="font-editorial text-base font-bold text-stone-900 leading-snug">${escapeHtml(s.short_title)}</h4>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+              <strong>0–3s Visual Hook:</strong> ${escapeHtml(s.hook_0_3s)}
+            </div>
+            <p class="text-xs sm:text-sm text-stone-800 whitespace-pre-line leading-relaxed bg-white p-3 rounded-xl border border-stone-200/80">
+              ${escapeHtml(s.spoken_script)}
+            </p>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-stone-200/80 text-xs">
+            <div class="flex flex-wrap gap-1">
+              ${(s.on_screen_text || []).map((t) => `<span class="px-2 py-0.5 rounded bg-stone-900 text-white font-bold text-[10px]">${escapeHtml(t)}</span>`).join("")}
+            </div>
+            <p class="text-emerald-800 font-medium"><strong>↻ Loop End:</strong> ${escapeHtml(s.loop_bridge)}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function generateShorts() {
+      const btn = document.getElementById("shorts-btn");
+      const status = document.getElementById("shorts-status");
+      const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+
+      btn.disabled = true;
+      btn.textContent = "📱 Writing 3 Shorts...";
+      status.classList.remove("hidden");
+      status.textContent = "Extracting 3 vertical 45–60s Shorts scripts with seamless loop endings...";
+
+      try {
+        const data = await postJson("/api/shorts-assets", {
+          action: "generate-shorts",
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging,
+          scriptData: lastScriptData,
+          ledgerData: ledgerState
+        });
+
+        const shorts = data.shorts || [];
+        renderShortsCards(shorts);
+        status.classList.add("hidden");
+
+        await persistPackagingExtras((pkg) => {
+          pkg.shorts = shorts;
+        });
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📱 Generate 3 Shorts Scripts";
+      }
+    }
+
+    function copyTextDirect(btnEl, text) {
+      navigator.clipboard.writeText(text);
+      const orig = btnEl.textContent;
+      btnEl.textContent = "✓ Copied";
+      setTimeout(() => (btnEl.textContent = orig), 2000);
+    }
+
     function copyScriptMarkdown() {
       if (!lastScriptData) return;
       const idea = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
@@ -1902,7 +2228,375 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       setTimeout(() => (btn.textContent = "Copy MD"), 2000);
     }
 
-    // --- TAB 4: EDIT & PUBLISH ASSISTANT ---
+    // --- TAB 4: LIVE ROUTE, CLOCK & EXPENSE LEDGER + OVERLAY STUDIO ---
+    function setEntryTimeNow() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("entry-time").value = `${hh}:${mm}`;
+    }
+
+    async function saveLedgerMeta() {
+      ledgerState.currency = document.getElementById("ledger-currency").value;
+      ledgerState.budgetCap = parseFloat(document.getElementById("ledger-cap").value) || 0;
+      ledgerState.startTime = document.getElementById("ledger-start").value;
+      ledgerState.endTime = document.getElementById("ledger-end").value;
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+      renderLedgerUI();
+      renderLockedBanner();
+      await persistPackagingExtras((pkg) => {
+        pkg.ledger = ledgerState;
+      });
+    }
+
+    document.getElementById("ledger-entry-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entry = {
+        id: Date.now().toString(),
+        category: document.getElementById("entry-cat").value,
+        label: document.getElementById("entry-label").value.trim(),
+        cost: parseFloat(document.getElementById("entry-cost").value) || 0,
+        route: document.getElementById("entry-route").value.trim(),
+        time: document.getElementById("entry-time").value
+      };
+
+      ledgerState.entries.push(entry);
+      document.getElementById("entry-label").value = "";
+      document.getElementById("entry-cost").value = "";
+      setEntryTimeNow();
+
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+      renderLedgerUI();
+      renderLockedBanner();
+      await persistPackagingExtras((pkg) => {
+        pkg.ledger = ledgerState;
+      });
+    });
+
+    async function removeLedgerEntry(id) {
+      ledgerState.entries = ledgerState.entries.filter((e) => e.id !== id);
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+      renderLedgerUI();
+      renderLockedBanner();
+      await persistPackagingExtras((pkg) => {
+        pkg.ledger = ledgerState;
+      });
+    }
+
+    function computeClockSummary() {
+      if (!ledgerState.startTime) return { label: "No start time set", hudText: "LIVE TRIP LOG" };
+      const start = new Date(ledgerState.startTime);
+      const now = new Date();
+      const end = ledgerState.endTime ? new Date(ledgerState.endTime) : null;
+
+      const diffMs = Math.max(0, now - start);
+      const elapsedHrs = Math.floor(diffMs / 3600000);
+      const elapsedMins = Math.floor((diffMs % 3600000) / 60000);
+
+      if (end && end > start) {
+        const remMs = end - now;
+        if (remMs <= 0) {
+          return { label: "Deadline reached", hudText: "TIME EXPIRED • 00h 00m LEFT" };
+        }
+        const remHrs = Math.floor(remMs / 3600000);
+        const remMins = Math.floor((remMs % 3600000) / 60000);
+        return {
+          label: `${elapsedHrs}h ${elapsedMins}m elapsed (${remHrs}h ${remMins}m left)`,
+          hudText: `${elapsedHrs}h ${elapsedMins}m ELAPSED  •  ${remHrs}h ${remMins}m LEFT`
+        };
+      }
+      return {
+        label: `${elapsedHrs}h ${elapsedMins}m elapsed`,
+        hudText: `${elapsedHrs}h ${elapsedMins}m INTO TRIP`
+      };
+    }
+
+    function renderLedgerUI() {
+      document.getElementById("ledger-currency").value = ledgerState.currency || "£";
+      document.getElementById("ledger-cap").value = ledgerState.budgetCap ?? 200;
+      document.getElementById("ledger-start").value = ledgerState.startTime || "";
+      document.getElementById("ledger-end").value = ledgerState.endTime || "";
+
+      const cur = ledgerState.currency || "£";
+      const cap = Number(ledgerState.budgetCap) || 0;
+      const entries = ledgerState.entries || [];
+      const total = entries.reduce((sum, e) => sum + (Number(e.cost) || 0), 0);
+      const remaining = cap - total;
+      const pct = cap > 0 ? Math.min(100, Math.round((total / cap) * 100)) : 0;
+
+      document.getElementById("ledger-total-display").textContent = `${cur}${total.toFixed(2)}`;
+      document.getElementById("ledger-cap-display").textContent = `/ ${cur}${cap.toFixed(2)}`;
+
+      const bar = document.getElementById("ledger-bar");
+      const pill = document.getElementById("ledger-status-pill");
+      bar.style.width = `${pct}%`;
+
+      if (cap > 0 && remaining < 0) {
+        bar.className = "h-full bg-rose-600 transition-all duration-300";
+        pill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+        pill.textContent = `Over by ${cur}${Math.abs(remaining).toFixed(2)}`;
+        document.getElementById("ledger-remaining-text").textContent = `${cur}${Math.abs(remaining).toFixed(2)} over budget cap`;
+      } else if (pct >= 80) {
+        bar.className = "h-full bg-amber-500 transition-all duration-300";
+        pill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
+        pill.textContent = `${pct}% Used`;
+        document.getElementById("ledger-remaining-text").textContent = `${cur}${remaining.toFixed(2)} remaining`;
+      } else {
+        bar.className = "h-full bg-emerald-500 transition-all duration-300";
+        pill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        pill.textContent = "On Budget";
+        document.getElementById("ledger-remaining-text").textContent = `${cur}${remaining.toFixed(2)} remaining`;
+      }
+
+      const clockInfo = computeClockSummary();
+      document.getElementById("ledger-clock-display").textContent = clockInfo.label;
+      document.getElementById("ledger-stops-count").textContent = `${entries.length} logged item(s)`;
+
+      const listEl = document.getElementById("ledger-entries-list");
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-sm text-stone-400">No expenses or stops logged yet. Add your first flight, train, or coffee above.</div>`;
+      } else {
+        listEl.innerHTML = entries.map((e) => `
+          <div class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-stone-50/70 transition">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold bg-stone-100 text-stone-700 px-2.5 py-1 rounded-lg border border-stone-200">
+                ${escapeHtml(e.time || "--:--")}
+              </span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                ${escapeHtml(e.category)}
+              </span>
+              <span class="text-sm font-bold text-stone-900">${escapeHtml(e.label)}</span>
+              ${e.route ? `<span class="text-xs font-semibold text-stone-500">• ${escapeHtml(e.route)}</span>` : ""}
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="font-mono text-sm font-extrabold text-stone-900">${cur}${Number(e.cost || 0).toFixed(2)}</span>
+              <button onclick="removeLedgerEntry('${e.id}')" class="text-xs text-stone-400 hover:text-red-600 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      renderOverlayCanvas();
+    }
+
+    function syncLedgerToScript() {
+      switchTab("script");
+      generateScript();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderOverlayCanvas() {
+      const canvas = document.getElementById("overlay-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 1920, 1080);
+
+      const template = document.getElementById("overlay-template").value;
+      const cur = ledgerState.currency || "£";
+      const cap = Number(ledgerState.budgetCap) || 200;
+      const entries = ledgerState.entries || [];
+      const total = entries.reduce((sum, e) => sum + (Number(e.cost) || 0), 0);
+      const lastEntry = entries[entries.length - 1];
+      const clockInfo = computeClockSummary();
+
+      if (template === "budget-hud") {
+        // Bottom-left broadcast Budget Counter HUD (1920x1080 safe margin)
+        const x = 96, y = 820, w = 680, h = 176;
+        roundRect(ctx, x, y, w, h, 24);
+        ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = total > cap ? "#EF4444" : "#10B981";
+        ctx.stroke();
+
+        // Accent strip
+        roundRect(ctx, x + 24, y + 24, 10, h - 48, 5);
+        ctx.fillStyle = total > cap ? "#EF4444" : "#10B981";
+        ctx.fill();
+
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("LIVE TRIP SPEND", x + 54, y + 52);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 54px 'Plus Jakarta Sans', sans-serif";
+        const spendStr = `${cur}${total.toFixed(2)}`;
+        ctx.fillText(spendStr, x + 54, y + 112);
+
+        const spendWidth = ctx.measureText(spendStr).width;
+        ctx.fillStyle = "#A1A1AA";
+        ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(` / ${cur}${cap.toFixed(0)} CAP`, x + 64 + spendWidth, y + 112);
+
+        // Progress bar
+        const barX = x + 54, barY = y + 134, barW = w - 84, barH = 14;
+        roundRect(ctx, barX, barY, barW, barH, 7);
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.fill();
+
+        const fillW = cap > 0 ? Math.min(barW, (total / cap) * barW) : 0;
+        if (fillW > 0) {
+          roundRect(ctx, barX, barY, fillW, barH, 7);
+          ctx.fillStyle = total > cap ? "#EF4444" : "#10B981";
+          ctx.fill();
+        }
+      } else if (template === "clock-pill") {
+        // Top-left Clock & Latest Stop Pill
+        const x = 96, y = 80, w = 820, h = 112;
+        roundRect(ctx, x, y, w, h, 24);
+        ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#DC2626";
+        ctx.stroke();
+
+        // Red live dot
+        ctx.beginPath();
+        ctx.arc(x + 44, y + 56, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "#EF4444";
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(clockInfo.hudText, x + 72, y + 52);
+
+        ctx.fillStyle = "#FCD34D";
+        ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+        const subText = lastEntry
+          ? `LATEST: ${lastEntry.label.toUpperCase()} (${cur}${Number(lastEntry.cost).toFixed(2)})`
+          : "READY FOR DEPARTURE";
+        ctx.fillText(subText, x + 72, y + 86);
+      } else if (template === "route-bar") {
+        // Full lower-third Route Progress Bar
+        const x = 96, y = 850, w = 1728, h = 146;
+        roundRect(ctx, x, y, w, h, 24);
+        ctx.fillStyle = "rgba(24, 24, 27, 0.92)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.stroke();
+
+        const stops = entries
+          .map((e) => e.route || e.label)
+          .filter(Boolean)
+          .slice(-5);
+        const displayStops = stops.length > 0 ? stops : ["DEPARTURE", "TRANSIT LEG 1", "DESTINATION"];
+
+        ctx.fillStyle = "#F87171";
+        ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(`ROUTE LOG  •  TOTAL SPEND: ${cur}${total.toFixed(2)}`, x + 44, y + 42);
+
+        const lineY = y + 84;
+        const startX = x + 70;
+        const endX = x + w - 70;
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(startX, lineY);
+        ctx.lineTo(endX, lineY);
+        ctx.stroke();
+
+        displayStops.forEach((stop, i) => {
+          const ratio = displayStops.length === 1 ? 0.5 : i / (displayStops.length - 1);
+          const cx = startX + ratio * (endX - startX);
+          const isLast = i === displayStops.length - 1;
+
+          ctx.beginPath();
+          ctx.arc(cx, lineY, isLast ? 14 : 10, 0, Math.PI * 2);
+          ctx.fillStyle = isLast ? "#10B981" : "#FFFFFF";
+          ctx.fill();
+
+          ctx.fillStyle = isLast ? "#6EE7B7" : "#E4E4E7";
+          ctx.font = isLast ? "800 22px 'Plus Jakarta Sans', sans-serif" : "600 20px 'Plus Jakarta Sans', sans-serif";
+          ctx.textAlign = i === 0 ? "left" : isLast ? "right" : "center";
+          ctx.fillText(stop.slice(0, 22), cx, lineY + 42);
+        });
+        ctx.textAlign = "left";
+      }
+    }
+
+    function downloadOverlayPng() {
+      const canvas = document.getElementById("overlay-canvas");
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `travel-overlay-${document.getElementById("overlay-template").value}.png`;
+      a.click();
+    }
+
+    // --- TAB 5: AI ASSET BRIEFS, EDIT LOGGER & PUBLISH KIT ---
+    function renderAssetBriefs(data) {
+      document.getElementById("assets-video-grid").innerHTML = (data.video_prompts || []).map((v) => `
+        <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-800">${escapeHtml(v.shot_purpose)} (${escapeHtml(v.timestamp_hint)})</span>
+            <button type="button" onclick="copyTextDirect(this, ${JSON.stringify(v.prompt).replace(/'/g, "&#39;")})" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">Copy</button>
+          </div>
+          <p class="text-xs text-stone-700 leading-relaxed bg-white p-3 rounded-lg border border-stone-200/80">${escapeHtml(v.prompt)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("assets-audio-grid").innerHTML = (data.audio_cues || []).map((a) => `
+        <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-900">${escapeHtml(a.cue_name)} • ${escapeHtml(a.duration_bpm)}</span>
+            <button type="button" onclick="copyTextDirect(this, ${JSON.stringify(a.suno_prompt).replace(/'/g, "&#39;")})" class="text-xs font-bold text-amber-800 hover:underline cursor-pointer">Copy</button>
+          </div>
+          <p class="text-xs font-mono text-stone-800 bg-white p-3 rounded-lg border border-stone-200/80">${escapeHtml(a.suno_prompt)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("assets-gfx-grid").innerHTML = (data.motion_graphics || []).map((g) => `
+        <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-200 space-y-1">
+          <span class="text-[11px] font-bold text-emerald-700 uppercase">${escapeHtml(g.timestamp_hint)} • ${escapeHtml(g.graphic_type)}</span>
+          <p class="text-xs font-extrabold text-stone-900">${escapeHtml(g.on_screen_copy)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("assets-status").classList.add("hidden");
+      document.getElementById("assets-output").classList.remove("hidden");
+    }
+
+    async function generateAssetBriefs() {
+      const btn = document.getElementById("assets-btn");
+      const status = document.getElementById("assets-status");
+      const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+
+      btn.disabled = true;
+      btn.textContent = "🎬 Building Prompts...";
+      status.classList.remove("hidden");
+      status.textContent = "Generating Google Veo / Flow B-roll prompts and Suno AI soundtrack cues...";
+
+      try {
+        const data = await postJson("/api/shorts-assets", {
+          action: "generate-assets",
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging,
+          scriptData: lastScriptData,
+          ledgerData: ledgerState
+        });
+
+        renderAssetBriefs(data);
+        await persistPackagingExtras((pkg) => {
+          pkg.asset_briefs = data;
+        });
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎬 Generate B-Roll & Audio Prompts";
+      }
+    }
+
     function setEditSource(mode) {
       editSourceMode = mode;
       document.getElementById("edit-video-box").classList.toggle("hidden", mode !== "video");
@@ -2027,6 +2721,16 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         btn.textContent = "Analysing & Logging...";
         status.textContent = "Cross-referencing footage against your script & building YouTube Studio publish pack...";
 
+        const ledgerNote =
+          ledgerState.entries?.length > 0
+            ? `\n\nVERIFIED TRIP LEDGER (${ledgerState.currency}${ledgerState.entries
+                .reduce((s, e) => s + (Number(e.cost) || 0), 0)
+                .toFixed(2)} total):\n` +
+              ledgerState.entries
+                .map((e) => `- ${e.time || ""} ${e.category}: ${e.label} (${ledgerState.currency}${Number(e.cost).toFixed(2)})`)
+                .join("\n")
+            : "";
+
         const data = await postJson("/api/edit-publish", {
           action: "analyze",
           channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
@@ -2035,7 +2739,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           checkedShots,
           fileUri: editSourceMode === "video" ? uploadedVideoUri : null,
           mimeType: editSourceMode === "video" ? uploadedVideoMime : null,
-          transcript: editSourceMode === "transcript" ? transcript : ""
+          transcript: editSourceMode === "transcript" ? transcript + ledgerNote : ledgerNote
         });
 
         renderEditPublishOutput(data);
@@ -2123,7 +2827,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       triggerDownload("timeline-markers.edl", edl, "text/plain");
     }
 
-    // --- TAB 5: SAVED PROJECTS LIBRARY ---
+    // --- TAB 6: SAVED PROJECTS LIBRARY ---
     async function importStorageThumbnails() {
       if (!sb || !currentUser) return;
       const btn = document.getElementById("import-storage-btn");
@@ -2261,9 +2965,13 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       if (!p) return;
 
       activeProjectId = p.id;
-      abImageUrls = { A: p.thumbnail_url || null, B: p.packaging?.ab_test?.variantB?.imageUrl || null };
+      const pkg = p.packaging || { title: p.title };
+      abImageUrls = { A: p.thumbnail_url || null, B: pkg.ab_test?.variantB?.imageUrl || null };
+      ledgerState = pkg.ledger || { currency: "£", budgetCap: 200, startTime: "", endTime: "", entries: [] };
+
       localStorage.setItem("active_project_id", p.id);
-      localStorage.setItem("locked_packaging", JSON.stringify(p.packaging || { title: p.title }));
+      localStorage.setItem("locked_packaging", JSON.stringify(pkg));
+      localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
       if (p.thumbnail_url) {
         localStorage.setItem("active_thumb_url", p.thumbnail_url);
       } else {
@@ -2273,6 +2981,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       localStorage.setItem("checked_shots", JSON.stringify(checkedShots));
 
       renderLockedBanner();
+      renderLedgerUI();
 
       if (p.thumbnail_url) {
         showThumbnailPreview(p.thumbnail_url);
@@ -2291,6 +3000,14 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         document.getElementById("script-output").classList.add("hidden");
         document.getElementById("copy-script-btn").classList.add("hidden");
         document.getElementById("script-status").classList.remove("hidden");
+      }
+
+      renderShortsCards(pkg.shorts || []);
+
+      if (pkg.asset_briefs) {
+        renderAssetBriefs(pkg.asset_briefs);
+      } else {
+        document.getElementById("assets-output").classList.add("hidden");
       }
 
       if (p.publish_data && Object.keys(p.publish_data).length > 0) {
