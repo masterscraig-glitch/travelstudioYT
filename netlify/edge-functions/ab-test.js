@@ -1,5 +1,5 @@
 import {
-  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, methodNotAllowed, STR, obj
+  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, withStreaming, STR, obj
 } from "../lib/gemini.js";
 
 const STYLE_PRESETS = [
@@ -9,8 +9,7 @@ const STYLE_PRESETS = [
   "Gritty Budget Survival"
 ];
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const { action, channelBible, packaging = {}, variantA = {}, variantB = {} } = await req.json();
@@ -88,6 +87,6 @@ VARIANT B:
   } catch (err) {
     return errorResponse(err, "A/B test error:");
   }
-};
+});
 
 export const config = { path: "/api/ab-test" };
