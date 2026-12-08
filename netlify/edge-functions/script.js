@@ -45,7 +45,7 @@ RETENTION & DIRECTION RULES:
       field_shot_list: arr(obj({ location: STR, shots: arr(STR) }))
     });
 
-    const result = await callGeminiJson(buildRequest(systemInstruction, userPrompt, jsonConfig(schema)));
+    const result = await callGeminiJson(buildRequest(systemInstruction, userPrompt, jsonConfig(schema, 4096)));
     return Response.json(result);
   } catch (err) {
     return errorResponse(err, "Script error:");
