@@ -61,14 +61,14 @@
             Craft travel stories worth clicking.
           </h1>
           <p class="text-sm text-stone-300 mt-4 leading-relaxed">
-            Your private YouTube production desk—built to lock high-CTR packaging, render cinema-grade thumbnails, and script high-retention adventures.
+            Your private YouTube production desk—built to lock high-CTR packaging, render cinema-grade thumbnails, script retention beats, and log raw footage for upload.
           </p>
         </div>
 
-        <div class="space-y-3.5 mt-10 pt-8 border-t border-white/10 text-xs text-stone-300">
+        <div class="space-y-3 mt-10 pt-8 border-t border-white/10 text-xs text-stone-300">
           <div class="flex items-center gap-3">
             <span class="w-6 h-6 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold">1</span>
-            <span>Packaging-first ideation &amp; hook validation</span>
+            <span>Live-grounded ideation &amp; hook validation</span>
           </div>
           <div class="flex items-center gap-3">
             <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">2</span>
@@ -76,7 +76,11 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold">3</span>
-            <span>Cloud-synced retention scripts &amp; field shot lists</span>
+            <span>Retention scripts &amp; synced field shot lists</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold">4</span>
+            <span>AI rough-cut markers &amp; YouTube publish kit</span>
           </div>
         </div>
       </div>
@@ -89,10 +93,6 @@
           </span>
           <h2 class="text-2xl font-extrabold text-stone-900 mt-3">Sign in to your studio</h2>
           <p class="text-xs text-stone-500 mt-1">Enter your Supabase creator credentials to unlock your workspace.</p>
-        </div>
-
-        <div id="config-warning" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-          <strong>Setup needed:</strong> Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>index.html</code> to enable sign-in.
         </div>
 
         <form id="login-form" class="space-y-4">
@@ -118,7 +118,7 @@
   <!-- 2. MAIN AUTHENTICATED CREATOR STUDIO SHELL -->
   <div id="app-shell" class="hidden">
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/90">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
 
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
@@ -131,7 +131,7 @@
             </div>
           </div>
 
-          <div class="flex lg:hidden items-center gap-2">
+          <div class="flex xl:hidden items-center gap-2">
             <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
             <button onclick="signOutUser()" class="text-xs font-semibold text-stone-600 hover:text-red-600 bg-stone-100 hover:bg-red-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
               Sign Out
@@ -140,28 +140,32 @@
         </div>
 
         <nav class="flex flex-wrap items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80">
-          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <button id="tab-ideate" onclick="switchTab('ideate')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
             <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">1</span>
             Ideation
           </button>
-          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
             <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">2</span>
             Thumbnails
           </button>
-          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
             <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">3</span>
             Script &amp; Shots
           </button>
-          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+          <button id="tab-edit" onclick="switchTab('edit')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            <span class="step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center">4</span>
+            Edit &amp; Publish
+          </button>
+          <button id="tab-projects" onclick="switchTab('projects')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
             <span>Saved Projects</span>
             <span id="project-count-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-red-600 text-white">0</span>
           </button>
-          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
-            Channel Bible
+          <button id="tab-bible" onclick="switchTab('bible')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">
+            Bible
           </button>
         </nav>
 
-        <div class="hidden lg:flex items-center gap-3 pl-2">
+        <div class="hidden xl:flex items-center gap-3 pl-2">
           <div class="flex items-center gap-2 text-xs text-stone-600">
             <img src="./Craig.jpg" onerror="this.style.display='none'" class="w-7 h-7 rounded-full object-cover border border-stone-300" alt="Host" />
             <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
@@ -179,7 +183,7 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
 
       <!-- Active Project Production Ribbon -->
-      <div id="locked-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div id="locked-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
           <div id="banner-thumb-wrap" class="hidden sm:block w-24 aspect-video rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
             <img id="banner-thumb-img" src="" class="w-full h-full object-cover" alt="" />
@@ -189,29 +193,34 @@
               <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 ● Active Production
               </span>
-              <span id="sync-status-text" class="text-xs text-stone-400">Saved in cloud</span>
+              <span class="text-xs text-stone-400">Saved in cloud</span>
             </div>
             <h2 id="locked-title" class="font-editorial text-lg sm:text-xl font-bold text-stone-900 mt-1"></h2>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button onclick="switchTab('thumbnail')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2.5 rounded-xl border border-stone-200 transition cursor-pointer">
+          <button onclick="switchTab('thumbnail')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
             2. Thumbnail →
           </button>
-          <button onclick="switchTab('script')" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
-            3. Script &amp; Shots →
+          <button onclick="switchTab('script')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
+            3. Script →
           </button>
-          <button onclick="clearLocked()" class="text-xs font-semibold text-stone-400 hover:text-stone-700 px-2.5 py-2 cursor-pointer">
+          <button onclick="switchTab('edit')" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-2 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
+            4. Edit &amp; Publish →
+          </button>
+          <button onclick="clearLocked()" class="text-xs font-semibold text-stone-400 hover:text-stone-700 px-2 py-2 cursor-pointer">
             Close
           </button>
         </div>
       </div>
 
-      <!-- TAB 1: IDEATION ENGINE -->
+      <!-- =================================================================== -->
+      <!-- TAB 1: IDEATION ENGINE                                              -->
+      <!-- =================================================================== -->
       <section id="view-ideate">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Pitch Your Next Travel Adventure</h2>
-          <p class="text-sm text-stone-500 mt-1">Choose a video format, set your destination, and give the AI wider creative direction to shape the hook and script.</p>
+          <p class="text-sm text-stone-500 mt-1">Grounded with live Google Search—choose a format, destination, and wider creative angle to shape your hook and script.</p>
         </div>
 
         <form id="ideate-form" class="atelier-card p-5 sm:p-6 rounded-2xl mb-8 space-y-5">
@@ -298,7 +307,9 @@
         <div id="results-grid" class="grid grid-cols-1 gap-6"></div>
       </section>
 
-      <!-- TAB 2: THUMBNAIL STUDIO -->
+      <!-- =================================================================== -->
+      <!-- TAB 2: THUMBNAIL STUDIO                                             -->
+      <!-- =================================================================== -->
       <section id="view-thumbnail" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Cinematic Thumbnail Art Director</h2>
@@ -405,7 +416,9 @@
         </div>
       </section>
 
-      <!-- TAB 3: SCRIPT & SHOT LIST -->
+      <!-- =================================================================== -->
+      <!-- TAB 3: SCRIPT & SHOT LIST                                           -->
+      <!-- =================================================================== -->
       <section id="view-script" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Retention Script &amp; Field Shot List</h2>
@@ -470,12 +483,144 @@
         </div>
       </section>
 
-      <!-- TAB 4: SAVED PROJECTS LIBRARY -->
+      <!-- =================================================================== -->
+      <!-- TAB 4: EDIT & PUBLISH ASSISTANT                                     -->
+      <!-- =================================================================== -->
+      <section id="view-edit" class="hidden">
+        <div class="mb-6">
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Edit Logger &amp; YouTube Publish Kit</h2>
+          <p class="text-sm text-stone-500 mt-1">Drop a raw video clip or paste your rough transcript to generate DaVinci/Premiere markers, coverage notes, and YouTube Studio upload copy.</p>
+        </div>
+
+        <div class="atelier-card p-6 rounded-2xl mb-8 space-y-5">
+          <!-- Input Source Switcher -->
+          <div class="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-4">
+            <button type="button" id="src-btn-video" onclick="setEditSource('video')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white transition cursor-pointer">
+              🎬 Upload Video Clip (Direct to Gemini)
+            </button>
+            <button type="button" id="src-btn-transcript" onclick="setEditSource('transcript')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer">
+              📝 Paste Transcript / Field Notes
+            </button>
+          </div>
+
+          <!-- Video Upload Box -->
+          <div id="edit-video-box" class="space-y-3">
+            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Select Filming Clip (MP4, MOV, or WebM)</label>
+            <input id="edit-video-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/*" onchange="resetUploadedFile()" class="block w-full text-xs text-stone-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border file:border-stone-300 file:text-xs file:font-bold file:bg-stone-100 file:text-stone-900 hover:file:bg-stone-200 cursor-pointer" />
+            <p class="text-xs text-stone-400">Streams directly from your browser to Google's Gemini Files API (bypasses Netlify's 6MB limit). Tip: a 480p/720p proxy uploads in seconds.</p>
+          </div>
+
+          <!-- Transcript Box -->
+          <div id="edit-transcript-box" class="hidden space-y-2">
+            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider">Rough Transcript or Voice Memo Notes</label>
+            <textarea id="edit-transcript-text" rows="5" placeholder="Paste your raw spoken transcript, DaVinci auto-captions, or voice notes from your shoot (include rough timestamps like 01:45 if available)..." class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3.5 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <span id="edit-upload-badge" class="text-xs font-semibold text-stone-500">Cross-references your locked script &amp; checked field shots automatically.</span>
+            <button id="edit-analyze-btn" onclick="runEditPublish()" class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer shrink-0">
+              Generate Edit &amp; Publish Kit
+            </button>
+          </div>
+        </div>
+
+        <div id="edit-status" class="text-center py-14 px-6 rounded-3xl border border-dashed border-stone-300 bg-white/60 text-stone-500 text-sm">
+          Upload a clip or paste a rough transcript above, then click <strong class="text-stone-900">Generate Edit &amp; Publish Kit</strong>.
+        </div>
+
+        <div id="edit-output" class="hidden space-y-8">
+          <!-- 1. Timeline Markers & Export -->
+          <div class="atelier-card rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-200 bg-stone-50/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-stone-900 uppercase tracking-wider">Rough-Cut Timeline Markers</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Green = Hero Take • Amber = B-Roll / Graphic Cue • Red = Trim / Retake</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="downloadMarkersCSV()" class="bg-white hover:bg-stone-100 text-stone-800 text-xs font-bold px-3.5 py-2 rounded-xl border border-stone-300 transition cursor-pointer">
+                  ↓ Resolve CSV
+                </button>
+                <button onclick="downloadMarkersEDL()" class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                  ↓ Premiere / CapCut EDL
+                </button>
+              </div>
+            </div>
+            <div id="markers-list" class="divide-y divide-stone-200/80"></div>
+          </div>
+
+          <!-- 2. Coverage & Pacing Audit -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="atelier-card rounded-2xl p-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">★ Hero Takes Found</span>
+              <ul id="audit-heroes" class="mt-3.5 space-y-2 text-sm text-stone-700 list-disc pl-4"></ul>
+            </div>
+            <div class="atelier-card rounded-2xl p-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">⚠ Missing / Bridge Shots</span>
+              <ul id="audit-missing" class="mt-3.5 space-y-2 text-sm text-stone-700 list-disc pl-4"></ul>
+            </div>
+            <div class="atelier-card rounded-2xl p-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-full">✂ Pacing &amp; Graphic Cues</span>
+              <ul id="audit-notes" class="mt-3.5 space-y-2 text-sm text-stone-700 list-disc pl-4"></ul>
+            </div>
+          </div>
+
+          <!-- 3. YouTube Studio Publish Pack -->
+          <div class="atelier-card rounded-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+              <div>
+                <h3 class="font-editorial text-xl font-bold text-stone-900">YouTube Studio Upload Kit</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Ready to copy straight into YouTube Studio on upload day.</p>
+              </div>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">✓ Saved to Project</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">Clickable Chapters</label>
+                  <button onclick="copyField('pub-chapters', this)" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-chapters" rows="7" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-xs font-mono text-stone-900 focus:bg-white focus:outline-none focus:border-red-600"></textarea>
+              </div>
+
+              <div class="lg:col-span-7 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">SEO Video Description</label>
+                  <button onclick="copyField('pub-description', this)" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-description" rows="7" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600"></textarea>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">Pinned Comment Hook</label>
+                  <button onclick="copyField('pub-comment', this)" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-comment" rows="3" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-red-600"></textarea>
+              </div>
+
+              <div class="lg:col-span-7 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-stone-500">YouTube Tags (Comma-Separated)</label>
+                  <button onclick="copyField('pub-tags', this)" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">Copy</button>
+                </div>
+                <textarea id="pub-tags" rows="3" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-xs text-stone-800 focus:bg-white focus:outline-none focus:border-red-600"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: SAVED PROJECTS LIBRARY                                       -->
+      <!-- =================================================================== -->
       <section id="view-projects" class="hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Production Pipeline</h2>
-            <p class="text-sm text-stone-500 mt-1">All your locked pitches, rendered thumbnails, scripts, and shot lists synced in Supabase.</p>
+            <p class="text-sm text-stone-500 mt-1">All your locked pitches, rendered thumbnails, scripts, and publish kits synced in Supabase.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button id="import-storage-btn" onclick="importStorageThumbnails()" class="bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-800 px-3.5 py-2.5 rounded-xl border border-stone-300 transition cursor-pointer">
@@ -496,7 +641,9 @@
         <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
 
-      <!-- TAB 5: CHANNEL BIBLE -->
+      <!-- =================================================================== -->
+      <!-- TAB 6: CHANNEL BIBLE                                                -->
+      <!-- =================================================================== -->
       <section id="view-bible" class="hidden">
         <div class="mb-6">
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Channel Bible</h2>
@@ -510,7 +657,7 @@
           </div>
           <textarea id="bible-input" rows="10" class="w-full bg-stone-50 border border-stone-300 rounded-xl p-4 text-sm text-stone-900 leading-relaxed focus:bg-white focus:outline-none focus:border-red-600 transition"></textarea>
           <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches and scripts.</p>
+            <p class="text-xs text-stone-400">Changes save directly to your Supabase profile and apply to all future pitches, scripts, and publish kits.</p>
             <button onclick="saveBible()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-600/20 transition cursor-pointer">
               Save Channel Bible
             </button>
@@ -549,10 +696,14 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     let activeProjectId = localStorage.getItem("active_project_id") || null;
     let lastIdeasBatch = [];
     let lastScriptData = null;
+    let lastEditPublishData = null;
     let checkedShots = JSON.parse(localStorage.getItem("checked_shots") || "[]");
     let projectsCache = {};
     let defaultPhotoAvailable = true;
     let isMobilePreview = false;
+    let editSourceMode = "video";
+    let uploadedVideoUri = null;
+    let uploadedVideoMime = null;
 
     const bibleInput = document.getElementById("bible-input");
     bibleInput.value = localStorage.getItem("channel_bible") || DEFAULT_BIBLE;
@@ -602,7 +753,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       if (!sb) {
         document.getElementById("auth-loading").classList.add("hidden");
         document.getElementById("auth-gate").classList.remove("hidden");
-        document.getElementById("config-warning").classList.remove("hidden");
         return;
       }
 
@@ -729,15 +879,15 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     function switchTab(tab) {
-      ["ideate", "thumbnail", "script", "projects", "bible"].forEach((t) => {
+      ["ideate", "thumbnail", "script", "edit", "projects", "bible"].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         const num = btn.querySelector(".step-num");
         if (t === tab) {
-          btn.className = "tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
+          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white text-stone-900 shadow-xs border border-stone-200/80 transition cursor-pointer";
           if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-red-600 text-white";
         } else {
-          btn.className = "tab-btn flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
+          btn.className = "tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 hover:text-stone-900 hover:bg-white/60 transition cursor-pointer";
           if (num) num.className = "step-num w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center bg-stone-200/80 text-stone-600";
         }
       });
@@ -753,6 +903,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       localStorage.removeItem("active_project_id");
       localStorage.removeItem("active_thumb_url");
       checkedShots = [];
+      lastScriptData = null;
+      lastEditPublishData = null;
       localStorage.setItem("checked_shots", "[]");
       localStorage.setItem("locked_packaging", JSON.stringify(idea));
 
@@ -784,6 +936,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
     function clearLocked() {
       activeProjectId = null;
+      lastScriptData = null;
+      lastEditPublishData = null;
       localStorage.removeItem("active_project_id");
       localStorage.removeItem("locked_packaging");
       localStorage.removeItem("active_thumb_url");
@@ -831,7 +985,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       emptyBox.classList.add("hidden");
       grid.innerHTML = "";
       statusBox.classList.remove("hidden");
-      statusBox.textContent = "Crafting 3 high-CTR travel concepts tailored to your direction...";
+      statusBox.textContent = "Checking live travel logistics with Google Search & crafting 3 pitches...";
 
       try {
         const data = await postJson("/api/ideate", {
@@ -876,7 +1030,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
             </div>
 
             <div class="mt-4 pt-3.5 border-t border-stone-100 text-xs text-stone-600 flex items-start gap-2">
-              <span class="text-emerald-700 font-bold shrink-0">✓ Logistics Check:</span>
+              <span class="text-emerald-700 font-bold shrink-0">✓ Live Logistics Check:</span>
               <span>${escapeHtml(idea.logistics_check)}</span>
             </div>
           </article>
@@ -1186,7 +1340,229 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       setTimeout(() => (btn.textContent = "Copy MD"), 2000);
     }
 
-    // --- TAB 4: SAVED PROJECTS LIBRARY ---
+    // --- TAB 4: EDIT & PUBLISH ASSISTANT ---
+    function setEditSource(mode) {
+      editSourceMode = mode;
+      document.getElementById("edit-video-box").classList.toggle("hidden", mode !== "video");
+      document.getElementById("edit-transcript-box").classList.toggle("hidden", mode !== "transcript");
+      document.getElementById("src-btn-video").className =
+        mode === "video"
+          ? "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white transition cursor-pointer"
+          : "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer";
+      document.getElementById("src-btn-transcript").className =
+        mode === "transcript"
+          ? "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white transition cursor-pointer"
+          : "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer";
+    }
+
+    function resetUploadedFile() {
+      uploadedVideoUri = null;
+      uploadedVideoMime = null;
+      document.getElementById("edit-upload-badge").textContent = "New clip selected—ready to upload and log.";
+    }
+
+    function renderEditPublishOutput(data) {
+      lastEditPublishData = data;
+
+      document.getElementById("markers-list").innerHTML = (data.markers || []).map((m) => {
+        const c = (m.color || "GREEN").toUpperCase();
+        const badgeStyle =
+          c === "RED"
+            ? "bg-red-50 text-red-700 border-red-200"
+            : c === "AMBER"
+            ? "bg-amber-50 text-amber-800 border-amber-200"
+            : "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return `
+          <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/70 transition">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg border ${badgeStyle}">
+                ${escapeHtml(m.timecode)} • ${escapeHtml(c)}
+              </span>
+              <span class="text-sm font-bold text-stone-900">${escapeHtml(m.label)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-600 sm:max-w-lg">${escapeHtml(m.note)}</p>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("audit-heroes").innerHTML = (data.hero_moments || [])
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
+        .join("");
+      document.getElementById("audit-missing").innerHTML = (data.missing_coverage || [])
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
+        .join("");
+      document.getElementById("audit-notes").innerHTML = (data.edit_notes || [])
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
+        .join("");
+
+      const pk = data.publish_kit || {};
+      document.getElementById("pub-chapters").value = pk.chapters || "";
+      document.getElementById("pub-description").value = pk.description || "";
+      document.getElementById("pub-comment").value = pk.pinned_comment || "";
+      document.getElementById("pub-tags").value = pk.tags || "";
+
+      document.getElementById("edit-status").classList.add("hidden");
+      document.getElementById("edit-output").classList.remove("hidden");
+    }
+
+    async function runEditPublish() {
+      const btn = document.getElementById("edit-analyze-btn");
+      const status = document.getElementById("edit-status");
+      const output = document.getElementById("edit-output");
+      const badge = document.getElementById("edit-upload-badge");
+
+      const packaging = JSON.parse(localStorage.getItem("locked_packaging") || "{}");
+      const transcript = document.getElementById("edit-transcript-text").value.trim();
+      const videoFile = document.getElementById("edit-video-file").files[0];
+
+      if (editSourceMode === "video" && !videoFile && !uploadedVideoUri) {
+        status.classList.remove("hidden");
+        status.textContent = "Select a video file first, or switch to 'Paste Transcript / Field Notes'.";
+        return;
+      }
+      if (editSourceMode === "transcript" && !transcript) {
+        status.classList.remove("hidden");
+        status.textContent = "Paste your rough transcript or field notes first.";
+        return;
+      }
+
+      btn.disabled = true;
+      output.classList.add("hidden");
+      status.classList.remove("hidden");
+
+      try {
+        // Direct-to-Google resumable upload if video mode is selected
+        if (editSourceMode === "video" && videoFile && !uploadedVideoUri) {
+          btn.textContent = "Uploading Clip...";
+          status.textContent = `Opening secure upload session for ${videoFile.name}...`;
+
+          const { uploadUrl } = await postJson("/api/edit-publish", {
+            action: "init-upload",
+            fileName: videoFile.name,
+            fileSize: videoFile.size,
+            mimeType: videoFile.type || "video/mp4"
+          });
+
+          status.textContent = `Streaming ${videoFile.name} directly to Gemini Files API...`;
+          const upRes = await fetch(uploadUrl, {
+            method: "POST",
+            headers: {
+              "X-Goog-Upload-Offset": "0",
+              "X-Goog-Upload-Command": "upload, finalize"
+            },
+            body: videoFile
+          });
+
+          if (!upRes.ok) {
+            throw new Error(`Direct video upload failed (HTTP ${upRes.status}). Try a smaller MP4 proxy or paste a transcript.`);
+          }
+
+          const fileMeta = await upRes.json();
+          uploadedVideoUri = fileMeta.file?.uri;
+          uploadedVideoMime = fileMeta.file?.mimeType || videoFile.type || "video/mp4";
+          badge.textContent = `✓ Uploaded ${videoFile.name} to Gemini`;
+        }
+
+        btn.textContent = "Analysing & Logging...";
+        status.textContent = "Cross-referencing footage against your script & building YouTube Studio publish pack...";
+
+        const data = await postJson("/api/edit-publish", {
+          action: "analyze",
+          channelBible: localStorage.getItem("channel_bible") || DEFAULT_BIBLE,
+          packaging,
+          scriptData: lastScriptData,
+          checkedShots,
+          fileUri: editSourceMode === "video" ? uploadedVideoUri : null,
+          mimeType: editSourceMode === "video" ? uploadedVideoMime : null,
+          transcript: editSourceMode === "transcript" ? transcript : ""
+        });
+
+        renderEditPublishOutput(data);
+
+        if (sb && currentUser && activeProjectId) {
+          await sb.from("projects").update({
+            publish_data: data,
+            status: "ready_to_publish",
+            updated_at: new Date().toISOString()
+          }).eq("id", activeProjectId);
+          await loadProjects();
+        }
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Edit & Publish Kit";
+      }
+    }
+
+    function copyField(elementId, btnEl) {
+      const el = document.getElementById(elementId);
+      navigator.clipboard.writeText(el.value);
+      const orig = btnEl.textContent;
+      btnEl.textContent = "✓ Copied";
+      setTimeout(() => (btnEl.textContent = orig), 2000);
+    }
+
+    function timecodeToFrames(tc, fps = 25) {
+      const parts = String(tc || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
+      let secs = 0;
+      if (parts.length === 3) secs = parts[0] * 3600 + parts[1] * 60 + parts[2];
+      else if (parts.length === 2) secs = parts[0] * 60 + parts[1];
+      else secs = parts[0] || 0;
+      return secs * fps;
+    }
+
+    function formatSmpte(tc, fps = 25) {
+      const totalFrames = timecodeToFrames(tc, fps);
+      const hh = String(Math.floor(totalFrames / (3600 * fps))).padStart(2, "0");
+      const mm = String(Math.floor((totalFrames % (3600 * fps)) / (60 * fps))).padStart(2, "0");
+      const ss = String(Math.floor((totalFrames % (60 * fps)) / fps)).padStart(2, "0");
+      const ff = String(totalFrames % fps).padStart(2, "0");
+      return `${hh}:${mm}:${ss}:${ff}`;
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadMarkersCSV() {
+      if (!lastEditPublishData?.markers) return;
+      const rows = [["#", "Record In", "Color", "Name", "Notes"]];
+      lastEditPublishData.markers.forEach((m, i) => {
+        const c = (m.color || "GREEN").toUpperCase();
+        const resolveColor = c === "RED" ? "Red" : c === "AMBER" ? "Yellow" : "Green";
+        rows.push([
+          i + 1,
+          formatSmpte(m.timecode),
+          resolveColor,
+          `"${String(m.label || "").replace(/"/g, '""')}"`,
+          `"${String(m.note || "").replace(/"/g, '""')}"`
+        ]);
+      });
+      triggerDownload("timeline-markers.csv", rows.map((r) => r.join(",")).join("\n"), "text/csv");
+    }
+
+    function downloadMarkersEDL() {
+      if (!lastEditPublishData?.markers) return;
+      let edl = "TITLE: TRAVEL STUDIO MARKERS\nFCM: NON-DROP FRAME\n\n";
+      lastEditPublishData.markers.forEach((m, i) => {
+        const num = String(i + 1).padStart(3, "0");
+        const tc = formatSmpte(m.timecode);
+        const c = (m.color || "GREEN").toUpperCase();
+        const edlColor = c === "RED" ? "ResolveColorRed" : c === "AMBER" ? "ResolveColorYellow" : "ResolveColorGreen";
+        edl += `${num}  001      V     C        ${tc} ${tc} ${tc} ${tc}\n`;
+        edl += ` |C:${edlColor} |M:${m.label} - ${m.note} |D:1\n\n`;
+      });
+      triggerDownload("timeline-markers.edl", edl, "text/plain");
+    }
+
+    // --- TAB 5: SAVED PROJECTS LIBRARY ---
     async function importStorageThumbnails() {
       if (!sb || !currentUser) return;
       const btn = document.getElementById("import-storage-btn");
@@ -1272,8 +1648,17 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
       document.getElementById("projects-empty").classList.toggle("hidden", list.length > 0);
       document.getElementById("projects-grid").innerHTML = list.map((p) => {
-        const statusLabel = p.script_data ? "Scripted" : p.thumbnail_url ? "Thumbnail Ready" : "Packaging Locked";
-        const statusColor = p.script_data
+        const hasPublish = p.publish_data && Object.keys(p.publish_data).length > 0;
+        const statusLabel = hasPublish
+          ? "Publish Ready"
+          : p.script_data
+          ? "Scripted"
+          : p.thumbnail_url
+          ? "Thumbnail Ready"
+          : "Packaging Locked";
+        const statusColor = hasPublish
+          ? "text-sky-800 bg-sky-50 border-sky-200"
+          : p.script_data
           ? "text-emerald-800 bg-emerald-50 border-emerald-200"
           : p.thumbnail_url
           ? "text-amber-800 bg-amber-50 border-amber-200"
@@ -1339,12 +1724,21 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
       if (p.script_data) {
         renderScriptOutput(p.script_data);
-        switchTab("script");
       } else {
+        lastScriptData = null;
         document.getElementById("script-output").classList.add("hidden");
         document.getElementById("copy-script-btn").classList.add("hidden");
         document.getElementById("script-status").classList.remove("hidden");
-        switchTab(p.thumbnail_url ? "script" : "thumbnail");
+      }
+
+      if (p.publish_data && Object.keys(p.publish_data).length > 0) {
+        renderEditPublishOutput(p.publish_data);
+        switchTab("edit");
+      } else {
+        lastEditPublishData = null;
+        document.getElementById("edit-output").classList.add("hidden");
+        document.getElementById("edit-status").classList.remove("hidden");
+        switchTab(p.script_data ? "script" : p.thumbnail_url ? "script" : "thumbnail");
       }
     }
 
