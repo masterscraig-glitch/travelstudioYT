@@ -1,10 +1,9 @@
 import {
-  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, methodNotAllowed,
+  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, withStreaming,
   formatLedger, STR, arr, obj
 } from "../lib/gemini.js";
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const { action, channelBible, packaging = {}, scriptData = null, ledgerData = null } = await req.json();
@@ -83,6 +82,6 @@ ${scriptSummary}`;
   } catch (err) {
     return errorResponse(err, "Shorts & assets error:");
   }
-};
+});
 
 export const config = { path: "/api/shorts-assets" };
