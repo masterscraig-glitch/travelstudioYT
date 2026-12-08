@@ -1,5 +1,5 @@
-const CACHE_NAME = "travel-studio-pwa-v3";
-const CORE_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/Craig.jpg"];
+const CACHE_NAME = "travel-studio-pwa-v4";
+const CORE_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/Craig.jpg", "/route-map-ui.js", "/studio-upgrades.js"];
 const CDN_ASSETS = [
   "https://cdn.tailwindcss.com",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"

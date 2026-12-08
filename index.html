@@ -180,7 +180,7 @@
           </button>
           <button id="tab-thumbnail" onclick="switchTab('thumbnail')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
             <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">2</span>
-            Thumbnails &amp; A/B
+            Thumbnails &amp; A/B/C
           </button>
           <button id="tab-script" onclick="switchTab('script')" class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer">
             <span class="step-num w-4 h-4 rounded text-[10px] font-bold flex items-center justify-center">3</span>
@@ -251,7 +251,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button onclick="openAbTester()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 px-3 py-2 rounded-xl border border-amber-300 transition cursor-pointer">
-            ⚔️ A/B Hooks
+            ⚔️ A/B/C Hooks
           </button>
           <button onclick="switchTab('script')" class="text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-800 px-3 py-2 rounded-xl border border-stone-200 transition cursor-pointer">
             3. Script &amp; Shots →
@@ -367,7 +367,7 @@
       <section id="view-thumbnail" class="hidden">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Thumbnail Studio &amp; A/B Variant Tester</h2>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-stone-900">Thumbnail Studio &amp; A/B/C Variant Tester</h2>
             <p class="text-sm text-stone-500 mt-1">Render single mockups or pit two competing Title + Thumbnail hooks side by side before publishing.</p>
           </div>
 
@@ -376,7 +376,7 @@
               🎨 Single Studio
             </button>
             <button type="button" id="thumb-mode-ab" onclick="setThumbMode('ab')" class="px-3.5 py-2 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition cursor-pointer">
-              ⚔️ A/B Variant Tester
+              ⚔️ A/B/C Variant Tester
             </button>
           </div>
         </div>
@@ -1959,7 +1959,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
             showAbThumbnailPreview("A", publicUrl);
             localStorage.setItem("active_thumb_url", publicUrl);
 
-            if (activeProjectId) {
+            if (activeProjectId && !String(activeProjectId).startsWith("local-")) {
               await sb.from("projects").update({
                 thumbnail_url: publicUrl,
                 status: "thumbnail_ready",
@@ -2400,7 +2400,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         renderScriptOutput(data);
 
         if (sb && currentUser && navigator.onLine) {
-          if (activeProjectId) {
+          if (activeProjectId && !String(activeProjectId).startsWith("local-")) {
             const { error: scrErr } = await sb.from("projects").update({
               packaging,
               script_data: data,
@@ -3476,5 +3476,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
  </script>
   <script src="./route-map-ui.js?v=2"></script>
+  <script src="./studio-upgrades.js?v=1"></script>
 </body>
 </html>
