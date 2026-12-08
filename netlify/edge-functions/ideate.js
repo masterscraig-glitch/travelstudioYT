@@ -1,7 +1,6 @@
-import { requireUser, callGeminiJson, buildRequest, errorResponse, methodNotAllowed } from "../lib/gemini.js";
+import { requireUser, callGeminiJson, buildRequest, errorResponse, withStreaming } from "../lib/gemini.js";
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const { channelBible, category, destination, creativeDirection } = await req.json();
@@ -43,6 +42,6 @@ RULES:
   } catch (err) {
     return errorResponse(err, "Ideation error:");
   }
-};
+});
 
 export const config = { path: "/api/ideate" };
