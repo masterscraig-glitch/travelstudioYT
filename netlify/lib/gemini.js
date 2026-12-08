@@ -4,7 +4,8 @@ export const IMAGE_MODEL = "gemini-3.1-flash-image";
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com";
 
 // Total time we'll wait on Gemini for one request (streaming keeps Netlify's connection alive meanwhile).
-const TIME_BUDGET_MS = 55000;
+const TIME_BUDGET_MS = 45000;
+const PER_MODEL_TIMEOUT_MS = 18000;
 // Models that returned 404 ("not found") are skipped for the rest of this server instance's life.
 const unavailableModels = new Set();
 
@@ -146,8 +147,9 @@ export async function callGeminiJson(body, models = TEXT_MODELS) {
       if (remaining < 5000) break;
       triedAny = true;
 
+      const modelTimeout = Math.min(remaining, PER_MODEL_TIMEOUT_MS);
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), remaining);
+      const timer = setTimeout(() => controller.abort(), modelTimeout);
       let res;
       let data;
       try {
@@ -160,7 +162,9 @@ export async function callGeminiJson(body, models = TEXT_MODELS) {
         data = await res.json().catch(() => ({}));
       } catch (err) {
         if (err.name === "AbortError") {
-          throw httpError(504, "Gemini took too long to answer. Try again, or make the request a little simpler.");
+          lastError = `${model} timed out after ${Math.round(modelTimeout / 1000)}s.`;
+          console.warn(`${model} timed out, failing over to next model...`);
+          continue;
         }
         lastError = err.message || lastError;
         continue;
