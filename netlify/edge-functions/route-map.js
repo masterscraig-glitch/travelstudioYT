@@ -1,13 +1,12 @@
 import {
-  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, methodNotAllowed,
+  requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, withStreaming,
   httpError, STR, arr, obj
 } from "../lib/gemini.js";
 
 const NUM = { type: "NUMBER" };
 const MODES = ["flight", "rail", "road", "ferry", "walk"];
 
-export default async (req) => {
-  if (req.method !== "POST") return methodNotAllowed();
+export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const { action, places = [], entries = [], notes = [] } = await req.json();
@@ -69,6 +68,6 @@ ${noteLines.join("\n") || "None"}`;
   } catch (err) {
     return errorResponse(err, "Route map error:");
   }
-};
+});
 
 export const config = { path: "/api/route-map" };
