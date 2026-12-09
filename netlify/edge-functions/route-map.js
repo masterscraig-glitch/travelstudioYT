@@ -1,3 +1,4 @@
+// netlify/edge-functions/route-map.js
 import {
   requireUser, callGeminiJson, buildRequest, jsonConfig, errorResponse, withStreaming,
   httpError, STR, arr, obj
@@ -6,10 +7,98 @@ import {
 const NUM = { type: "NUMBER" };
 const MODES = ["flight", "rail", "road", "ferry", "walk"];
 
+function decodePolyline(encoded) {
+  if (!encoded || typeof encoded !== "string") return [];
+  const coords = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
+
+  while (index < encoded.length) {
+    let b;
+    let shift = 0;
+    let result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    const dlat = result & 1 ? ~(result >> 1) : result >> 1;
+    lat += dlat;
+
+    shift = 0;
+    result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    const dlng = result & 1 ? ~(result >> 1) : result >> 1;
+    lng += dlng;
+
+    coords.push([lat / 1e5, lng / 1e5]);
+  }
+  return coords;
+}
+
+function downsamplePath(coords, maxPts = 220) {
+  if (coords.length <= maxPts) return coords;
+  const out = [];
+  const step = (coords.length - 1) / (maxPts - 1);
+  for (let i = 0; i < maxPts; i++) {
+    out.push(coords[Math.round(i * step)]);
+  }
+  return out;
+}
+
+async function fetchGoogleRoadPath(a, b) {
+  const apiKey =
+    (typeof Netlify !== "undefined" && Netlify.env?.get("GOOGLE_MAPS_API_KEY")) ||
+    (typeof process !== "undefined" && process.env?.GOOGLE_MAPS_API_KEY) ||
+    "";
+  if (!apiKey) return null;
+
+  const url = new URL("https://maps.googleapis.com/maps/api/directions/json");
+  url.searchParams.set("origin", `${a.lat},${a.lon}`);
+  url.searchParams.set("destination", `${b.lat},${b.lon}`);
+  url.searchParams.set("mode", "driving");
+  url.searchParams.set("key", apiKey);
+
+  const res = await fetch(url.toString());
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => ({}));
+  const points = data?.routes?.[0]?.overview_polyline?.points;
+  if (!points) return null;
+
+  const decoded = decodePolyline(points).map(([lat, lon]) => ({ lat, lon }));
+  if (decoded.length < 2) return null;
+  return downsamplePath(decoded, 220);
+}
+
 export default withStreaming(async (req) => {
   try {
     await requireUser(req);
-    const { action, places = [], entries = [], notes = [] } = await req.json();
+    const body = await req.json();
+    const { action, places = [], entries = [], notes = [], legs = [] } = body;
+
+    if (action === "road-paths") {
+      const safeLegs = Array.isArray(legs) ? legs.slice(0, 20) : [];
+      const paths = await Promise.all(
+        safeLegs.map(async (leg) => {
+          const a = leg?.a;
+          const b = leg?.b;
+          if (!a || !b || !Number.isFinite(a.lat) || !Number.isFinite(a.lon) || !Number.isFinite(b.lat) || !Number.isFinite(b.lon)) {
+            return null;
+          }
+          try {
+            return await fetchGoogleRoadPath(a, b);
+          } catch {
+            return null;
+          }
+        })
+      );
+      return Response.json({ paths });
+    }
 
     const systemInstruction = `
 You are a precise geographic data assistant preparing stops for an animated travel route map.
