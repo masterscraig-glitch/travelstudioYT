@@ -79,7 +79,7 @@ export default withStreaming(async (req) => {
   try {
     await requireUser(req);
     const body = await req.json();
-    const { action, places = [], entries = [], notes = [], legs = [] } = body;
+    const { action, places = [], entries = [], notes = [], legs = [], stops: rawStops = [] } = body;
 
     if (action === "road-paths") {
       const safeLegs = Array.isArray(legs) ? legs.slice(0, 20) : [];
@@ -100,6 +100,22 @@ export default withStreaming(async (req) => {
       return Response.json({ paths });
     }
 
+    if (action === "resolve-countries") {
+      const list = Array.isArray(rawStops) ? rawStops.slice(0, 25) : [];
+      if (!list.length) return Response.json({ countries: [] });
+      const sys = `Return the 2-letter ISO 3166-1 alpha-2 country code (uppercase, e.g. "GB", "BG", "DE", "US", "JP", "FR", "IT", "ES", "TR", "GR") for each place/coordinate in exact order.`;
+      const prompt = list
+        .map((s, i) => `${i + 1}. ${s.name || "Stop"} (${Number(s.lat).toFixed(4)}, ${Number(s.lon).toFixed(4)})`)
+        .join("\n");
+      const schema = obj({ countries: arr(STR) });
+      const res = await callGeminiJson(buildRequest(sys, prompt, jsonConfig(schema, 1024)));
+      const countries = (res.countries || []).map((c) => {
+        const clean = String(c || "").trim().toUpperCase();
+        return /^[A-Z]{2}$/.test(clean) ? clean : "";
+      });
+      return Response.json({ countries });
+    }
+
     const systemInstruction = `
 You are a precise geographic data assistant preparing stops for an animated travel route map.
 
@@ -107,8 +123,9 @@ RULES:
 1. Coordinates in WGS84 decimal degrees with 4 decimal places. lat between -90 and 90, lon between -180 and 180.
 2. A 3-letter IATA code or an airport name means that airport. A city name means the city centre. A station, port or landmark means that exact place.
 3. "name" is a short map label (e.g. "London Gatwick", "Sofia", "Plovdiv"), max 22 characters.
-4. "mode" is how the traveller leaves this stop for the NEXT stop: flight, rail, road, ferry or walk. For the final stop repeat the previous leg's mode.
-5. If a place is ambiguous, pick the most likely one for a traveller given the context. Never invent places.
+4. "country" is the 2-letter ISO 3166-1 alpha-2 country code in uppercase (e.g. "GB", "BG", "DE", "US", "JP").
+5. "mode" is how the traveller leaves this stop for the NEXT stop: flight, rail, road, ferry or walk. For the final stop repeat the previous leg's mode.
+6. If a place is ambiguous, pick the most likely one for a traveller given the context. Never invent places.
     `.trim();
 
     let userPrompt;
@@ -138,7 +155,7 @@ ${noteLines.join("\n") || "None"}`;
     }
 
     const schema = obj({
-      stops: arr(obj({ name: STR, lat: NUM, lon: NUM, mode: { type: "STRING", enum: MODES } }))
+      stops: arr(obj({ name: STR, country: STR, lat: NUM, lon: NUM, mode: { type: "STRING", enum: MODES } }))
     });
     const result = await callGeminiJson(buildRequest(systemInstruction, userPrompt, jsonConfig(schema, 4096)));
 
@@ -146,12 +163,16 @@ ${noteLines.join("\n") || "None"}`;
       .filter(
         (s) => Number.isFinite(s.lat) && Number.isFinite(s.lon) && Math.abs(s.lat) <= 90 && Math.abs(s.lon) <= 180
       )
-      .map((s) => ({
-        name: String(s.name || "Stop").slice(0, 30),
-        lat: Number(s.lat),
-        lon: Number(s.lon),
-        mode: MODES.includes(s.mode) ? s.mode : "flight"
-      }));
+      .map((s) => {
+        const cc = String(s.country || "").trim().toUpperCase();
+        return {
+          name: String(s.name || "Stop").slice(0, 30),
+          country: /^[A-Z]{2}$/.test(cc) ? cc : "",
+          lat: Number(s.lat),
+          lon: Number(s.lon),
+          mode: MODES.includes(s.mode) ? s.mode : "flight"
+        };
+      });
     if (!stops.length) throw httpError(502, "Couldn't locate those places. Try a more specific name.");
     return Response.json({ stops });
   } catch (err) {
