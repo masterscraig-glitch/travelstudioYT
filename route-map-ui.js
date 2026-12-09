@@ -1,4 +1,4 @@
-// Travel Studio — Animated Route Map (adds a card to the Edit & Publish tab)
+// route-map-ui.js — Travel Studio Animated Route Map (adds a card to the Edit & Publish tab)
 (() => {
   const W = 1920;
   const H = 1080;
@@ -10,19 +10,42 @@
   ];
   const ATLAS_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
   const MODES = { flight: "✈️ Flight", rail: "🚆 Rail", road: "🚗 Road", ferry: "⛴️ Ferry", walk: "🚶 Walk" };
-  const MODE_WORD = { flight: "FLIGHT", rail: "RAIL", road: "ROAD", ferry: "FERRY", walk: "ON FOOT" };
-  const DASH = { flight: [], rail: [22, 12], road: [10, 10], ferry: [2, 12], walk: [2, 9] };
+  const MODE_WORD = { flight: "FLIGHT", rail: "RAIL", road: "ROAD TRIP", ferry: "FERRY", walk: "ON FOOT" };
+  const DASH = { flight: [], rail: [22, 12], road: [], ferry: [4, 12], walk: [2, 10] };
   const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
+
   const THEMES = {
     dark: {
       ocean: "#0B1120", land: "#1C2536", border: "rgba(148,163,184,0.28)", vignette: "rgba(0,0,0,0.45)",
-      route: "#F43F5E", stopFill: "#0B1120", labelBg: "rgba(15,23,42,0.88)", labelText: "#F8FAFC",
-      cardBg: "rgba(15,23,42,0.9)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#CBD5E1"
+      route: "#F43F5E", accent: "#38BDF8", stopFill: "#0B1120", labelBg: "rgba(15,23,42,0.88)", labelText: "#F8FAFC",
+      cardBg: "rgba(15,23,42,0.92)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#CBD5E1"
     },
     light: {
       ocean: "#D6E6F2", land: "#F7F3EA", border: "rgba(87,83,78,0.28)", vignette: "rgba(28,25,23,0.18)",
-      route: "#DC2626", stopFill: "#FFFFFF", labelBg: "rgba(28,25,23,0.88)", labelText: "#FFFFFF",
-      cardBg: "rgba(28,25,23,0.9)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#D6D3D1"
+      route: "#DC2626", accent: "#0284C7", stopFill: "#FFFFFF", labelBg: "rgba(28,25,23,0.88)", labelText: "#FFFFFF",
+      cardBg: "rgba(28,25,23,0.92)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#D6D3D1"
+    },
+    atlas: {
+      ocean: "#1D9BF0", land: "#FDE047", border: "#0F172A", vignette: "rgba(15,23,42,0.22)",
+      route: "#FF2E63", accent: "#10B981", stopFill: "#FFFFFF", labelBg: "#0F172A", labelText: "#FEF08A",
+      cardBg: "#0F172A", cardText: "#FFFFFF", cardSub: "#4ADE80", cardMuted: "#E2E8F0",
+      landPalette: ["#FACC15", "#FB923C", "#4ADE80", "#38BDF8", "#C084FC", "#F472B6"]
+    },
+    neon: {
+      ocean: "#060414", land: "#140D2E", border: "rgba(34,211,238,0.45)", vignette: "rgba(255,0,128,0.22)",
+      route: "#00F5D4", accent: "#FF2A85", stopFill: "#09051D", labelBg: "rgba(13,8,38,0.94)", labelText: "#67E8F9",
+      cardBg: "rgba(13,8,38,0.94)", cardText: "#FFFFFF", cardSub: "#FF2A85", cardMuted: "#A5F3FC"
+    },
+    arcade: {
+      ocean: "#2563EB", land: "#22C55E", border: "#052E16", vignette: "rgba(15,23,42,0.28)",
+      route: "#FACC15", accent: "#FB7185", stopFill: "#FEF08A", labelBg: "#1E1B4B", labelText: "#FDE047",
+      cardBg: "#1E1B4B", cardText: "#FFFFFF", cardSub: "#FACC15", cardMuted: "#C7D2FE",
+      landPalette: ["#22C55E", "#16A34A", "#84CC16", "#10B981", "#EAB308"]
+    },
+    parchment: {
+      ocean: "#C9DFEA", land: "#F4E7CE", border: "rgba(120,83,42,0.38)", vignette: "rgba(92,58,24,0.24)",
+      route: "#B91C1C", accent: "#0F766E", stopFill: "#FFFBEB", labelBg: "#3F2612", labelText: "#FEF3C7",
+      cardBg: "#3F2612", cardText: "#FEF3C7", cardSub: "#FBBF24", cardMuted: "#E7D5B5"
     }
   };
 
@@ -37,6 +60,7 @@
   let placeholderMsg = "Add at least two stops to draw your route.";
   let mapPromise = null;
   let land = null;
+  let countries = null;
   let borders = null;
 
   const $ = (id) => document.getElementById(id);
@@ -46,16 +70,17 @@
 
   // ---------- Data (stored inside the project's ledger) ----------
   function rm() {
-    if (typeof ledgerState === "undefined") return { stops: [], theme: "dark", duration: 8, title: "" };
+    if (typeof ledgerState === "undefined") return { stops: [], theme: "atlas", duration: 8, title: "" };
     if (!ledgerState.routeMap || typeof ledgerState.routeMap !== "object") {
-      ledgerState.routeMap = { stops: [], theme: "dark", duration: 8, title: "" };
+      ledgerState.routeMap = { stops: [], theme: "atlas", duration: 8, title: "" };
     }
     const r = ledgerState.routeMap;
     if (!Array.isArray(r.stops)) r.stops = [];
+    if (!r.roadCache || typeof r.roadCache !== "object") r.roadCache = {};
     return r;
   }
 
-  function save() {
+  function save(skipRebuild = false) {
     try {
       localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
     } catch {}
@@ -65,7 +90,7 @@
       });
     }
     renderStopsList();
-    rebuild();
+    if (!skipRebuild) rebuild();
   }
 
   // ---------- Map data ----------
@@ -88,6 +113,7 @@
         if (!res.ok) throw new Error("Couldn't load the world map outline.");
         const topo = await res.json();
         land = topojson.feature(topo, topo.objects.land);
+        countries = topojson.feature(topo, topo.objects.countries);
         borders = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
       })().catch((err) => {
         mapPromise = null;
@@ -97,11 +123,20 @@
     return mapPromise;
   }
 
-  // ---------- Geometry ----------
+  // ---------- Geometry & Google Road Routing ----------
   function polyLen(pts) {
     let len = 0;
     for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     return len;
+  }
+
+  function pathKm(coords) {
+    if (!Array.isArray(coords) || coords.length < 2) return 0;
+    let total = 0;
+    for (let i = 1; i < coords.length; i++) {
+      total += d3.geoDistance([coords[i - 1].lon, coords[i - 1].lat], [coords[i].lon, coords[i].lat]) * 6371;
+    }
+    return total;
   }
 
   function partial(pts, f) {
@@ -118,7 +153,54 @@
     return out;
   }
 
-  function legPoints(a, b, mode, proj) {
+  function roadKey(a, b) {
+    return `${Number(a.lat).toFixed(4)},${Number(a.lon).toFixed(4)}->${Number(b.lat).toFixed(4)},${Number(b.lon).toFixed(4)}`;
+  }
+
+  async function hydrateRoadLegs(stops) {
+    const r = rm();
+    const missing = [];
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i];
+      const b = stops[i + 1];
+      const mode = MODES[a.mode] ? a.mode : "flight";
+      if (mode !== "road") continue;
+      const key = roadKey(a, b);
+      if (!Array.isArray(r.roadCache[key]) || r.roadCache[key].length < 2) {
+        missing.push({ idx: i, key, a, b });
+      }
+    }
+    if (!missing.length || !navigator.onLine || typeof postJson !== "function") return false;
+
+    try {
+      const res = await postJson("/api/route-map", {
+        action: "road-paths",
+        legs: missing.map((m) => ({ a: m.a, b: m.b }))
+      });
+      let updated = false;
+      (res.paths || []).forEach((coords, i) => {
+        if (Array.isArray(coords) && coords.length >= 2) {
+          r.roadCache[missing[i].key] = coords;
+          updated = true;
+        }
+      });
+      if (updated) {
+        try {
+          localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+        } catch {}
+        if (typeof persistPackagingExtras === "function") {
+          persistPackagingExtras((pkg) => {
+            pkg.ledger = ledgerState;
+          });
+        }
+      }
+      return updated;
+    } catch {
+      return false;
+    }
+  }
+
+  function legPoints(a, b, mode, proj, roadCoords = null) {
     const N = 120;
     if (mode === "flight") {
       const interp = d3.geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
@@ -132,13 +214,28 @@
         nx = -nx;
         ny = -ny;
       }
-      const lift = Math.min(len * 0.16, 150);
+      const lift = Math.min(len * 0.18, 165);
       pts = pts.map(([x, y], i) => {
         const k = Math.sin((Math.PI * i) / N) * lift;
         return [x + nx * k, y + ny * k];
       });
       return pts;
     }
+
+    if (mode === "road" && Array.isArray(roadCoords) && roadCoords.length >= 2) {
+      return roadCoords.map((c) => proj([c.lon, c.lat]));
+    }
+
+    if (mode === "road") {
+      // Fun winding road curve fallback when Google Maps API key isn't configured
+      return d3.range(N + 1).map((i) => {
+        const t = i / N;
+        const base = proj([a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t]);
+        const wave = Math.sin(t * Math.PI * 3) * 14 * Math.sin(t * Math.PI);
+        return [base[0], base[1] - wave];
+      });
+    }
+
     return d3.range(N + 1).map((i) => {
       const t = i / N;
       return proj([a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t]);
@@ -150,18 +247,46 @@
     c.width = W;
     c.height = H;
     const ctx = c.getContext("2d");
+
     ctx.fillStyle = T.ocean;
     ctx.fillRect(0, 0, W, H);
+
+    // Subtle latitude/longitude grid for fun atlas / neon / parchment feel
+    ctx.save();
+    ctx.strokeStyle = T.themeName === "neon" ? "rgba(34,211,238,0.10)" : "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 1;
+    for (let lon = -180; lon <= 180; lon += 30) {
+      const p1 = proj([lon, -75]);
+      const p2 = proj([lon, 75]);
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     const path = d3.geoPath(proj, ctx);
-    ctx.beginPath();
-    path(land);
-    ctx.fillStyle = T.land;
-    ctx.fill();
+
+    if (Array.isArray(T.landPalette) && T.landPalette.length && countries?.features?.length) {
+      countries.features.forEach((feat, idx) => {
+        ctx.beginPath();
+        path(feat);
+        ctx.fillStyle = T.landPalette[idx % T.landPalette.length];
+        ctx.fill();
+      });
+    } else {
+      ctx.beginPath();
+      path(land);
+      ctx.fillStyle = T.land;
+      ctx.fill();
+    }
+
     ctx.beginPath();
     path(borders);
     ctx.strokeStyle = T.border;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = T.themeName === "atlas" || T.themeName === "arcade" ? 2.2 : 1.4;
     ctx.stroke();
+
     const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
     g.addColorStop(0, "rgba(0,0,0,0)");
     g.addColorStop(1, T.vignette);
@@ -175,7 +300,6 @@
     const raw = r.stops.filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon));
     if (raw.length < 2) return null;
 
-    // Unwrap longitudes so routes across the date line stay continuous.
     const stops = [];
     raw.forEach((s, i) => {
       let lon = s.lon;
@@ -187,16 +311,24 @@
       stops.push({ ...s, lon, lat: Math.max(-80, Math.min(80, s.lat)) });
     });
 
-    const lons = stops.map((s) => s.lon);
-    const lats = stops.map((s) => s.lat);
+    const extraCoords = [];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (stops[i].mode === "road") {
+        const cached = r.roadCache[roadKey(stops[i], stops[i + 1])];
+        if (Array.isArray(cached)) cached.forEach((c) => extraCoords.push([c.lon, c.lat]));
+      }
+    }
+
+    const lons = [...stops.map((s) => s.lon), ...extraCoords.map((c) => c[0])];
+    const lats = [...stops.map((s) => s.lat), ...extraCoords.map((c) => c[1])];
     const minLon = Math.min(...lons);
     const maxLon = Math.max(...lons);
     const minLat = Math.min(...lats);
     const maxLat = Math.max(...lats);
     const cLon = (minLon + maxLon) / 2;
     const cLat = (minLat + maxLat) / 2;
-    const spanLon = Math.min(340, Math.max(maxLon - minLon, 5) * 1.15);
-    const spanLat = Math.min(150, Math.max(maxLat - minLat, 3) * 1.15);
+    const spanLon = Math.min(340, Math.max(maxLon - minLon, 5) * 1.18);
+    const spanLat = Math.min(150, Math.max(maxLat - minLat, 3) * 1.18);
     const box = {
       type: "MultiPoint",
       coordinates: [
@@ -211,8 +343,10 @@
       const a = stops[i];
       const b = stops[i + 1];
       const mode = MODES[a.mode] ? a.mode : "flight";
-      const pts = legPoints(a, b, mode, proj);
-      legs.push({ a, b, mode, pts, len: polyLen(pts), km: d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371 });
+      const roadCoords = mode === "road" ? r.roadCache[roadKey(a, b)] || null : null;
+      const pts = legPoints(a, b, mode, proj, roadCoords);
+      const km = mode === "road" && roadCoords ? pathKm(roadCoords) : d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
+      legs.push({ a, b, mode, pts, len: polyLen(pts), km });
     }
     const weights = legs.map((l) => Math.max(Math.sqrt(l.len), 10));
     const sum = weights.reduce((x, y) => x + y, 0);
@@ -223,18 +357,19 @@
       l.end = acc / sum;
     });
 
-    const theme = THEMES[r.theme] ? r.theme : "dark";
+    const themeKey = THEMES[r.theme] ? r.theme : "atlas";
+    const T = { ...THEMES[themeKey], themeName: themeKey };
     return {
       stops,
       pts: stops.map((s) => proj([s.lon, s.lat])),
       legs,
-      theme,
+      theme: themeKey,
       title: r.title || "",
-      base: drawBase(proj, THEMES[theme])
+      base: drawBase(proj, T)
     };
   }
 
-  // ---------- Drawing ----------
+  // ---------- Drawing & Mode-Specific Fun Animations ----------
   function rrect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -262,14 +397,38 @@
     ctx.moveTo(pts[0][0], pts[0][1]);
     for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
     ctx.stroke();
+
+    // Road mode gets a fun dashed centre stripe on active/completed road segments
+    if (mode === "road" && alpha > 0.5) {
+      ctx.setLineDash([12, 14]);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = Math.max(2, width * 0.32);
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  function drawPlane(ctx, x, y, angle) {
+  function drawPlane(ctx, x, y, angle, tPhase) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.scale(1.7, 1.7);
+    ctx.rotate(angle + Math.sin(tPhase * 8) * 0.04);
+    ctx.scale(1.85, 1.85);
+
+    // Fun contrail puffs behind tail
+    for (let i = 1; i <= 3; i++) {
+      ctx.save();
+      ctx.globalAlpha = 0.45 / i;
+      ctx.beginPath();
+      ctx.arc(-18 - i * 9, Math.sin(tPhase * 10 + i) * 2.5, 3 + i * 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.beginPath();
     ctx.moveTo(18, 0);
     ctx.lineTo(4, 3);
@@ -289,42 +448,168 @@
     ctx.lineTo(4, -3);
     ctx.closePath();
     ctx.fillStyle = "#FFFFFF";
-    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = "rgba(0,0,0,0.5)";
     ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCar(ctx, x, y, angle, tPhase, routeColor) {
+    const hop = Math.abs(Math.sin(tPhase * 16)) * 4;
+    ctx.save();
+    ctx.translate(x, y - hop);
+    ctx.rotate(angle);
+
+    // Headlight cone
+    const grad = ctx.createLinearGradient(16, 0, 56, 0);
+    grad.addColorStop(0, "rgba(254, 240, 138, 0.55)");
+    grad.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(16, -8);
+    ctx.lineTo(56, -20);
+    ctx.lineTo(56, 20);
+    ctx.lineTo(16, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Car body
+    rrect(ctx, -18, -11, 36, 22, 7);
+    ctx.fillStyle = routeColor || "#F43F5E";
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.stroke();
+
+    // Cabin / roof
+    rrect(ctx, -8, -7, 16, 14, 4);
+    ctx.fillStyle = "#E0F2FE";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTrain(ctx, x, y, angle, tPhase, accentColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Little spark/puff
+    ctx.beginPath();
+    ctx.arc(-22, Math.cos(tPhase * 14) * 3, 5 + Math.sin(tPhase * 12) * 2, 0, Math.PI * 2);
+    ctx.fillStyle = accentColor || "#38BDF8";
+    ctx.globalAlpha = 0.65;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    rrect(ctx, -20, -10, 40, 20, 6);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 2.5;
+    ctx.fill();
+    ctx.stroke();
+
+    rrect(ctx, 4, -7, 12, 14, 3);
+    ctx.fillStyle = "#0F172A";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawFerry(ctx, x, y, angle, tPhase) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Water ripples
+    for (let r = 1; r <= 2; r++) {
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 16 + r * 9 + ((tPhase * 18) % 8), 7 + r * 4, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(20, 0);
+    ctx.lineTo(-14, 12);
+    ctx.lineTo(-18, 0);
+    ctx.lineTo(-14, -12);
+    ctx.closePath();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#0284C7";
+    ctx.lineWidth = 2.5;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-2, 0, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#0284C7";
     ctx.fill();
     ctx.restore();
   }
 
-  function drawVehicle(ctx, head, T) {
+  function drawWalk(ctx, x, y, tPhase, routeColor) {
+    const bounce = Math.abs(Math.sin(tPhase * 14)) * 6;
+    ctx.save();
+    ctx.translate(x, y - bounce);
+
+    ctx.beginPath();
+    ctx.arc(0, -14, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 2.5;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 4, 10, 0, Math.PI * 2);
+    ctx.fillStyle = routeColor || "#F43F5E";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawVehicle(ctx, head, T, p) {
     const n = head.pts.length;
     const [x, y] = head.pts[n - 1];
-    const [px, py] = head.pts[Math.max(0, n - 3)];
+    const [px, py] = head.pts[Math.max(0, n - 4)];
+    const angle = Math.atan2(y - py, x - px);
+    const tPhase = p * 12;
+
     if (head.mode === "flight") {
-      drawPlane(ctx, x, y, Math.atan2(y - py, x - px));
-      return;
+      drawPlane(ctx, x, y, angle, tPhase);
+    } else if (head.mode === "road") {
+      drawCar(ctx, x, y, angle, tPhase, T.route);
+    } else if (head.mode === "rail") {
+      drawTrain(ctx, x, y, angle, tPhase, T.accent);
+    } else if (head.mode === "ferry") {
+      drawFerry(ctx, x, y, angle, tPhase);
+    } else {
+      drawWalk(ctx, x, y, tPhase, T.route);
     }
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, 14, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = 12;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.beginPath();
-    ctx.arc(x, y, 7, 0, Math.PI * 2);
-    ctx.fillStyle = T.route;
-    ctx.fill();
-    ctx.restore();
   }
 
-  function drawStop(ctx, pt, name, T, alpha, major) {
+  function drawStop(ctx, pt, name, T, alpha, major, arrivedBurst) {
     if (alpha <= 0) return;
     const [x, y] = pt;
     ctx.save();
     ctx.globalAlpha = alpha;
+
+    if (arrivedBurst > 0 && arrivedBurst < 1) {
+      ctx.beginPath();
+      ctx.arc(x, y, (major ? 14 : 11) + arrivedBurst * 26, 0, Math.PI * 2);
+      ctx.strokeStyle = T.accent || T.route;
+      ctx.lineWidth = Math.max(1, 5 * (1 - arrivedBurst));
+      ctx.stroke();
+    }
+
     ctx.beginPath();
-    ctx.arc(x, y, major ? 12 : 9, 0, Math.PI * 2);
+    ctx.arc(x, y, major ? 13 : 10, 0, Math.PI * 2);
     ctx.fillStyle = T.stopFill;
     ctx.fill();
     ctx.lineWidth = 4;
@@ -355,7 +640,7 @@
     const title = (sc.title || `${first} → ${last}`).toUpperCase();
     const sub =
       active >= 0
-        ? `${MODE_WORD[sc.legs[active].mode]}  •  ${sc.legs[active].a.name} → ${sc.legs[active].b.name}`.toUpperCase()
+        ? `${MODES[sc.legs[active].mode] || MODE_WORD[sc.legs[active].mode]}  •  ${sc.legs[active].a.name} → ${sc.legs[active].b.name}`.toUpperCase()
         : `${sc.legs.length} ${sc.legs.length === 1 ? "LEG" : "LEGS"}  •  ${sc.stops.length} STOPS`;
     const km = Math.round(kmDone);
     const mi = Math.round(kmDone * 0.621371);
@@ -390,38 +675,56 @@
   }
 
   function drawFrame(ctx, sc, p) {
-    const T = THEMES[sc.theme];
+    const T = { ...THEMES[sc.theme], themeName: sc.theme };
     ctx.save();
     ctx.clearRect(0, 0, W, H);
-    const z = 1 + 0.06 * ease(p);
-    ctx.translate(W / 2, H / 2);
-    ctx.scale(z, z);
-    ctx.translate(-W / 2, -H / 2);
-    ctx.drawImage(sc.base, 0, 0);
 
+    // Gentle lively camera pan towards active vehicle + subtle zoom
     const rp = clamp01((p - INTRO) / (1 - INTRO - OUTRO));
     let head = null;
     let kmDone = 0;
     let active = -1;
-    sc.legs.forEach((leg, i) => {
-      strokeLeg(ctx, leg.pts, leg.mode, T.route, 0.25, 5, false);
+
+    const legStates = sc.legs.map((leg, i) => {
       const local = clamp01((rp - leg.start) / Math.max(1e-6, leg.end - leg.start));
-      if (local <= 0) return;
       const f = ease(local);
       const drawn = partial(leg.pts, f);
-      strokeLeg(ctx, drawn, leg.mode, T.route, 1, 8, true);
       kmDone += leg.km * f;
-      if (local < 1) {
+      if (local > 0 && local < 1) {
         head = { pts: drawn, mode: leg.mode };
         active = i;
       }
+      return { leg, local, drawn };
+    });
+
+    const z = 1 + 0.07 * ease(p);
+    let camX = W / 2;
+    let camY = H / 2;
+    if (head && head.pts.length) {
+      const [hx, hy] = head.pts[head.pts.length - 1];
+      camX = W / 2 + (W / 2 - hx) * 0.14;
+      camY = H / 2 + (H / 2 - hy) * 0.14;
+    }
+
+    ctx.translate(camX, camY);
+    ctx.scale(z, z);
+    ctx.translate(-W / 2, -H / 2);
+    ctx.drawImage(sc.base, 0, 0);
+
+    legStates.forEach(({ leg, local, drawn }) => {
+      strokeLeg(ctx, leg.pts, leg.mode, T.route, 0.25, 5, false);
+      if (local <= 0) return;
+      strokeLeg(ctx, drawn, leg.mode, T.route, 1, 8, true);
     });
 
     sc.stops.forEach((s, i) => {
-      const alpha = i === 0 ? clamp01(p / INTRO) : clamp01((rp - (sc.legs[i - 1].end - 0.03)) / 0.03);
-      drawStop(ctx, sc.pts[i], s.name, T, alpha, i === 0 || i === sc.stops.length - 1);
+      const arriveAt = i === 0 ? 0 : sc.legs[i - 1].end;
+      const alpha = i === 0 ? clamp01(p / INTRO) : clamp01((rp - (arriveAt - 0.03)) / 0.03);
+      const burst = i === 0 ? 0 : clamp01((rp - arriveAt) / 0.06);
+      drawStop(ctx, sc.pts[i], s.name, T, alpha, i === 0 || i === sc.stops.length - 1, burst);
     });
-    if (head) drawVehicle(ctx, head, T);
+
+    if (head) drawVehicle(ctx, head, T, p);
     ctx.restore();
     drawCard(ctx, sc, T, kmDone, active, p);
   }
@@ -446,7 +749,8 @@
 
   async function rebuild() {
     const token = ++buildToken;
-    if (rm().stops.length < 2) {
+    const stops = rm().stops.filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+    if (stops.length < 2) {
       scene = null;
       placeholderMsg = "Add at least two stops to draw your route.";
       render();
@@ -464,10 +768,18 @@
       return;
     }
     if (token !== buildToken) return;
+
     scene = buildScene();
     if (!playing) progress = 1;
     syncScrub();
     render();
+
+    const fetchedRoads = await hydrateRoadLegs(stops);
+    if (token !== buildToken) return;
+    if (fetchedRoads) {
+      scene = buildScene();
+      render();
+    }
   }
 
   // ---------- Playback & export ----------
@@ -623,7 +935,7 @@
   function syncControls() {
     const r = rm();
     if ($("rm-title")) $("rm-title").value = r.title || "";
-    if ($("rm-theme")) $("rm-theme").value = THEMES[r.theme] ? r.theme : "dark";
+    if ($("rm-theme")) $("rm-theme").value = THEMES[r.theme] ? r.theme : "atlas";
     if ($("rm-duration")) $("rm-duration").value = String(r.duration || 8);
   }
 
@@ -703,7 +1015,7 @@
         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">1920×1080 Clip</span>
         <h3 class="text-base font-extrabold text-stone-900">Animated Route Map</h3>
       </div>
-      <p class="text-xs text-stone-500 mt-1">Flight arcs and rail, road or ferry legs on a real map with a live distance counter—export a video clip or PNG for your timeline.</p>
+      <p class="text-xs text-stone-500 mt-1">Mode-specific vehicles (plane, car with Google road routing, train, ferry, walk), fun map themes, arrival bursts &amp; live distance HUD.</p>
     </div>
     <button type="button" id="rm-ledger-btn" class="bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0">✨ Pull Route from Ledger</button>
   </div>
@@ -724,10 +1036,14 @@
           <input id="rm-title" type="text" placeholder="Defaults to first → last stop" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-sky-600" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Style</label>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Map Theme</label>
           <select id="rm-theme" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900">
-            <option value="dark">🌙 Night</option>
-            <option value="light">☀️ Daylight</option>
+            <option value="atlas">🌈 Colourful Atlas</option>
+            <option value="arcade">🕹️ Arcade Transit</option>
+            <option value="neon">⚡ Neon Night</option>
+            <option value="parchment">🗺️ Vintage Parchment</option>
+            <option value="dark">🌙 Classic Night</option>
+            <option value="light">☀️ Classic Daylight</option>
           </select>
         </div>
         <div>
@@ -822,7 +1138,6 @@
     $("rm-png").addEventListener("click", exportPng);
     $("rm-video").addEventListener("click", exportVideo);
 
-    // Redraw whenever the app reloads the ledger (opening a project, logging a stop, etc.)
     const original = window.renderLedgerUI;
     if (typeof original === "function") {
       window.renderLedgerUI = function (...args) {
