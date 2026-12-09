@@ -9,6 +9,7 @@
     "https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"
   ];
   const ATLAS_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
+  const FLAG_CDN = "https://flagcdn.com/w80";
   const MODES = { flight: "✈️ Flight", rail: "🚆 Rail", road: "🚗 Road", ferry: "⛴️ Ferry", walk: "🚶 Walk" };
   const MODE_WORD = { flight: "FLIGHT", rail: "RAIL", road: "ROAD TRIP", ferry: "FERRY", walk: "ON FOOT" };
   const DASH = { flight: [], rail: [22, 12], road: [], ferry: [4, 12], walk: [2, 10] };
@@ -62,21 +63,96 @@
   let land = null;
   let countries = null;
   let borders = null;
+  const flagCache = {};
 
   const $ = (id) => document.getElementById(id);
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(s) : String(s ?? ""));
 
+  // ---------- Country Flag Helpers ----------
+  function normCode(cc) {
+    const clean = String(cc || "").trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(clean) ? clean : "";
+  }
+
+  function codeToEmoji(cc) {
+    const c = normCode(cc);
+    if (!c) return "";
+    return String.fromCodePoint(...[...c].map((ch) => 127397 + ch.charCodeAt(0)));
+  }
+
+  function getFlagImage(cc) {
+    const code = normCode(cc);
+    if (!code) return null;
+    if (flagCache[code]) return flagCache[code].loaded ? flagCache[code].img : null;
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const entry = { img, loaded: false };
+    flagCache[code] = entry;
+    img.onload = () => {
+      entry.loaded = true;
+      render();
+    };
+    img.onerror = () => {
+      entry.loaded = false;
+    };
+    img.src = `${FLAG_CDN}/${code.toLowerCase()}.png`;
+    return null;
+  }
+
+  async function hydrateStopCountries(stops) {
+    const r = rm();
+    const missingIdx = [];
+    stops.forEach((s, i) => {
+      if (!normCode(s.country)) missingIdx.push(i);
+    });
+    if (!missingIdx.length || !navigator.onLine || typeof postJson !== "function") return false;
+
+    try {
+      const res = await postJson("/api/route-map", {
+        action: "resolve-countries",
+        stops: missingIdx.map((i) => ({ name: stops[i].name, lat: stops[i].lat, lon: stops[i].lon }))
+      });
+      let updated = false;
+      (res.countries || []).forEach((cc, k) => {
+        const clean = normCode(cc);
+        const origStop = r.stops[missingIdx[k]];
+        if (clean && origStop) {
+          origStop.country = clean;
+          updated = true;
+        }
+      });
+      if (updated) {
+        try {
+          localStorage.setItem("active_ledger", JSON.stringify(ledgerState));
+        } catch {}
+        if (typeof persistPackagingExtras === "function") {
+          persistPackagingExtras((pkg) => {
+            pkg.ledger = ledgerState;
+          });
+        }
+        renderStopsList();
+      }
+      return updated;
+    } catch {
+      return false;
+    }
+  }
+
   // ---------- Data (stored inside the project's ledger) ----------
   function rm() {
-    if (typeof ledgerState === "undefined") return { stops: [], theme: "atlas", duration: 8, title: "" };
+    if (typeof ledgerState === "undefined") {
+      return { stops: [], theme: "atlas", duration: 8, title: "", showFlags: true };
+    }
     if (!ledgerState.routeMap || typeof ledgerState.routeMap !== "object") {
-      ledgerState.routeMap = { stops: [], theme: "atlas", duration: 8, title: "" };
+      ledgerState.routeMap = { stops: [], theme: "atlas", duration: 8, title: "", showFlags: true };
     }
     const r = ledgerState.routeMap;
     if (!Array.isArray(r.stops)) r.stops = [];
     if (!r.roadCache || typeof r.roadCache !== "object") r.roadCache = {};
+    if (typeof r.showFlags !== "boolean") r.showFlags = true;
     return r;
   }
 
@@ -227,7 +303,6 @@
     }
 
     if (mode === "road") {
-      // Fun winding road curve fallback when Google Maps API key isn't configured
       return d3.range(N + 1).map((i) => {
         const t = i / N;
         const base = proj([a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t]);
@@ -251,7 +326,6 @@
     ctx.fillStyle = T.ocean;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle latitude/longitude grid for fun atlas / neon / parchment feel
     ctx.save();
     ctx.strokeStyle = T.themeName === "neon" ? "rgba(34,211,238,0.10)" : "rgba(255,255,255,0.08)";
     ctx.lineWidth = 1;
@@ -364,6 +438,7 @@
       pts: stops.map((s) => proj([s.lon, s.lat])),
       legs,
       theme: themeKey,
+      showFlags: Boolean(r.showFlags),
       title: r.title || "",
       base: drawBase(proj, T)
     };
@@ -398,7 +473,6 @@
     for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
     ctx.stroke();
 
-    // Road mode gets a fun dashed centre stripe on active/completed road segments
     if (mode === "road" && alpha > 0.5) {
       ctx.setLineDash([12, 14]);
       ctx.strokeStyle = "#FFFFFF";
@@ -418,7 +492,6 @@
     ctx.rotate(angle + Math.sin(tPhase * 8) * 0.04);
     ctx.scale(1.85, 1.85);
 
-    // Fun contrail puffs behind tail
     for (let i = 1; i <= 3; i++) {
       ctx.save();
       ctx.globalAlpha = 0.45 / i;
@@ -463,7 +536,6 @@
     ctx.translate(x, y - hop);
     ctx.rotate(angle);
 
-    // Headlight cone
     const grad = ctx.createLinearGradient(16, 0, 56, 0);
     grad.addColorStop(0, "rgba(254, 240, 138, 0.55)");
     grad.addColorStop(1, "rgba(254, 240, 138, 0)");
@@ -476,7 +548,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Car body
     rrect(ctx, -18, -11, 36, 22, 7);
     ctx.fillStyle = routeColor || "#F43F5E";
     ctx.strokeStyle = "#FFFFFF";
@@ -486,7 +557,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Cabin / roof
     rrect(ctx, -8, -7, 16, 14, 4);
     ctx.fillStyle = "#E0F2FE";
     ctx.fill();
@@ -499,7 +569,6 @@
     ctx.translate(x, y);
     ctx.rotate(angle);
 
-    // Little spark/puff
     ctx.beginPath();
     ctx.arc(-22, Math.cos(tPhase * 14) * 3, 5 + Math.sin(tPhase * 12) * 2, 0, Math.PI * 2);
     ctx.fillStyle = accentColor || "#38BDF8";
@@ -525,7 +594,6 @@
     ctx.save();
     ctx.translate(x, y);
 
-    // Water ripples
     for (let r = 1; r <= 2; r++) {
       ctx.beginPath();
       ctx.ellipse(0, 4, 16 + r * 9 + ((tPhase * 18) % 8), 7 + r * 4, 0, 0, Math.PI * 2);
@@ -594,7 +662,7 @@
     }
   }
 
-  function drawStop(ctx, pt, name, T, alpha, major, arrivedBurst) {
+  function drawStop(ctx, pt, stopObj, T, alpha, major, arrivedBurst, showFlags) {
     if (alpha <= 0) return;
     const [x, y] = pt;
     ctx.save();
@@ -616,19 +684,61 @@
     ctx.strokeStyle = T.route;
     ctx.stroke();
 
-    const label = String(name || "").toUpperCase();
+    const code = showFlags ? normCode(stopObj.country) : "";
+    const flagImg = code ? getFlagImage(code) : null;
+    const hasFlagSlot = Boolean(code);
+    const flagW = 34;
+    const flagH = 23;
+    const flagGap = 10;
+
+    const label = String(stopObj.name || "").toUpperCase();
     ctx.font = `800 26px ${FONT}`;
-    const bw = ctx.measureText(label).width + 28;
-    const bh = 44;
+    const textW = ctx.measureText(label).width;
+    const bw = textW + 28 + (hasFlagSlot ? flagW + flagGap : 0);
+    const bh = 46;
     const bx = Math.min(Math.max(x - bw / 2, 40), W - bw - 40);
     let by = y - bh - 22;
     if (by < 280) by = y + 22;
+
     rrect(ctx, bx, by, bw, bh, 12);
     ctx.fillStyle = T.labelBg;
     ctx.fill();
+
+    let textStartX = bx + 14;
+    if (hasFlagSlot) {
+      const fx = bx + 12;
+      const fy = by + (bh - flagH) / 2;
+      ctx.save();
+      rrect(ctx, fx, fy, flagW, flagH, 4);
+      ctx.clip();
+      if (flagImg) {
+        ctx.drawImage(flagImg, fx, fy, flagW, flagH);
+      } else {
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(fx, fy, flagW, flagH);
+        ctx.fillStyle = T.labelText;
+        ctx.font = `800 13px ${FONT}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(code, fx + flagW / 2, fy + flagH / 2 + 1);
+      }
+      ctx.restore();
+
+      ctx.save();
+      rrect(ctx, fx, fy, flagW, flagH, 4);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      textStartX = fx + flagW + flagGap;
+    }
+
     ctx.fillStyle = T.labelText;
+    ctx.font = `800 26px ${FONT}`;
+    ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, bx + 14, by + bh / 2 + 1);
+    ctx.fillText(label, textStartX, by + bh / 2 + 1);
     ctx.restore();
   }
 
@@ -679,7 +789,6 @@
     ctx.save();
     ctx.clearRect(0, 0, W, H);
 
-    // Gentle lively camera pan towards active vehicle + subtle zoom
     const rp = clamp01((p - INTRO) / (1 - INTRO - OUTRO));
     let head = null;
     let kmDone = 0;
@@ -721,7 +830,7 @@
       const arriveAt = i === 0 ? 0 : sc.legs[i - 1].end;
       const alpha = i === 0 ? clamp01(p / INTRO) : clamp01((rp - (arriveAt - 0.03)) / 0.03);
       const burst = i === 0 ? 0 : clamp01((rp - arriveAt) / 0.06);
-      drawStop(ctx, sc.pts[i], s.name, T, alpha, i === 0 || i === sc.stops.length - 1, burst);
+      drawStop(ctx, sc.pts[i], s, T, alpha, i === 0 || i === sc.stops.length - 1, burst, sc.showFlags);
     });
 
     if (head) drawVehicle(ctx, head, T, p);
@@ -774,9 +883,11 @@
     syncScrub();
     render();
 
-    const fetchedRoads = await hydrateRoadLegs(stops);
+    const tasks = [hydrateRoadLegs(stops)];
+    if (rm().showFlags) tasks.push(hydrateStopCountries(stops));
+    const [fetchedRoads, fetchedCountries] = await Promise.all(tasks);
     if (token !== buildToken) return;
-    if (fetchedRoads) {
+    if (fetchedRoads || fetchedCountries) {
       scene = buildScene();
       render();
     }
@@ -909,6 +1020,10 @@
     }
     el.innerHTML = r.stops
       .map((s, i) => {
+        const flagBadge =
+          r.showFlags && normCode(s.country)
+            ? `<span class="mr-1" title="${esc(normCode(s.country))}">${codeToEmoji(s.country)}</span>`
+            : "";
         const modeControl =
           i < r.stops.length - 1
             ? `<select data-rm-mode="${i}" class="bg-white border border-stone-300 rounded-lg px-2 py-1 text-xs font-semibold text-stone-800">${Object.entries(
@@ -921,8 +1036,8 @@
       <div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
         <span class="w-6 h-6 rounded-lg bg-stone-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-stone-900 truncate">${esc(s.name)}</div>
-          <div class="text-[10px] font-mono text-stone-400">${Number(s.lat).toFixed(3)}, ${Number(s.lon).toFixed(3)}</div>
+          <div class="text-sm font-bold text-stone-900 truncate">${flagBadge}${esc(s.name)}</div>
+          <div class="text-[10px] font-mono text-stone-400">${Number(s.lat).toFixed(3)}, ${Number(s.lon).toFixed(3)}${normCode(s.country) ? ` • ${esc(normCode(s.country))}` : ""}</div>
         </div>
         ${modeControl}
         <button type="button" data-rm-up="${i}" title="Move up" class="text-stone-400 hover:text-stone-900 px-1 cursor-pointer">↑</button>
@@ -937,6 +1052,7 @@
     if ($("rm-title")) $("rm-title").value = r.title || "";
     if ($("rm-theme")) $("rm-theme").value = THEMES[r.theme] ? r.theme : "atlas";
     if ($("rm-duration")) $("rm-duration").value = String(r.duration || 8);
+    if ($("rm-flags")) $("rm-flags").checked = Boolean(r.showFlags);
   }
 
   function refresh() {
@@ -957,7 +1073,7 @@
         setStatus("Those coordinates are out of range.");
         return;
       }
-      r.stops.push({ name: m[3].trim() || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon, mode: "flight" });
+      r.stops.push({ name: m[3].trim() || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, country: "", lat, lon, mode: "flight" });
       $("rm-add-input").value = "";
       save();
       return;
@@ -1055,6 +1171,12 @@
             <option value="16">16 seconds</option>
           </select>
         </div>
+        <div class="col-span-2 pt-1">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="rm-flags" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-sky-600 focus:ring-sky-500 cursor-pointer" />
+            <span class="text-xs font-bold text-stone-700">🏳️ Show country flags at stops</span>
+          </label>
+        </div>
       </div>
     </div>
 
@@ -1123,6 +1245,10 @@
     });
     $("rm-duration").addEventListener("change", (e) => {
       rm().duration = Number(e.target.value) || 8;
+      save();
+    });
+    $("rm-flags").addEventListener("change", (e) => {
+      rm().showFlags = Boolean(e.target.checked);
       save();
     });
 
