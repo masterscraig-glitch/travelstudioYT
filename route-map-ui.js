@@ -16,37 +16,81 @@
   const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
 
   const THEMES = {
-    dark: {
-      ocean: "#0B1120", land: "#1C2536", border: "rgba(148,163,184,0.28)", vignette: "rgba(0,0,0,0.45)",
-      route: "#F43F5E", accent: "#38BDF8", stopFill: "#0B1120", labelBg: "rgba(15,23,42,0.88)", labelText: "#F8FAFC",
-      cardBg: "rgba(15,23,42,0.92)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#CBD5E1"
-    },
-    light: {
-      ocean: "#D6E6F2", land: "#F7F3EA", border: "rgba(87,83,78,0.28)", vignette: "rgba(28,25,23,0.18)",
-      route: "#DC2626", accent: "#0284C7", stopFill: "#FFFFFF", labelBg: "rgba(28,25,23,0.88)", labelText: "#FFFFFF",
-      cardBg: "rgba(28,25,23,0.92)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#D6D3D1"
-    },
     atlas: {
+      label: "🌈 Colourful Atlas",
+      supportsDayNight: false,
       ocean: "#1D9BF0", land: "#FDE047", border: "#0F172A", vignette: "rgba(15,23,42,0.22)",
-      route: "#FF2E63", accent: "#10B981", stopFill: "#FFFFFF", labelBg: "#0F172A", labelText: "#FEF08A",
+      route: "#FF2E63", accent: "#10B981", nightShade: "rgba(9,13,30,0.48)",
+      stopFill: "#FFFFFF", labelBg: "#0F172A", labelText: "#FEF08A",
       cardBg: "#0F172A", cardText: "#FFFFFF", cardSub: "#4ADE80", cardMuted: "#E2E8F0",
       landPalette: ["#FACC15", "#FB923C", "#4ADE80", "#38BDF8", "#C084FC", "#F472B6"]
     },
-    neon: {
-      ocean: "#060414", land: "#140D2E", border: "rgba(34,211,238,0.45)", vignette: "rgba(255,0,128,0.22)",
-      route: "#00F5D4", accent: "#FF2A85", stopFill: "#09051D", labelBg: "rgba(13,8,38,0.94)", labelText: "#67E8F9",
-      cardBg: "rgba(13,8,38,0.94)", cardText: "#FFFFFF", cardSub: "#FF2A85", cardMuted: "#A5F3FC"
-    },
     arcade: {
+      label: "🕹️ Arcade Transit",
+      supportsDayNight: false,
       ocean: "#2563EB", land: "#22C55E", border: "#052E16", vignette: "rgba(15,23,42,0.28)",
-      route: "#FACC15", accent: "#FB7185", stopFill: "#FEF08A", labelBg: "#1E1B4B", labelText: "#FDE047",
+      route: "#FACC15", accent: "#FB7185", nightShade: "rgba(10,12,35,0.52)",
+      stopFill: "#FEF08A", labelBg: "#1E1B4B", labelText: "#FDE047",
       cardBg: "#1E1B4B", cardText: "#FFFFFF", cardSub: "#FACC15", cardMuted: "#C7D2FE",
       landPalette: ["#22C55E", "#16A34A", "#84CC16", "#10B981", "#EAB308"]
     },
+    sunset: {
+      label: "🌅 Sunset Golden Hour",
+      supportsDayNight: true,
+      ocean: "#1E3A5F", land: "#F59E0B", border: "#7C2D12", vignette: "rgba(67,20,7,0.32)",
+      route: "#FB7185", accent: "#FDE047", nightShade: "rgba(15,10,36,0.56)",
+      stopFill: "#FFF7ED", labelBg: "#431407", labelText: "#FDE68A",
+      cardBg: "#431407", cardText: "#FFF7ED", cardSub: "#FBBF24", cardMuted: "#FED7AA",
+      landPalette: ["#F59E0B", "#EA580C", "#FBBF24", "#D97706", "#E11D48"]
+    },
+    mint: {
+      label: "🌿 Mint & Coral Editorial",
+      supportsDayNight: true,
+      ocean: "#99F6E4", land: "#FEF3C7", border: "#115E59", vignette: "rgba(17,94,89,0.22)",
+      route: "#E11D48", accent: "#0D9488", nightShade: "rgba(15,23,42,0.48)",
+      stopFill: "#FFFFFF", labelBg: "#134E4A", labelText: "#CCFBF1",
+      cardBg: "#134E4A", cardText: "#FFFFFF", cardSub: "#5EEAD4", cardMuted: "#CCFBF1",
+      landPalette: ["#FEF3C7", "#FDE68A", "#FECDD3", "#E0F2FE", "#DCFCE7"]
+    },
+    blueprint: {
+      label: "📐 Explorer Blueprint",
+      supportsDayNight: true,
+      ocean: "#0C2D57", land: "#134074", border: "rgba(125,211,252,0.55)", vignette: "rgba(4,16,36,0.42)",
+      route: "#38BDF8", accent: "#FACC15", nightShade: "rgba(3,10,24,0.58)",
+      stopFill: "#0C2D57", labelBg: "#061A36", labelText: "#7DD3FC",
+      cardBg: "#061A36", cardText: "#FFFFFF", cardSub: "#38BDF8", cardMuted: "#BAE6FD"
+    },
     parchment: {
-      ocean: "#C9DFEA", land: "#F4E7CE", border: "rgba(120,83,42,0.38)", vignette: "rgba(92,58,24,0.24)",
-      route: "#B91C1C", accent: "#0F766E", stopFill: "#FFFBEB", labelBg: "#3F2612", labelText: "#FEF3C7",
+      label: "🗺️ Vintage Parchment",
+      supportsDayNight: true,
+      ocean: "#C9DFEA", land: "#F4E7CE", border: "rgba(120,83,42,0.42)", vignette: "rgba(92,58,24,0.24)",
+      route: "#B91C1C", accent: "#0F766E", nightShade: "rgba(36,22,10,0.52)",
+      stopFill: "#FFFBEB", labelBg: "#3F2612", labelText: "#FEF3C7",
       cardBg: "#3F2612", cardText: "#FEF3C7", cardSub: "#FBBF24", cardMuted: "#E7D5B5"
+    },
+    neon: {
+      label: "⚡ Neon Night",
+      supportsDayNight: false,
+      ocean: "#060414", land: "#140D2E", border: "rgba(34,211,238,0.45)", vignette: "rgba(255,0,128,0.22)",
+      route: "#00F5D4", accent: "#FF2A85", nightShade: "rgba(4,2,14,0.55)",
+      stopFill: "#09051D", labelBg: "rgba(13,8,38,0.94)", labelText: "#67E8F9",
+      cardBg: "rgba(13,8,38,0.94)", cardText: "#FFFFFF", cardSub: "#FF2A85", cardMuted: "#A5F3FC"
+    },
+    dark: {
+      label: "🌙 Classic Night",
+      supportsDayNight: true,
+      ocean: "#0B1120", land: "#1C2536", border: "rgba(148,163,184,0.28)", vignette: "rgba(0,0,0,0.45)",
+      route: "#F43F5E", accent: "#38BDF8", nightShade: "rgba(2,6,18,0.58)",
+      stopFill: "#0B1120", labelBg: "rgba(15,23,42,0.88)", labelText: "#F8FAFC",
+      cardBg: "rgba(15,23,42,0.92)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#CBD5E1"
+    },
+    light: {
+      label: "☀️ Classic Daylight",
+      supportsDayNight: true,
+      ocean: "#D6E6F2", land: "#F7F3EA", border: "rgba(87,83,78,0.28)", vignette: "rgba(28,25,23,0.18)",
+      route: "#DC2626", accent: "#0284C7", nightShade: "rgba(15,23,42,0.46)",
+      stopFill: "#FFFFFF", labelBg: "rgba(28,25,23,0.88)", labelText: "#FFFFFF",
+      cardBg: "rgba(28,25,23,0.92)", cardText: "#FFFFFF", cardSub: "#FCD34D", cardMuted: "#D6D3D1"
     }
   };
 
@@ -67,6 +111,7 @@
 
   const $ = (id) => document.getElementById(id);
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(s) : String(s ?? ""));
 
@@ -144,15 +189,24 @@
   // ---------- Data (stored inside the project's ledger) ----------
   function rm() {
     if (typeof ledgerState === "undefined") {
-      return { stops: [], theme: "atlas", duration: 8, title: "", showFlags: true };
+      return {
+        stops: [], theme: "atlas", duration: 8, title: "",
+        showFlags: true, showFlightTimes: false, showDayNight: true, viewMode: "auto"
+      };
     }
     if (!ledgerState.routeMap || typeof ledgerState.routeMap !== "object") {
-      ledgerState.routeMap = { stops: [], theme: "atlas", duration: 8, title: "", showFlags: true };
+      ledgerState.routeMap = {
+        stops: [], theme: "atlas", duration: 8, title: "",
+        showFlags: true, showFlightTimes: false, showDayNight: true, viewMode: "auto"
+      };
     }
     const r = ledgerState.routeMap;
     if (!Array.isArray(r.stops)) r.stops = [];
     if (!r.roadCache || typeof r.roadCache !== "object") r.roadCache = {};
     if (typeof r.showFlags !== "boolean") r.showFlags = true;
+    if (typeof r.showFlightTimes !== "boolean") r.showFlightTimes = false;
+    if (typeof r.showDayNight !== "boolean") r.showDayNight = true;
+    if (!["auto", "flat", "globe"].includes(r.viewMode)) r.viewMode = "auto";
     return r;
   }
 
@@ -199,7 +253,7 @@
     return mapPromise;
   }
 
-  // ---------- Geometry & Google Road Routing ----------
+  // ---------- Geometry, Google Road Routing & Solar Day/Night ----------
   function polyLen(pts) {
     let len = 0;
     for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -276,13 +330,34 @@
     }
   }
 
-  function legPoints(a, b, mode, proj, roadCoords = null) {
+  function legGeoCoords(a, b, mode, roadCoords = null) {
     const N = 120;
     if (mode === "flight") {
       const interp = d3.geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
-      let pts = d3.range(N + 1).map((i) => proj(interp(i / N)));
+      return d3.range(N + 1).map((i) => interp(i / N));
+    }
+    if (mode === "road" && Array.isArray(roadCoords) && roadCoords.length >= 2) {
+      return roadCoords.map((c) => [c.lon, c.lat]);
+    }
+    if (mode === "road") {
+      return d3.range(N + 1).map((i) => {
+        const t = i / N;
+        const lon = a.lon + (b.lon - a.lon) * t;
+        const lat = a.lat + (b.lat - a.lat) * t + Math.sin(t * Math.PI * 3) * 0.25 * Math.sin(t * Math.PI);
+        return [lon, Math.max(-80, Math.min(80, lat))];
+      });
+    }
+    return d3.range(N + 1).map((i) => {
+      const t = i / N;
+      return [a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t];
+    });
+  }
+
+  function projectCoords(coords, mode, proj, isGlobe) {
+    const pts = coords.map((c) => proj(c));
+    if (!isGlobe && mode === "flight" && pts.length > 2) {
       const [x0, y0] = pts[0];
-      const [x1, y1] = pts[N];
+      const [x1, y1] = pts[pts.length - 1];
       const len = Math.hypot(x1 - x0, y1 - y0) || 1;
       let nx = -(y1 - y0) / len;
       let ny = (x1 - x0) / len;
@@ -290,34 +365,53 @@
         nx = -nx;
         ny = -ny;
       }
-      const lift = Math.min(len * 0.18, 165);
-      pts = pts.map(([x, y], i) => {
-        const k = Math.sin((Math.PI * i) / N) * lift;
+      const lift = Math.min(len * 0.17, 155);
+      return pts.map(([x, y], i) => {
+        const k = Math.sin((Math.PI * i) / (pts.length - 1)) * lift;
         return [x + nx * k, y + ny * k];
       });
-      return pts;
     }
-
-    if (mode === "road" && Array.isArray(roadCoords) && roadCoords.length >= 2) {
-      return roadCoords.map((c) => proj([c.lon, c.lat]));
-    }
-
-    if (mode === "road") {
-      return d3.range(N + 1).map((i) => {
-        const t = i / N;
-        const base = proj([a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t]);
-        const wave = Math.sin(t * Math.PI * 3) * 14 * Math.sin(t * Math.PI);
-        return [base[0], base[1] - wave];
-      });
-    }
-
-    return d3.range(N + 1).map((i) => {
-      const t = i / N;
-      return proj([a.lon + (b.lon - a.lon) * t, a.lat + (b.lat - a.lat) * t]);
-    });
+    return pts;
   }
 
-  function drawBase(proj, T) {
+  function isVisibleOnGlobe(lonLat, proj) {
+    const center = proj.invert([W / 2, H / 2]);
+    if (!center || !Number.isFinite(center[0]) || !Number.isFinite(center[1])) return true;
+    return d3.geoDistance(lonLat, center) < Math.PI / 2 - 0.04;
+  }
+
+  function createProjection(stops, extraCoords, isGlobe) {
+    const lons = [...stops.map((s) => s.lon), ...extraCoords.map((c) => c[0])];
+    const lats = [...stops.map((s) => s.lat), ...extraCoords.map((c) => c[1])];
+    const minLon = Math.min(...lons);
+    const maxLon = Math.max(...lons);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const cLon = (minLon + maxLon) / 2;
+    const cLat = Math.max(-55, Math.min(55, (minLat + maxLat) / 2));
+
+    if (isGlobe) {
+      const scale = Math.min(W, H) * 0.41;
+      return d3.geoOrthographic()
+        .scale(scale)
+        .translate([W / 2, H / 2 + 40])
+        .rotate([-cLon, -cLat, 0])
+        .clipAngle(90);
+    }
+
+    const spanLon = Math.min(340, Math.max(maxLon - minLon, 5) * 1.18);
+    const spanLat = Math.min(150, Math.max(maxLat - minLat, 3) * 1.18);
+    const box = {
+      type: "MultiPoint",
+      coordinates: [
+        [cLon - spanLon / 2, Math.max(-80, cLat - spanLat / 2)],
+        [cLon + spanLon / 2, Math.min(80, cLat + spanLat / 2)]
+      ]
+    };
+    return d3.geoMercator().rotate([-cLon, 0]).fitExtent([[200, 300], [W - 200, H - 140]], box);
+  }
+
+  function drawBase(proj, T, isGlobe) {
     const c = document.createElement("canvas");
     c.width = W;
     c.height = H;
@@ -326,20 +420,42 @@
     ctx.fillStyle = T.ocean;
     ctx.fillRect(0, 0, W, H);
 
+    const path = d3.geoPath(proj, ctx);
+
+    if (isGlobe) {
+      // Soft outer glow around the globe
+      ctx.save();
+      ctx.beginPath();
+      path({ type: "Sphere" });
+      ctx.shadowColor = T.accent || T.route;
+      ctx.shadowBlur = 38;
+      ctx.fillStyle = T.ocean;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      path({ type: "Sphere" });
+      ctx.clip();
+      ctx.fillStyle = T.ocean;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Subtle longitude lines
     ctx.save();
-    ctx.strokeStyle = T.themeName === "neon" ? "rgba(34,211,238,0.10)" : "rgba(255,255,255,0.08)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = T.themeName === "neon" || T.themeName === "blueprint" ? "rgba(125,211,252,0.14)" : "rgba(255,255,255,0.10)";
+    ctx.lineWidth = 1.2;
     for (let lon = -180; lon <= 180; lon += 30) {
       const p1 = proj([lon, -75]);
       const p2 = proj([lon, 75]);
-      ctx.beginPath();
-      ctx.moveTo(p1[0], p1[1]);
-      ctx.lineTo(p2[0], p2[1]);
-      ctx.stroke();
+      if (p1 && p2) {
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.stroke();
+      }
     }
     ctx.restore();
-
-    const path = d3.geoPath(proj, ctx);
 
     if (Array.isArray(T.landPalette) && T.landPalette.length && countries?.features?.length) {
       countries.features.forEach((feat, idx) => {
@@ -361,12 +477,88 @@
     ctx.lineWidth = T.themeName === "atlas" || T.themeName === "arcade" ? 2.2 : 1.4;
     ctx.stroke();
 
+    if (isGlobe) {
+      // 3D shading overlay inside sphere
+      const cx = W / 2;
+      const cy = H / 2 + 40;
+      const rad = Math.min(W, H) * 0.41;
+      const shade = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
+      shade.addColorStop(0, "rgba(255,255,255,0.14)");
+      shade.addColorStop(0.7, "rgba(0,0,0,0.05)");
+      shade.addColorStop(1, "rgba(0,0,0,0.52)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      // Crisp globe rim
+      ctx.save();
+      ctx.beginPath();
+      path({ type: "Sphere" });
+      ctx.strokeStyle = T.border;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
     g.addColorStop(0, "rgba(0,0,0,0)");
     g.addColorStop(1, T.vignette);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     return c;
+  }
+
+  function computeSubSolarPoint(simDate) {
+    const d = simDate instanceof Date && !isNaN(simDate) ? simDate : new Date();
+    const startOfYear = new Date(Date.UTC(d.getUTCFullYear(), 0, 0));
+    const dayOfYear = (d - startOfYear) / 86400000;
+    // Solar declination in degrees (~ -23.44° to +23.44°)
+    const decl = 23.44 * Math.sin(((2 * Math.PI) / 365.25) * (dayOfYear - 81));
+    const utcHours = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    // At 12:00 UTC, sun is roughly over 0° longitude
+    let subSolarLon = (12 - utcHours) * 15;
+    while (subSolarLon > 180) subSolarLon -= 360;
+    while (subSolarLon < -180) subSolarLon += 360;
+    return { lon: subSolarLon, lat: decl };
+  }
+
+  function drawDayNightTerminator(ctx, proj, T, simDate, isGlobe) {
+    const sun = computeSubSolarPoint(simDate);
+    // Anti-solar point is opposite the sun; 90° circle around it is the night hemisphere
+    let antiLon = sun.lon + 180;
+    if (antiLon > 180) antiLon -= 360;
+    const antiLat = -sun.lat;
+
+    const nightGeo = d3.geoCircle().center([antiLon, antiLat]).radius(90)();
+    const path = d3.geoPath(proj, ctx);
+
+    ctx.save();
+    if (isGlobe) {
+      ctx.beginPath();
+      path({ type: "Sphere" });
+      ctx.clip();
+    }
+    ctx.beginPath();
+    path(nightGeo);
+    ctx.fillStyle = T.nightShade || "rgba(9,13,30,0.52)";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function formatFlightScheduleBadge(leg) {
+    if (!leg) return "";
+    const dep = leg.departAt ? new Date(leg.departAt) : null;
+    const arrTime = leg.arriveAt ? new Date(leg.arriveAt) : null;
+    const fmt = (dt) =>
+      dt && !isNaN(dt)
+        ? dt.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+        : "";
+    const dStr = fmt(dep);
+    const aStr = fmt(arrTime);
+    if (dStr && aStr) return `DEP ${dStr} → ARR ${aStr} (LOCAL)`;
+    if (dStr) return `DEP ${dStr} (LOCAL)`;
+    if (aStr) return `ARR ${aStr} (LOCAL)`;
+    return "";
   }
 
   function buildScene() {
@@ -393,24 +585,15 @@
       }
     }
 
-    const lons = [...stops.map((s) => s.lon), ...extraCoords.map((c) => c[0])];
-    const lats = [...stops.map((s) => s.lat), ...extraCoords.map((c) => c[1])];
-    const minLon = Math.min(...lons);
-    const maxLon = Math.max(...lons);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const cLon = (minLon + maxLon) / 2;
-    const cLat = (minLat + maxLat) / 2;
-    const spanLon = Math.min(340, Math.max(maxLon - minLon, 5) * 1.18);
-    const spanLat = Math.min(150, Math.max(maxLat - minLat, 3) * 1.18);
-    const box = {
-      type: "MultiPoint",
-      coordinates: [
-        [cLon - spanLon / 2, Math.max(-80, cLat - spanLat / 2)],
-        [cLon + spanLon / 2, Math.min(80, cLat + spanLat / 2)]
-      ]
-    };
-    const proj = d3.geoMercator().rotate([-cLon, 0]).fitExtent([[200, 300], [W - 200, H - 140]], box);
+    const totalLonSpan = Math.max(...stops.map((s) => s.lon)) - Math.min(...stops.map((s) => s.lon));
+    const isGlobe =
+      r.viewMode === "globe"
+        ? true
+        : r.viewMode === "flat"
+        ? false
+        : totalLonSpan >= 215 || stops.length >= 5;
+
+    const proj = createProjection(stops, extraCoords, isGlobe);
 
     const legs = [];
     for (let i = 0; i < stops.length - 1; i++) {
@@ -418,9 +601,16 @@
       const b = stops[i + 1];
       const mode = MODES[a.mode] ? a.mode : "flight";
       const roadCoords = mode === "road" ? r.roadCache[roadKey(a, b)] || null : null;
-      const pts = legPoints(a, b, mode, proj, roadCoords);
+      const geoCoords = legGeoCoords(a, b, mode, roadCoords);
+      const pts = projectCoords(geoCoords, mode, proj, isGlobe);
       const km = mode === "road" && roadCoords ? pathKm(roadCoords) : d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
-      legs.push({ a, b, mode, pts, len: polyLen(pts), km });
+      legs.push({
+        a, b, mode, geoCoords, pts,
+        len: polyLen(pts),
+        km,
+        departAt: a.departAt || "",
+        arriveAt: a.arriveAt || b.arriveAt || ""
+      });
     }
     const weights = legs.map((l) => Math.max(Math.sqrt(l.len), 10));
     const sum = weights.reduce((x, y) => x + y, 0);
@@ -433,14 +623,21 @@
 
     const themeKey = THEMES[r.theme] ? r.theme : "atlas";
     const T = { ...THEMES[themeKey], themeName: themeKey };
+    const dayNightActive = Boolean(r.showDayNight && T.supportsDayNight);
+
     return {
       stops,
+      geoPts: stops.map((s) => [s.lon, s.lat]),
       pts: stops.map((s) => proj([s.lon, s.lat])),
       legs,
-      theme: themeKey,
+      proj,
+      isGlobe,
+      dayNightActive,
       showFlags: Boolean(r.showFlags),
+      showFlightTimes: Boolean(r.showFlightTimes),
+      theme: themeKey,
       title: r.title || "",
-      base: drawBase(proj, T)
+      base: drawBase(proj, T, isGlobe)
     };
   }
 
@@ -456,7 +653,7 @@
   }
 
   function strokeLeg(ctx, pts, mode, color, alpha, width, glow) {
-    if (pts.length < 2) return;
+    if (!pts || pts.length < 2) return;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
@@ -643,10 +840,11 @@
   }
 
   function drawVehicle(ctx, head, T, p) {
+    if (!head?.pts || head.pts.length < 1) return;
     const n = head.pts.length;
     const [x, y] = head.pts[n - 1];
     const [px, py] = head.pts[Math.max(0, n - 4)];
-    const angle = Math.atan2(y - py, x - px);
+    const angle = Math.atan2(y - py, x - px) || 0;
     const tPhase = p * 12;
 
     if (head.mode === "flight") {
@@ -663,7 +861,7 @@
   }
 
   function drawStop(ctx, pt, stopObj, T, alpha, major, arrivedBurst, showFlags) {
-    if (alpha <= 0) return;
+    if (!pt || alpha <= 0) return;
     const [x, y] = pt;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -742,7 +940,7 @@
     ctx.restore();
   }
 
-  function drawCard(ctx, sc, T, kmDone, active, p) {
+  function drawCard(ctx, sc, T, kmDone, active, p, scheduleLine) {
     const alpha = clamp01(p / INTRO);
     if (alpha <= 0) return;
     const first = sc.stops[0].name;
@@ -761,11 +959,11 @@
     ctx.font = `800 54px ${FONT}`;
     const tw = ctx.measureText(title).width;
     ctx.font = `700 24px ${FONT}`;
-    const sw = Math.max(ctx.measureText(sub).width, ctx.measureText(dist).width);
+    const sw = Math.max(ctx.measureText(sub).width, ctx.measureText(dist).width, scheduleLine ? ctx.measureText(scheduleLine).width : 0);
     const x = 80;
     const y = 70;
     const w = Math.min(W - 160, Math.max(tw, sw) + 96);
-    const h = 186;
+    const h = scheduleLine ? 216 : 186;
     rrect(ctx, x, y, w, h, 26);
     ctx.fillStyle = T.cardBg;
     ctx.fill();
@@ -781,7 +979,23 @@
     ctx.fillText(sub, x + 56, y + 122, w - 96);
     ctx.fillStyle = T.cardMuted;
     ctx.fillText(dist, x + 56, y + 158, w - 96);
+    if (scheduleLine) {
+      ctx.fillStyle = T.accent || "#38BDF8";
+      ctx.font = `700 20px ${FONT}`;
+      ctx.fillText(scheduleLine, x + 56, y + 192, w - 96);
+    }
     ctx.restore();
+  }
+
+  function targetZoomForLeg(leg, isGlobe) {
+    if (isGlobe) return 1;
+    if (!leg) return 1.04;
+    // Zoom in closer on short/local legs (< 450 km), zoom out wider on long flights (> 1,400 km)
+    if (leg.mode === "flight" && leg.km > 1400) return 1.0;
+    if (leg.km < 220) return 1.48;
+    if (leg.km < 550) return 1.28;
+    if (leg.km < 1200) return 1.14;
+    return 1.03;
   }
 
   function drawFrame(ctx, sc, p) {
@@ -806,19 +1020,40 @@
       return { leg, local, drawn };
     });
 
-    const z = 1 + 0.07 * ease(p);
+    // Simulate clock across route for Day/Night terminator & flight times
+    const activeLeg = active >= 0 ? sc.legs[active] : sc.legs[sc.legs.length - 1];
+    let simDate = new Date("2026-12-09T12:00:00Z");
+    if (activeLeg?.departAt) {
+      const depMs = new Date(activeLeg.departAt).getTime();
+      const arrMs = activeLeg.arriveAt ? new Date(activeLeg.arriveAt).getTime() : depMs + 3 * 3600000;
+      const loc = active >= 0 ? clamp01((rp - activeLeg.start) / Math.max(1e-6, activeLeg.end - activeLeg.start)) : 1;
+      if (!isNaN(depMs) && !isNaN(arrMs)) simDate = new Date(lerp(depMs, arrMs, loc));
+    } else {
+      // Advance solar time smoothly across route progress
+      simDate = new Date(Date.UTC(2026, 11, 9, Math.floor((rp * 18) % 24), Math.floor(((rp * 18 * 60) % 60))));
+    }
+
+    // Dynamic zoom: zooms in for short/local legs, zooms out for long flights
+    const desiredZoom = active >= 0 ? targetZoomForLeg(sc.legs[active], sc.isGlobe) : (sc.isGlobe ? 1 : 1.05);
+    const z = lerp(1, desiredZoom, ease(clamp01(p * 4)));
+
     let camX = W / 2;
     let camY = H / 2;
-    if (head && head.pts.length) {
+    if (!sc.isGlobe && head && head.pts.length) {
       const [hx, hy] = head.pts[head.pts.length - 1];
-      camX = W / 2 + (W / 2 - hx) * 0.14;
-      camY = H / 2 + (H / 2 - hy) * 0.14;
+      const panFactor = z > 1.15 ? 0.45 : 0.16;
+      camX = W / 2 + (W / 2 - hx) * panFactor;
+      camY = H / 2 + (H / 2 - hy) * panFactor;
     }
 
     ctx.translate(camX, camY);
     ctx.scale(z, z);
     ctx.translate(-W / 2, -H / 2);
     ctx.drawImage(sc.base, 0, 0);
+
+    if (sc.dayNightActive) {
+      drawDayNightTerminator(ctx, sc.proj, T, simDate, sc.isGlobe);
+    }
 
     legStates.forEach(({ leg, local, drawn }) => {
       strokeLeg(ctx, leg.pts, leg.mode, T.route, 0.25, 5, false);
@@ -827,15 +1062,26 @@
     });
 
     sc.stops.forEach((s, i) => {
+      if (sc.isGlobe && !isVisibleOnGlobe(sc.geoPts[i], sc.proj)) return;
       const arriveAt = i === 0 ? 0 : sc.legs[i - 1].end;
       const alpha = i === 0 ? clamp01(p / INTRO) : clamp01((rp - (arriveAt - 0.03)) / 0.03);
       const burst = i === 0 ? 0 : clamp01((rp - arriveAt) / 0.06);
       drawStop(ctx, sc.pts[i], s, T, alpha, i === 0 || i === sc.stops.length - 1, burst, sc.showFlags);
     });
 
-    if (head) drawVehicle(ctx, head, T, p);
+    if (head && head.pts.length) {
+      const lastGeo = activeLeg?.geoCoords?.[Math.min(activeLeg.geoCoords.length - 1, head.pts.length - 1)];
+      if (!sc.isGlobe || !lastGeo || isVisibleOnGlobe(lastGeo, sc.proj)) {
+        drawVehicle(ctx, head, T, p);
+      }
+    }
     ctx.restore();
-    drawCard(ctx, sc, T, kmDone, active, p);
+
+    const scheduleLine =
+      sc.showFlightTimes && activeLeg && activeLeg.mode === "flight"
+        ? formatFlightScheduleBadge(activeLeg)
+        : "";
+    drawCard(ctx, sc, T, kmDone, active, p, scheduleLine);
   }
 
   function render() {
@@ -1032,8 +1278,24 @@
                 .map(([k, v]) => `<option value="${k}" ${s.mode === k ? "selected" : ""}>${v}</option>`)
                 .join("")}</select>`
             : `<span class="text-[11px] font-bold text-emerald-700 px-2">Finish</span>`;
+
+        const flightTimeRow =
+          r.showFlightTimes && s.mode === "flight"
+            ? `
+          <div class="w-full pt-2 mt-1 border-t border-stone-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            <label class="flex flex-col gap-0.5 text-stone-500 font-semibold">
+              <span>Local Depart</span>
+              <input type="datetime-local" data-rm-dep="${i}" value="${esc(s.departAt || "")}" class="bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] text-stone-900" />
+            </label>
+            <label class="flex flex-col gap-0.5 text-stone-500 font-semibold">
+              <span>Local Arrive</span>
+              <input type="datetime-local" data-rm-arr="${i}" value="${esc(s.arriveAt || "")}" class="bg-white border border-stone-300 rounded-lg px-2 py-1 text-[11px] text-stone-900" />
+            </label>
+          </div>`
+            : "";
+
         return `
-      <div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+      <div class="bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2">
         <span class="w-6 h-6 rounded-lg bg-stone-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
         <div class="min-w-0 flex-1">
           <div class="text-sm font-bold text-stone-900 truncate">${flagBadge}${esc(s.name)}</div>
@@ -1042,6 +1304,7 @@
         ${modeControl}
         <button type="button" data-rm-up="${i}" title="Move up" class="text-stone-400 hover:text-stone-900 px-1 cursor-pointer">↑</button>
         <button type="button" data-rm-del="${i}" title="Remove" class="text-stone-400 hover:text-red-600 px-1 cursor-pointer">✕</button>
+        ${flightTimeRow}
       </div>`;
       })
       .join("");
@@ -1049,10 +1312,23 @@
 
   function syncControls() {
     const r = rm();
+    const themeKey = THEMES[r.theme] ? r.theme : "atlas";
+    const supportsDn = Boolean(THEMES[themeKey]?.supportsDayNight);
     if ($("rm-title")) $("rm-title").value = r.title || "";
-    if ($("rm-theme")) $("rm-theme").value = THEMES[r.theme] ? r.theme : "atlas";
+    if ($("rm-theme")) $("rm-theme").value = themeKey;
+    if ($("rm-view-mode")) $("rm-view-mode").value = r.viewMode || "auto";
     if ($("rm-duration")) $("rm-duration").value = String(r.duration || 8);
     if ($("rm-flags")) $("rm-flags").checked = Boolean(r.showFlags);
+    if ($("rm-flight-times")) $("rm-flight-times").checked = Boolean(r.showFlightTimes);
+    if ($("rm-day-night")) {
+      $("rm-day-night").checked = Boolean(r.showDayNight && supportsDn);
+      $("rm-day-night").disabled = !supportsDn;
+    }
+    if ($("rm-day-night-hint")) {
+      $("rm-day-night-hint").textContent = supportsDn
+        ? "Moves solar shadow across timezones"
+        : "Not used on flat/neon themes (try Sunset, Mint, Blueprint, Parchment, Dark or Light)";
+    }
   }
 
   function refresh() {
@@ -1073,7 +1349,10 @@
         setStatus("Those coordinates are out of range.");
         return;
       }
-      r.stops.push({ name: m[3].trim() || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, country: "", lat, lon, mode: "flight" });
+      r.stops.push({
+        name: m[3].trim() || `${lat.toFixed(2)}, ${lon.toFixed(2)}`,
+        country: "", departAt: "", arriveAt: "", lat, lon, mode: "flight"
+      });
       $("rm-add-input").value = "";
       save();
       return;
@@ -1086,7 +1365,7 @@
     setBusy(true, `Locating ${places.length} place(s)...`);
     try {
       const data = await postJson("/api/route-map", { action: "geocode", places });
-      rm().stops.push(...data.stops);
+      rm().stops.push(...data.stops.map((s) => ({ ...s, departAt: "", arriveAt: "" })));
       $("rm-add-input").value = "";
       save();
       setStatus(`Added ${data.stops.length} stop(s). Check each leg's transport type.`);
@@ -1113,7 +1392,7 @@
         entries: entries.map(({ category, label, route, time }) => ({ category, label, route, time })),
         notes: notes.map(({ place, text, time }) => ({ place, text, time }))
       });
-      rm().stops = data.stops;
+      rm().stops = data.stops.map((s) => ({ ...s, departAt: "", arriveAt: "" }));
       save();
       setStatus(`Plotted ${data.stops.length} stops from your ledger.`);
     } catch (err) {
@@ -1131,7 +1410,7 @@
         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">1920×1080 Clip</span>
         <h3 class="text-base font-extrabold text-stone-900">Animated Route Map</h3>
       </div>
-      <p class="text-xs text-stone-500 mt-1">Mode-specific vehicles (plane, car with Google road routing, train, ferry, walk), fun map themes, arrival bursts &amp; live distance HUD.</p>
+      <p class="text-xs text-stone-500 mt-1">Dynamic zoom for short legs &amp; long flights, 3D globe mode for circumnavigations, Google car routing, flags, flight times &amp; day/night shadow.</p>
     </div>
     <button type="button" id="rm-ledger-btn" class="bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0">✨ Pull Route from Ledger</button>
   </div>
@@ -1152,14 +1431,25 @@
           <input id="rm-title" type="text" placeholder="Defaults to first → last stop" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-sky-600" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Map Theme</label>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Map Style</label>
           <select id="rm-theme" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900">
             <option value="atlas">🌈 Colourful Atlas</option>
             <option value="arcade">🕹️ Arcade Transit</option>
-            <option value="neon">⚡ Neon Night</option>
+            <option value="sunset">🌅 Sunset Golden Hour</option>
+            <option value="mint">🌿 Mint &amp; Coral Editorial</option>
+            <option value="blueprint">📐 Explorer Blueprint</option>
             <option value="parchment">🗺️ Vintage Parchment</option>
+            <option value="neon">⚡ Neon Night</option>
             <option value="dark">🌙 Classic Night</option>
             <option value="light">☀️ Classic Daylight</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Projection</label>
+          <select id="rm-view-mode" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900">
+            <option value="auto">✨ Auto (Globe on Long/RTW)</option>
+            <option value="flat">🗺️ Flat World Map</option>
+            <option value="globe">🌍 3D Globe Sphere</option>
           </select>
         </div>
         <div>
@@ -1171,11 +1461,24 @@
             <option value="16">16 seconds</option>
           </select>
         </div>
-        <div class="col-span-2 pt-1">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+        <div class="flex items-end pb-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <input id="rm-flags" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-sky-600 focus:ring-sky-500 cursor-pointer" />
-            <span class="text-xs font-bold text-stone-700">🏳️ Show country flags at stops</span>
+            <span class="text-xs font-bold text-stone-700">🏳️ Country flags</span>
           </label>
+        </div>
+        <div class="col-span-2 space-y-1.5 pt-1">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="rm-flight-times" type="checkbox" class="w-4 h-4 rounded border-stone-300 text-sky-600 focus:ring-sky-500 cursor-pointer" />
+            <span class="text-xs font-bold text-stone-700">🕒 Show local flight departure &amp; arrival times/dates</span>
+          </label>
+          <div>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="rm-day-night" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-sky-600 focus:ring-sky-500 cursor-pointer" />
+              <span class="text-xs font-bold text-stone-700">🌓 Impose day &amp; night across timezones</span>
+            </label>
+            <p id="rm-day-night-hint" class="text-[10px] text-stone-400 pl-6 mt-0.5"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -1213,12 +1516,25 @@
     $("rm-ledger-btn").addEventListener("click", pullFromLedger);
 
     $("rm-stops").addEventListener("change", (e) => {
-      const i = e.target.dataset.rmMode;
-      if (i === undefined) return;
-      const stop = rm().stops[Number(i)];
-      if (stop) {
-        stop.mode = e.target.value;
-        save();
+      const r = rm();
+      if (e.target.dataset.rmMode !== undefined) {
+        const stop = r.stops[Number(e.target.dataset.rmMode)];
+        if (stop) {
+          stop.mode = e.target.value;
+          save();
+        }
+      } else if (e.target.dataset.rmDep !== undefined) {
+        const stop = r.stops[Number(e.target.dataset.rmDep)];
+        if (stop) {
+          stop.departAt = e.target.value;
+          save();
+        }
+      } else if (e.target.dataset.rmArr !== undefined) {
+        const stop = r.stops[Number(e.target.dataset.rmArr)];
+        if (stop) {
+          stop.arriveAt = e.target.value;
+          save();
+        }
       }
     });
     $("rm-stops").addEventListener("click", (e) => {
@@ -1241,6 +1557,11 @@
     });
     $("rm-theme").addEventListener("change", (e) => {
       rm().theme = e.target.value;
+      syncControls();
+      save();
+    });
+    $("rm-view-mode").addEventListener("change", (e) => {
+      rm().viewMode = e.target.value;
       save();
     });
     $("rm-duration").addEventListener("change", (e) => {
@@ -1249,6 +1570,14 @@
     });
     $("rm-flags").addEventListener("change", (e) => {
       rm().showFlags = Boolean(e.target.checked);
+      save();
+    });
+    $("rm-flight-times").addEventListener("change", (e) => {
+      rm().showFlightTimes = Boolean(e.target.checked);
+      save();
+    });
+    $("rm-day-night").addEventListener("change", (e) => {
+      rm().showDayNight = Boolean(e.target.checked);
       save();
     });
 
