@@ -968,7 +968,7 @@
                 <span id="map-geo-status" class="text-xs font-semibold text-emerald-700">Loading world map vectors...</span>
               </div>
               <h3 class="font-editorial text-xl font-bold text-stone-900 mt-1.5">Animated Flight &amp; Rail Route Map Exporter</h3>
-              <p class="text-xs text-stone-500 mt-0.5">Silky logarithmic zoom with zero jump cuts, collision-free airport labels, and large wind-rippling start &amp; finish country flags.</p>
+              <p class="text-xs text-stone-500 mt-0.5">Multiple map styles, live astronomical day/night terminator, calendar date &amp; time pickers, collision-free airport labels, and rippling country flags centered in your start &amp; finish countries.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="syncMapFromLedger()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-stone-300 transition cursor-pointer">
@@ -1005,19 +1005,27 @@
               </select>
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Map Theme</label>
+              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Map Style</label>
               <select id="map-theme" onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold text-stone-900">
-                <option value="slate" selected>🌑 Dark Broadcast Slate</option>
+                <option value="daylight" selected>☀️ Daylight Cartographic (Best for Day/Night)</option>
+                <option value="slate">🌑 Dark Broadcast Slate</option>
                 <option value="navy">⚓ Masters Navy &amp; Gold</option>
-                <option value="editorial">📜 Warm Atlas Parchment</option>
+                <option value="satellite">🛰️ Satellite Relief</option>
+                <option value="atlas">📜 Warm Atlas Parchment</option>
+                <option value="vintage">🧭 Vintage Explorer</option>
+                <option value="minimal">🗺️ Clean Minimal Light</option>
               </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1">
-            <div class="sm:col-span-5">
-              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Schedule Line (Optional — Auto-fills from Trip Clock)</label>
-              <input id="map-schedule" type="text" placeholder="e.g. DEP 09 Dec, 14:00 – ARR 09 Dec, 19:01 (LOCAL)" oninput="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs text-stone-900" />
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Departure (Date &amp; Time)</label>
+              <input id="map-dep-time" type="datetime-local" onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900 focus:bg-white focus:outline-none focus:border-[#0F1E3D]" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Arrival (Date &amp; Time)</label>
+              <input id="map-arr-time" type="datetime-local" onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-semibold text-stone-900 focus:bg-white focus:outline-none focus:border-[#0F1E3D]" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-bold uppercase text-stone-500 mb-1">Video Length</label>
@@ -1027,14 +1035,18 @@
                 <option value="14">14 sec (Cinematic)</option>
               </select>
             </div>
-            <div class="sm:col-span-5 flex flex-wrap items-center gap-4 pt-4 sm:pt-5 text-xs font-semibold text-stone-700">
-              <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input id="map-show-flags" type="checkbox" checked onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="rounded border-stone-300 text-red-600" />
-                Rippling Start &amp; Finish Country Flags
+            <div class="sm:col-span-4 flex flex-wrap items-center gap-x-4 gap-y-2 pb-1.5 text-xs font-semibold text-stone-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="map-day-night" type="checkbox" checked onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="rounded border-stone-300 text-red-600" />
+                🌓 Day/Night Effect
               </label>
-              <label class="inline-flex items-center gap-2 cursor-pointer">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="map-show-flags" type="checkbox" checked onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="rounded border-stone-300 text-red-600" />
+                🚩 Country Flags
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input id="map-smooth-zoom" type="checkbox" checked onchange="drawRouteMapFrame(mapRouteProgress, performance.now() * 0.0055)" class="rounded border-stone-300 text-red-600" />
-                Smooth Multi-Stage Zoom
+                🎥 Smooth Zoom
               </label>
             </div>
           </div>
@@ -3728,7 +3740,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
   </script>
 
   <!-- ======================================================================= -->
-  <!-- UPGRADED GEOGRAPHICAL ROUTE MAP ENGINE (REPLACES route-map-ui.js?v=2)   -->
+  <!-- UPGRADED GEOGRAPHICAL ROUTE MAP ENGINE (DAY/NIGHT + STYLES + FLAGS)     -->
   <!-- ======================================================================= -->
   <script>
     let mapAnimRafId = null;
@@ -3740,15 +3752,21 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     let customGeocodeCache = JSON.parse(localStorage.getItem("geo_coords_cache") || "{}");
     const flagSpriteCache = {};
 
-    // Geographic centers [lon, lat] & display names for planted country flags
+    // Offscreen low-res canvas for silky, glitch-free spherical Day/Night solar terminator rendering
+    const solarCanvas = document.createElement("canvas");
+    solarCanvas.width = 240;
+    solarCanvas.height = 135;
+    const solarCtx = solarCanvas.getContext("2d");
+
+    // Exact geographic visual centers [lon, lat] & display names so flags sit squarely in the centre of each country
     const COUNTRY_META = {
-      GB: { name: "UNITED KINGDOM", lon: -2.55, lat: 54.25 },
-      BG: { name: "BULGARIA", lon: 25.45, lat: 42.73 },
-      FR: { name: "FRANCE", lon: 2.35, lat: 46.75 },
+      GB: { name: "UNITED KINGDOM", lon: -2.20, lat: 54.00 },
+      BG: { name: "BULGARIA", lon: 25.48, lat: 42.73 },
+      FR: { name: "FRANCE", lon: 2.35, lat: 46.65 },
       DE: { name: "GERMANY", lon: 10.35, lat: 51.15 },
-      ES: { name: "SPAIN", lon: -3.75, lat: 40.25 },
-      IT: { name: "ITALY", lon: 12.55, lat: 42.65 },
-      NL: { name: "NETHERLANDS", lon: 5.35, lat: 52.25 },
+      ES: { name: "SPAIN", lon: -3.70, lat: 40.30 },
+      IT: { name: "ITALY", lon: 12.60, lat: 42.75 },
+      NL: { name: "NETHERLANDS", lon: 5.45, lat: 52.20 },
       BE: { name: "BELGIUM", lon: 4.55, lat: 50.65 },
       CH: { name: "SWITZERLAND", lon: 8.22, lat: 46.82 },
       AT: { name: "AUSTRIA", lon: 14.15, lat: 47.55 },
@@ -3757,7 +3775,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       HU: { name: "HUNGARY", lon: 19.45, lat: 47.18 },
       GR: { name: "GREECE", lon: 22.15, lat: 39.25 },
       TR: { name: "TURKEY", lon: 34.85, lat: 39.05 },
-      IE: { name: "IRELAND", lon: -7.95, lat: 53.25 },
+      IE: { name: "IRELAND", lon: -8.00, lat: 53.30 },
       PT: { name: "PORTUGAL", lon: -8.15, lat: 39.65 },
       NO: { name: "NORWAY", lon: 9.25, lat: 61.35 },
       SE: { name: "SWEDEN", lon: 15.45, lat: 62.15 },
@@ -3779,6 +3797,16 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       KR: { name: "SOUTH KOREA", lon: 127.85, lat: 36.35 },
       AU: { name: "AUSTRALIA", lon: 134.5, lat: -25.5 }
     };
+
+    // Subtle glowing city lights on the night hemisphere
+    const NIGHT_CITY_LIGHTS = [
+      [-0.12, 51.51], [2.35, 48.86], [4.90, 52.37], [4.35, 50.85], [6.77, 51.23],
+      [8.68, 50.11], [11.58, 48.14], [13.40, 52.52], [9.19, 45.46], [12.50, 41.90],
+      [16.37, 48.21], [14.44, 50.08], [19.04, 47.50], [21.01, 52.23], [23.32, 42.70],
+      [24.75, 42.14], [26.10, 44.43], [28.98, 41.01], [23.73, 37.98], [-3.70, 40.42],
+      [2.17, 41.39], [-9.14, 38.72], [12.57, 55.68], [18.07, 59.33], [-74.01, 40.71],
+      [55.27, 25.20], [139.69, 35.69], [103.82, 1.35]
+    ];
 
     // Built-in offline coordinate + country gazetteer [lon, lat, countryCode, countryName]
     const KNOWN_PLACES = {
@@ -3930,6 +3958,32 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       [[-80,10],[-62,10],[-35,-6],[-39,-15],[-53,-33],[-68,-54],[-75,-48],[-71,-18],[-81,-4],[-80,10]],
       [[114,-22],[130,-12],[142,-11],[153,-28],[147,-38],[131,-32],[115,-34],[114,-22]]
     ];
+
+    // Initialize default Departure & Arrival calendar/time pickers (14:00 -> 19:01 so sunset sweeps smoothly across Europe)
+    function initDefaultMapSchedulePickers() {
+      const depEl = document.getElementById("map-dep-time");
+      const arrEl = document.getElementById("map-arr-time");
+      if (!depEl || !arrEl) return;
+
+      if (!depEl.value) {
+        if (ledgerState.startTime) {
+          depEl.value = ledgerState.startTime;
+        } else {
+          const d = new Date();
+          d.setHours(14, 0, 0, 0);
+          depEl.value = localStamp(d);
+        }
+      }
+      if (!arrEl.value) {
+        if (ledgerState.endTime) {
+          arrEl.value = ledgerState.endTime;
+        } else {
+          const d = new Date();
+          d.setHours(19, 1, 0, 0);
+          arrEl.value = localStamp(d);
+        }
+      }
+    }
 
     function getFlagSprite(countryCode, countryName) {
       const code = String(countryCode || "").toUpperCase();
@@ -4106,69 +4160,62 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       return c;
     }
 
+    // Balanced, visually impactful rippling country flag planted squarely in the centre of the country
     function drawRipplingFlagMarker(ctx, x, y, countryCode, countryName, windPhase, palette) {
-      const poleHeight = 166;
-      const flagW = 168;
-      const flagH = 104;
+      const poleHeight = 98;
+      const flagW = 92;
+      const flagH = 58;
       const sprite = getFlagSprite(countryCode, countryName);
 
       ctx.save();
 
       // 1. Soft ground shadow + planted flagpole base anchor
-      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.40)";
       ctx.beginPath();
-      ctx.ellipse(x + 10, y + 4, 28, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 6, y + 3, 17, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.arc(x, y, 7.5, 0, Math.PI * 2);
       ctx.fillStyle = palette.accent;
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.strokeStyle = "#FFFFFF";
       ctx.stroke();
 
       // 2. Metallic flagpole + gold finial orb
       const topY = y - poleHeight;
-      const poleGrad = ctx.createLinearGradient(x - 4, 0, x + 4, 0);
+      const poleGrad = ctx.createLinearGradient(x - 3, 0, x + 3, 0);
       poleGrad.addColorStop(0, "#94A3B8");
       poleGrad.addColorStop(0.5, "#FFFFFF");
       poleGrad.addColorStop(1, "#475569");
       ctx.fillStyle = poleGrad;
-      ctx.fillRect(x - 3.5, topY, 7, poleHeight);
+      ctx.fillRect(x - 2.5, topY, 5, poleHeight);
 
       ctx.beginPath();
-      ctx.arc(x, topY - 4, 8.5, 0, Math.PI * 2);
+      ctx.arc(x, topY - 3, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = "#FACC15";
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.strokeStyle = "#78350F";
       ctx.stroke();
 
       // 3. Multi-harmonic rippling-in-the-wind cloth rendering
-      const slices = 56;
+      const slices = 40;
       const sliceW = flagW / slices;
       const srcSliceW = sprite.width / slices;
-      const flagStartX = x + 3;
-      const flagStartY = topY + 7;
-
-      // Cast subtle drop shadow behind rippling flag
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.45)";
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetX = 6;
-      ctx.shadowOffsetY = 8;
-      ctx.restore();
+      const flagStartX = x + 2;
+      const flagStartY = topY + 4;
 
       for (let i = 0; i < slices; i++) {
         const u = i / slices;
-        const amp = Math.pow(u, 1.15) * 14.5;
+        const amp = Math.pow(u, 1.15) * 9.0;
         const wave =
-          Math.sin(u * 7.2 - windPhase) * amp +
-          Math.sin(u * 13.4 - windPhase * 1.45) * (amp * 0.22);
+          Math.sin(u * 7.0 - windPhase) * amp +
+          Math.sin(u * 13.0 - windPhase * 1.45) * (amp * 0.22);
         const slope =
-          Math.cos(u * 7.2 - windPhase) * amp +
-          Math.cos(u * 13.4 - windPhase * 1.45) * (amp * 0.35);
+          Math.cos(u * 7.0 - windPhase) * amp +
+          Math.cos(u * 13.0 - windPhase * 1.45) * (amp * 0.35);
 
         const destX = flagStartX + i * sliceW;
         const destY = flagStartY + wave;
@@ -4181,47 +4228,151 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           sprite.height,
           destX,
           destY,
-          sliceW + 0.9,
+          sliceW + 0.8,
           flagH
         );
 
-        // Specular highlight on wave crests & shading in troughs
-        if (slope > 0.35) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.26, (slope / 15) * 0.26)})`;
-          ctx.fillRect(destX, destY, sliceW + 0.9, flagH);
-        } else if (slope < -0.35) {
-          ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.30, (-slope / 15) * 0.30)})`;
-          ctx.fillRect(destX, destY, sliceW + 0.9, flagH);
+        if (slope > 0.25) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.25, (slope / 9.5) * 0.25)})`;
+          ctx.fillRect(destX, destY, sliceW + 0.8, flagH);
+        } else if (slope < -0.25) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.28, (-slope / 9.5) * 0.28)})`;
+          ctx.fillRect(destX, destY, sliceW + 0.8, flagH);
         }
 
-        // Crisp top/bottom hem trim
-        ctx.fillStyle = "rgba(255,255,255,0.24)";
-        ctx.fillRect(destX, destY, sliceW + 0.9, 1.5);
-        ctx.fillStyle = "rgba(0,0,0,0.28)";
-        ctx.fillRect(destX, destY + flagH - 1.5, sliceW + 0.9, 1.5);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(destX, destY, sliceW + 0.8, 1.2);
+        ctx.fillStyle = "rgba(0,0,0,0.26)";
+        ctx.fillRect(destX, destY + flagH - 1.2, sliceW + 0.8, 1.2);
       }
 
-      // 4. High-Impact Country Name Plaque planted right at the base of the flagpole
+      // 4. Clean Country Name Plaque planted right beneath the flagpole base
       const cLabel = String(countryName || "").toUpperCase();
       if (cLabel) {
-        ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
+        ctx.font = "800 17px 'Plus Jakarta Sans', sans-serif";
         const textW = ctx.measureText(cLabel).width;
-        const plaqueW = textW + 30;
-        const plaqueH = 40;
+        const plaqueW = textW + 22;
+        const plaqueH = 29;
         const plaqueX = x - plaqueW / 2;
-        const plaqueY = y + 16;
+        const plaqueY = y + 12;
 
-        roundRect(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 10);
+        roundRect(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 8);
         ctx.fillStyle = palette.countryBg;
         ctx.fill();
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 1.8;
         ctx.strokeStyle = palette.countryBorder;
         ctx.stroke();
 
         ctx.fillStyle = palette.countryText;
         ctx.textAlign = "center";
-        ctx.fillText(cLabel, x, plaqueY + 28);
+        ctx.fillText(cLabel, x, plaqueY + 20);
       }
+
+      ctx.restore();
+    }
+
+    // Real astronomical solar terminator calculation (subsolar lon & declination for any UTC Date)
+    function computeSolarParams(dateObj) {
+      const startOfYear = new Date(Date.UTC(dateObj.getUTCFullYear(), 0, 0));
+      const doy = Math.floor((dateObj - startOfYear) / 86400000);
+      const hoursUtc = dateObj.getUTCHours() + dateObj.getUTCMinutes() / 60 + dateObj.getUTCSeconds() / 3600;
+      const declRad = ((-23.44 * Math.cos((2 * Math.PI * (doy + 10)) / 365)) * Math.PI) / 180;
+      let subsolarLon = (12 - hoursUtc) * 15;
+      while (subsolarLon > 180) subsolarLon -= 360;
+      while (subsolarLon < -180) subsolarLon += 360;
+      return { declRad, subsolarLonRad: (subsolarLon * Math.PI) / 180 };
+    }
+
+    function renderDayNightOverlay(ctx, W, H, activeCam, currentTripDate, isDarkTheme) {
+      const { declRad, subsolarLonRad } = computeSolarParams(currentTripDate);
+      const sinDecl = Math.sin(declRad);
+      const cosDecl = Math.cos(declRad);
+
+      const sw = solarCanvas.width;
+      const sh = solarCanvas.height;
+      const imgData = solarCtx.createImageData(sw, sh);
+      const data = imgData.data;
+
+      const scale = activeCam.scale;
+      const anchorX = activeCam.anchorX;
+      const anchorY = activeCam.anchorY;
+      const centerLonRad = (activeCam.centerLon * Math.PI) / 180;
+      const centerMy = activeCam.centerMy;
+
+      // Stronger shadow contrast on daylight/light themes, refined dimming on dark themes
+      const maxNightAlpha = isDarkTheme ? 158 : 200;
+
+      for (let py = 0; py < sh; py++) {
+        const screenY = ((py + 0.5) / sh) * H;
+        const my = centerMy + (anchorY - screenY) / scale;
+        const latRad = 2 * Math.atan(Math.exp(my)) - Math.PI / 2;
+        const sinLat = Math.sin(latRad);
+        const cosLat = Math.cos(latRad);
+
+        for (let px = 0; px < sw; px++) {
+          const screenX = ((px + 0.5) / sw) * W;
+          const lonRad = centerLonRad + (screenX - anchorX) / scale;
+          const sinEl = sinLat * sinDecl + cosLat * cosDecl * Math.cos(lonRad - subsolarLonRad);
+          const elDeg = Math.asin(Math.max(-1, Math.min(1, sinEl))) * (180 / Math.PI);
+
+          const idx = (py * sw + px) * 4;
+          if (elDeg >= 7) {
+            // Pure sunlit daylight
+            data[idx] = 0; data[idx + 1] = 0; data[idx + 2] = 0; data[idx + 3] = 0;
+          } else if (elDeg >= -1.5) {
+            // Golden-hour / sunset twilight ribbon right along the solar terminator
+            const t = (7 - elDeg) / 8.5; // 0 at day edge -> 1 at horizon
+            const glow = Math.sin(t * Math.PI);
+            data[idx] = Math.round(230 * glow + 24 * (1 - glow));
+            data[idx + 1] = Math.round(115 * glow + 34 * (1 - glow));
+            data[idx + 2] = Math.round(48 * glow + 66 * (1 - glow));
+            data[idx + 3] = Math.round(t * 72 + glow * 46);
+          } else if (elDeg >= -11) {
+            // Smooth civil -> nautical dusk transition into deep night
+            const t = (-1.5 - elDeg) / 9.5;
+            const s = t * t * (3 - 2 * t);
+            data[idx] = Math.round(22 * (1 - s) + 8 * s);
+            data[idx + 1] = Math.round(30 * (1 - s) + 15 * s);
+            data[idx + 2] = Math.round(64 * (1 - s) + 34 * s);
+            data[idx + 3] = Math.round(74 + s * (maxNightAlpha - 74));
+          } else {
+            // Full astronomical night shadow
+            data[idx] = 8;
+            data[idx + 1] = 15;
+            data[idx + 2] = 34;
+            data[idx + 3] = maxNightAlpha;
+          }
+        }
+      }
+
+      solarCtx.putImageData(imgData, 0, 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(solarCanvas, 0, 0, W, H);
+
+      // Subtle warm golden city lights illuminating cities currently on the night side
+      NIGHT_CITY_LIGHTS.forEach(([clon, clat]) => {
+        const lonRad = (clon * Math.PI) / 180;
+        const latRad = (clat * Math.PI) / 180;
+        const sinEl = Math.sin(latRad) * sinDecl + Math.cos(latRad) * cosDecl * Math.cos(lonRad - subsolarLonRad);
+        const elDeg = Math.asin(Math.max(-1, Math.min(1, sinEl))) * (180 / Math.PI);
+        if (elDeg < -3) {
+          const cx = anchorX + (lonRad - centerLonRad) * scale;
+          const cy = anchorY - (mercatorY(clat) - centerMy) * scale;
+          if (cx >= 0 && cx <= W && cy >= 0 && cy <= H) {
+            const intensity = Math.min(1, (-3 - elDeg) / 9);
+            const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 14);
+            g.addColorStop(0, `rgba(255, 214, 102, ${0.75 * intensity})`);
+            g.addColorStop(0.5, `rgba(251, 146, 60, ${0.28 * intensity})`);
+            g.addColorStop(1, "rgba(251, 146, 60, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
 
       ctx.restore();
     }
@@ -4239,6 +4390,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     function onLedgerTabVisible() {
+      initDefaultMapSchedulePickers();
       if (resolvedMapWaypoints.length === 0) {
         updateMapWaypoints(false);
       } else {
@@ -4247,6 +4399,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     async function loadWorldMapVectors() {
+      initDefaultMapSchedulePickers();
       const statusEl = document.getElementById("map-geo-status");
       try {
         const res = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json", { mode: "cors" });
@@ -4352,6 +4505,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       if (stops.length >= 2) {
         document.getElementById("map-stops").value = stops.join(", ");
       }
+      if (ledgerState.startTime) document.getElementById("map-dep-time").value = ledgerState.startTime;
+      if (ledgerState.endTime) document.getElementById("map-arr-time").value = ledgerState.endTime;
       updateMapWaypoints(true);
     }
 
@@ -4378,19 +4533,157 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
     }
 
-    function formatMapScheduleAuto() {
-      const manual = document.getElementById("map-schedule")?.value.trim();
-      if (manual) return manual;
-      if (!ledgerState.startTime) return "";
-      const fmt = (iso) => {
-        const d = new Date(iso);
-        if (isNaN(d)) return "";
-        return d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    function getMapScheduleWindow(progress) {
+      const depRaw = document.getElementById("map-dep-time")?.value || ledgerState.startTime || "";
+      const arrRaw = document.getElementById("map-arr-time")?.value || ledgerState.endTime || "";
+      const depDate = depRaw ? new Date(depRaw) : null;
+      const arrDate = arrRaw ? new Date(arrRaw) : null;
+      const validDep = depDate && !isNaN(depDate.getTime()) ? depDate : null;
+      const validArr = arrDate && !isNaN(arrDate.getTime()) ? arrDate : null;
+
+      let currentDate = validDep || new Date();
+      if (validDep && validArr && validArr > validDep) {
+        currentDate = new Date(validDep.getTime() + (validArr.getTime() - validDep.getTime()) * progress);
+      }
+
+      const fmt = (d) =>
+        d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      const fmtClock = (d) =>
+        d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+      let line = "";
+      if (validDep && validArr) {
+        line = `DEP ${fmt(validDep)} – ARR ${fmt(validArr)} (LOCAL)`;
+      } else if (validDep) {
+        line = `DEP ${fmt(validDep)} (LOCAL)`;
+      }
+
+      return { currentDate, line, liveClock: fmtClock(currentDate) };
+    }
+
+    function getMapStylePalette(theme) {
+      const styles = {
+        daylight: {
+          isDark: false,
+          ocean: "#B8D4E8",
+          land: "#F4F1EA",
+          border: "#B7B0A4",
+          grid: "rgba(30, 58, 95, 0.08)",
+          text: "#F8FAFC",
+          hudBg: "rgba(15, 19, 27, 0.92)",
+          hudBorder: "rgba(255, 255, 255, 0.14)",
+          countryBg: "rgba(15, 23, 42, 0.92)",
+          countryBorder: "#FFFFFF",
+          countryText: "#FFFFFF",
+          pillBg: "rgba(15, 19, 27, 0.93)",
+          pillText: "#FFFFFF",
+          accent: "#EF4444",
+          subAccent: "#38BDF8"
+        },
+        slate: {
+          isDark: true,
+          ocean: "#495360",
+          land: "#6B7480",
+          border: "#8B94A0",
+          grid: "rgba(255, 255, 255, 0.055)",
+          text: "#F8FAFC",
+          hudBg: "rgba(15, 18, 24, 0.94)",
+          hudBorder: "rgba(255, 255, 255, 0.12)",
+          countryBg: "rgba(15, 18, 24, 0.95)",
+          countryBorder: "#F59E0B",
+          countryText: "#FFFFFF",
+          pillBg: "rgba(15, 18, 24, 0.93)",
+          pillText: "#FFFFFF",
+          accent: "#EF4444",
+          subAccent: "#38BDF8"
+        },
+        navy: {
+          isDark: true,
+          ocean: "#071226",
+          land: "#172A4E",
+          border: "#38BDF8",
+          grid: "rgba(250, 204, 21, 0.06)",
+          text: "#F8FAFC",
+          hudBg: "rgba(10, 20, 40, 0.94)",
+          hudBorder: "rgba(250, 204, 21, 0.35)",
+          countryBg: "rgba(10, 20, 40, 0.95)",
+          countryBorder: "#F59E0B",
+          countryText: "#FEF3C7",
+          pillBg: "rgba(10, 20, 40, 0.94)",
+          pillText: "#FFFFFF",
+          accent: "#EF4444",
+          subAccent: "#FBBF24"
+        },
+        satellite: {
+          isDark: true,
+          ocean: "#0D2B45",
+          land: "#2D4739",
+          border: "#6B8E78",
+          grid: "rgba(255, 255, 255, 0.05)",
+          text: "#F8FAFC",
+          hudBg: "rgba(10, 22, 32, 0.93)",
+          hudBorder: "rgba(110, 231, 183, 0.25)",
+          countryBg: "rgba(10, 22, 32, 0.94)",
+          countryBorder: "#34D399",
+          countryText: "#ECFDF5",
+          pillBg: "rgba(10, 22, 32, 0.93)",
+          pillText: "#FFFFFF",
+          accent: "#F43F5E",
+          subAccent: "#34D399"
+        },
+        atlas: {
+          isDark: false,
+          ocean: "#CBE0EB",
+          land: "#F4EFE4",
+          border: "#A3998B",
+          grid: "rgba(28, 25, 23, 0.07)",
+          text: "#1C1917",
+          hudBg: "rgba(255, 255, 255, 0.95)",
+          hudBorder: "rgba(28, 25, 23, 0.16)",
+          countryBg: "rgba(255, 255, 255, 0.95)",
+          countryBorder: "#1C1917",
+          countryText: "#1C1917",
+          pillBg: "rgba(24, 24, 27, 0.93)",
+          pillText: "#FFFFFF",
+          accent: "#DC2626",
+          subAccent: "#0369A1"
+        },
+        vintage: {
+          isDark: false,
+          ocean: "#D9D2C0",
+          land: "#EFE7D3",
+          border: "#9B8A72",
+          grid: "rgba(120, 95, 65, 0.11)",
+          text: "#292018",
+          hudBg: "rgba(248, 242, 228, 0.95)",
+          hudBorder: "#8C7355",
+          countryBg: "rgba(41, 32, 24, 0.93)",
+          countryBorder: "#D4A373",
+          countryText: "#FAF3E0",
+          pillBg: "rgba(41, 32, 24, 0.93)",
+          pillText: "#FAF3E0",
+          accent: "#B91C1C",
+          subAccent: "#92400E"
+        },
+        minimal: {
+          isDark: false,
+          ocean: "#E5EAF0",
+          land: "#FFFFFF",
+          border: "#CBD5E1",
+          grid: "rgba(15, 23, 42, 0.05)",
+          text: "#0F172A",
+          hudBg: "rgba(255, 255, 255, 0.96)",
+          hudBorder: "#CBD5E1",
+          countryBg: "rgba(15, 23, 42, 0.92)",
+          countryBorder: "#94A3B8",
+          countryText: "#FFFFFF",
+          pillBg: "rgba(15, 23, 42, 0.93)",
+          pillText: "#FFFFFF",
+          accent: "#EF4444",
+          subAccent: "#2563EB"
+        }
       };
-      const dep = fmt(ledgerState.startTime);
-      const arr = ledgerState.endTime ? fmt(ledgerState.endTime) : "";
-      if (dep && arr) return `DEP ${dep} – ARR ${arr} (LOCAL)`;
-      return dep ? `DEP ${dep} (LOCAL)` : "";
+      return styles[theme] || styles.daylight;
     }
 
     function fitCameraToPoints(pointList, W, H, maxZoomScale = 5200) {
@@ -4403,11 +4696,10 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         if (my > maxMy) maxMy = my;
       });
 
-      // Generous safe top margin (385px) guarantees HUD card, flags, and UK/EU airports NEVER collide
       const safeLeft = 180;
-      const safeRight = 250;
-      const safeTop = 385;
-      const safeBottom = 145;
+      const safeRight = 210;
+      const safeTop = 340;
+      const safeBottom = 130;
       const usableW = W - safeLeft - safeRight;
       const usableH = H - safeTop - safeBottom;
 
@@ -4433,11 +4725,13 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const ctx = canvas.getContext("2d");
       const W = 1920, H = 1080;
 
-      const theme = document.getElementById("map-theme")?.value || "slate";
+      const theme = document.getElementById("map-theme")?.value || "daylight";
       const modeSelect = document.getElementById("map-mode")?.value || "auto";
+      const showDayNight = document.getElementById("map-day-night")?.checked !== false;
       const showFlags = document.getElementById("map-show-flags")?.checked !== false;
       const smoothZoomEnabled = document.getElementById("map-smooth-zoom")?.checked !== false;
-      const scheduleText = formatMapScheduleAuto();
+      const palette = getMapStylePalette(theme);
+      const schedule = getMapScheduleWindow(progress);
 
       const pts = resolvedMapWaypoints.length > 0
         ? resolvedMapWaypoints
@@ -4446,58 +4740,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
             { name: "London Gatwick", lon: -0.1821, lat: 51.1537, countryCode: "GB", countryName: "UNITED KINGDOM" },
             { name: "Sofia Airport", lon: 23.4114, lat: 42.6967, countryCode: "BG", countryName: "BULGARIA" }
           ];
-
-      const palette =
-        theme === "editorial"
-          ? {
-              ocean: "#D9E6EE",
-              land: "#F4EFE6",
-              border: "#9E9589",
-              grid: "rgba(28,25,23,0.07)",
-              text: "#1C1917",
-              hudBg: "rgba(255,255,255,0.95)",
-              hudBorder: "rgba(28,25,23,0.14)",
-              countryBg: "rgba(255,255,255,0.96)",
-              countryBorder: "#1C1917",
-              countryText: "#1C1917",
-              pillBg: "rgba(24,24,27,0.92)",
-              pillText: "#FFFFFF",
-              accent: "#DC2626",
-              subAccent: "#0284C7"
-            }
-          : theme === "navy"
-          ? {
-              ocean: "#071226",
-              land: "#172A4E",
-              border: "#38BDF8",
-              grid: "rgba(250,204,21,0.06)",
-              text: "#F8FAFC",
-              hudBg: "rgba(10,20,40,0.94)",
-              hudBorder: "rgba(250,204,21,0.35)",
-              countryBg: "rgba(10,20,40,0.95)",
-              countryBorder: "#F59E0B",
-              countryText: "#FEF3C7",
-              pillBg: "rgba(10,20,40,0.94)",
-              pillText: "#FFFFFF",
-              accent: "#EF4444",
-              subAccent: "#FBBF24"
-            }
-          : {
-              ocean: "#495360",
-              land: "#6B7480",
-              border: "#8B94A0",
-              grid: "rgba(255,255,255,0.055)",
-              text: "#F8FAFC",
-              hudBg: "rgba(15,18,24,0.94)",
-              hudBorder: "rgba(255,255,255,0.12)",
-              countryBg: "rgba(15,18,24,0.95)",
-              countryBorder: "#F59E0B",
-              countryText: "#FFFFFF",
-              pillBg: "rgba(15,18,24,0.93)",
-              pillText: "#FFFFFF",
-              accent: "#EF4444",
-              subAccent: "#38BDF8"
-            };
 
       // Build leg metadata (distance + vehicle mode per leg)
       const legs = [];
@@ -4517,8 +4759,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       const endPt = pts[pts.length - 1];
       const startCountryCode = startPt.countryCode || "";
       const endCountryCode = endPt.countryCode || "";
-      const startCountryInfo = COUNTRY_META[startCountryCode] || (startPt.countryName ? { name: startPt.countryName, lon: startPt.lon, lat: startPt.lat + 1.6 } : null);
-      const endCountryInfo = COUNTRY_META[endCountryCode] || (endPt.countryName ? { name: endPt.countryName, lon: endPt.lon, lat: endPt.lat + 1.6 } : null);
+      const startCountryInfo = COUNTRY_META[startCountryCode] || (startPt.countryName ? { name: startPt.countryName, lon: startPt.lon, lat: startPt.lat + 1.2 } : null);
+      const endCountryInfo = COUNTRY_META[endCountryCode] || (endPt.countryName ? { name: endPt.countryName, lon: endPt.lon, lat: endPt.lat + 1.2 } : null);
 
       const wideFramingPoints = [...pts];
       if (showFlags && startCountryInfo) wideFramingPoints.push({ lon: startCountryInfo.lon, lat: startCountryInfo.lat });
@@ -4526,14 +4768,13 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
       const wideCam = fitCameraToPoints(wideFramingPoints, W, H, 5200);
 
-      // Continuous, silky logarithmic camera choreography (ZERO jumpy cuts!)
+      // Continuous, silky logarithmic camera choreography (zero jumpy cuts)
       let activeCam = wideCam;
       const hasShortFirstLeg = smoothZoomEnabled && legs.length >= 2 && legs[0].km < 120 && legs[1].km >= 180;
       const totalSegments = Math.max(1, legs.length);
       let scaledProgress = progress * totalSegments;
 
       if (hasShortFirstLeg) {
-        // Weight progress smoothly: 0..0.24 = local transfer leg 1, 0.24..1.0 = smooth pull-out + flight legs
         if (progress <= 0.24) {
           scaledProgress = progress / 0.24;
         } else {
@@ -4541,7 +4782,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         }
 
         const localCam = fitCameraToPoints([pts[0], pts[1]], W, H, 15000);
-        // Smooth pull-back runs continuously from progress 0.17 to 0.44 with quintic easing
         const zoomT = Math.max(0, Math.min(1, (progress - 0.17) / 0.27));
         const ease = easeInOutQuint(zoomT);
         const logScale = Math.log(localCam.scale) * (1 - ease) + Math.log(wideCam.scale) * ease;
@@ -4585,10 +4825,10 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         }
       }
 
-      // 3. Render Landmasses (strict antimeridian & bounding guard — zero diagonal clipping artifacts!)
+      // 3. Render Landmasses (strict antimeridian guard — zero diagonal screen slashes)
       ctx.fillStyle = palette.land;
       ctx.strokeStyle = palette.border;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
 
       const drawSafePolygonRings = (rings) => {
         rings.forEach((ring) => {
@@ -4622,16 +4862,21 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         OFFLINE_FALLBACK_LAND.forEach((ring) => drawSafePolygonRings([ring]));
       }
 
-      // 4. Project Waypoints
+      // 4. Live Astronomical Day/Night Solar Terminator + Sunset Glow + Night City Lights
+      if (showDayNight) {
+        renderDayNightOverlay(ctx, W, H, activeCam, schedule.currentDate, palette.isDark);
+      }
+
+      // 5. Project Waypoints
       const screenPts = pts.map((p) => {
         const [x, y] = project(p.lon, p.lat);
         return { ...p, x, y };
       });
 
-      // 5. Subtle Dashed Full Route Guide
+      // 6. Subtle Dashed Full Route Guide
       ctx.save();
       ctx.setLineDash([12, 12]);
-      ctx.strokeStyle = theme === "editorial" ? "rgba(28,25,23,0.28)" : "rgba(255,255,255,0.28)";
+      ctx.strokeStyle = palette.isDark ? "rgba(255,255,255,0.28)" : "rgba(28,25,23,0.28)";
       ctx.lineWidth = 4;
       legs.forEach((leg, i) => {
         const p1 = screenPts[i], p2 = screenPts[i + 1];
@@ -4646,7 +4891,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       });
       ctx.restore();
 
-      // 6. Animated Glowing Route Trail + Moving Vehicle Position
+      // 7. Animated Glowing Route Trail + Moving Vehicle Position
       let headX = screenPts[0].x;
       let headY = screenPts[0].y;
       let headAngle = 0;
@@ -4702,64 +4947,46 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.restore();
       }
 
-      // 7. Planted Large Wind-Rippling Country Flags + Country Names in Center of Start & Finish Countries
+      // 8. Planted Rippling Country Flags — LOCKED TO EXACT GEOGRAPHIC CENTRE OF EACH COUNTRY
       const placedFlagBoxes = [];
       if (showFlags) {
-        // Fade flags in smoothly once camera isn't hyper-zoomed on a single street
         const flagAlpha = Math.max(0, Math.min(1, (8500 - activeCam.scale) / 3800));
         if (flagAlpha > 0.02) {
           const countryMarkers = [];
           if (startCountryInfo) {
-            countryMarkers.push({ ...startCountryInfo, code: startCountryCode, role: "start" });
+            countryMarkers.push({ ...startCountryInfo, code: startCountryCode });
           }
           if (endCountryInfo && endCountryInfo.name !== startCountryInfo?.name) {
-            countryMarkers.push({ ...endCountryInfo, code: endCountryCode, role: "end" });
+            countryMarkers.push({ ...endCountryInfo, code: endCountryCode });
           }
 
           ctx.save();
           ctx.globalAlpha = flagAlpha;
           countryMarkers.forEach((cm) => {
-            let [fx, fy] = project(cm.lon, cm.lat);
-
-            // Smart screen-space nudge away from nearby airport pins (e.g. Sofia vs central Bulgaria)
-            screenPts.forEach((sp) => {
-              const d = Math.hypot(fx - sp.x, fy - sp.y);
-              if (d < 135) {
-                const pushAngle = cm.role === "end" ? -0.15 : -Math.PI * 0.72;
-                fx = sp.x + Math.cos(pushAngle) * 145;
-                fy = sp.y + Math.sin(pushAngle) * 105;
-              }
-            });
-
-            // Hard keep-out below the top-left HUD card (x < 860, y < 248)
-            if (fx < 880 && fy - 175 < 252) {
-              fy = Math.max(fy, 432);
+            // Project EXACT country centre with NO artificial nudging into the sea!
+            const [fx, fy] = project(cm.lon, cm.lat);
+            if (fx >= 40 && fx <= W - 110 && fy >= 120 && fy <= H - 55) {
+              drawRipplingFlagMarker(ctx, fx, fy, cm.code, cm.name, windPhase, palette);
+              placedFlagBoxes.push({ x1: fx - 78, y1: fy - 105, x2: fx + 102, y2: fy + 46 });
             }
-
-            // Keep inside canvas frame cleanly
-            fx = Math.max(120, Math.min(W - 210, fx));
-            fy = Math.max(200, Math.min(H - 80, fy));
-
-            drawRipplingFlagMarker(ctx, fx, fy, cm.code, cm.name, windPhase, palette);
-            placedFlagBoxes.push({ x1: fx - 115, y1: fy - 172, x2: fx + 180, y2: fy + 64 });
           });
           ctx.restore();
         }
       }
 
-      // 8. Waypoint Pins & Collision-Free Airport / Station Labels
+      // 9. Waypoint Pins & Collision-Free Airport / Station Labels (with crisp mini inline flag)
       const placedPillBoxes = [];
-      // Strict top-left HUD keep-out box so NO airport label can EVER clash with the title card
+      // Strict top-left HUD keep-out box so airport labels never touch the title card
       placedPillBoxes.push({ x1: 36, y1: 28, x2: 860, y2: 248 });
       placedFlagBoxes.forEach((fb) => placedPillBoxes.push(fb));
 
       screenPts.forEach((pt, idx) => {
         const reached = scaledProgress >= idx - 0.02;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, reached ? 14 : 10, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, reached ? 13 : 9, 0, Math.PI * 2);
         ctx.fillStyle = reached ? palette.accent : "#94A3B8";
         ctx.fill();
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
         ctx.strokeStyle = "#FFFFFF";
         ctx.stroke();
 
@@ -4772,24 +4999,27 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         }
 
         const label = pt.name.toUpperCase();
-        ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+        const hasInlineFlag = Boolean(pt.countryCode);
+        const miniFlagW = hasInlineFlag ? 26 : 0;
+        const miniFlagGap = hasInlineFlag ? 10 : 0;
+        ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
         const textW = ctx.measureText(label).width;
-        const pillW = textW + 30;
-        const pillH = 40;
+        const pillW = textW + 28 + miniFlagW + miniFlagGap;
+        const pillH = 38;
 
-        // Smart candidate placement around the airport pin (prefer below, left, right, above)
+        // Smart candidate placement around the airport pin (below, left, right, above, diagonals)
         const candidates = [
-          { x: pt.x - pillW / 2, y: pt.y + 22 },
-          { x: pt.x - pillW - 22, y: pt.y - pillH / 2 },
-          { x: pt.x + 22, y: pt.y - pillH / 2 },
-          { x: pt.x - pillW / 2, y: pt.y - pillH - 22 },
-          { x: pt.x - pillW - 18, y: pt.y + 22 },
-          { x: pt.x + 18, y: pt.y + 22 }
+          { x: pt.x - pillW / 2, y: pt.y + 20 },
+          { x: pt.x - pillW - 20, y: pt.y - pillH / 2 },
+          { x: pt.x + 20, y: pt.y - pillH / 2 },
+          { x: pt.x - pillW / 2, y: pt.y - pillH - 20 },
+          { x: pt.x - pillW - 14, y: pt.y + 18 },
+          { x: pt.x + 14, y: pt.y + 18 }
         ];
 
         let chosen = candidates[0];
         for (const cand of candidates) {
-          const box = { x1: cand.x - 8, y1: cand.y - 8, x2: cand.x + pillW + 8, y2: cand.y + pillH + 8 };
+          const box = { x1: cand.x - 6, y1: cand.y - 6, x2: cand.x + pillW + 6, y2: cand.y + pillH + 6 };
           const overlaps = placedPillBoxes.some(
             (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
           );
@@ -4800,7 +5030,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           }
         }
 
-        // Final hard clamp below HUD card if still inside top-left zone
         if (chosen.x < 865 && chosen.y < 252) {
           chosen.y = Math.max(chosen.y, 260);
         }
@@ -4816,14 +5045,19 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.strokeStyle = reached ? palette.accent : "rgba(255,255,255,0.24)";
         ctx.stroke();
 
+        if (hasInlineFlag) {
+          const miniSprite = getFlagSprite(pt.countryCode, pt.countryName);
+          ctx.drawImage(miniSprite, chosen.x + 12, chosen.y + 10, miniFlagW, 18);
+        }
+
         ctx.fillStyle = palette.pillText;
-        ctx.textAlign = "center";
-        ctx.fillText(label, chosen.x + pillW / 2, chosen.y + 27);
+        ctx.textAlign = "left";
+        ctx.fillText(label, chosen.x + 14 + miniFlagW + miniFlagGap, chosen.y + 26);
         ctx.restore();
       });
       ctx.textAlign = "left";
 
-      // 9. Crisp Moving Aircraft / Rail Vehicle Icon (hides cleanly once landed & holding)
+      // 10. Crisp Moving Aircraft / Rail Vehicle Icon
       if (legs.length > 0 && progress < 0.995) {
         ctx.save();
         ctx.translate(headX, headY);
@@ -4832,7 +5066,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.shadowBlur = 12;
 
         if (activeLegMode === "flight") {
-          // Sleek commercial jet silhouette facing +X
           ctx.fillStyle = "#FFFFFF";
           ctx.strokeStyle = "#0F172A";
           ctx.lineWidth = 2;
@@ -4857,7 +5090,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           ctx.fill();
           ctx.stroke();
         } else {
-          // Sleek train / transfer carriage icon
           ctx.fillStyle = "#FFFFFF";
           ctx.strokeStyle = "#0F172A";
           ctx.lineWidth = 2.5;
@@ -4870,7 +5102,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
         ctx.restore();
       }
 
-      // 10. Clean Top-Left Broadcast HUD Card (Matching Masters on the Move style)
+      // 11. Clean Top-Left Broadcast HUD Card
       const cur = ledgerState.currency || "£";
       const totalSpend = (ledgerState.entries || []).reduce((s, e) => s + (Number(e.cost) || 0), 0);
       const displayKm = progress >= 0.995 ? totalRouteKm : coveredKm;
@@ -4878,8 +5110,8 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
       const titleStr = `${pts[0].name.toUpperCase()}  →  ${pts[pts.length - 1].name.toUpperCase()}`;
       ctx.font = "800 34px 'Plus Jakarta Sans', sans-serif";
-      const hudW = Math.min(800, Math.max(580, ctx.measureText(titleStr).width + 92));
-      const hudH = scheduleText ? 174 : 144;
+      const hudW = Math.min(800, Math.max(580, ctx.measureText(titleStr).width + 96));
+      const hudH = schedule.line ? 174 : 144;
       const hudX = 52, hudY = 44;
 
       roundRect(ctx, hudX, hudY, hudW, hudH, 20);
@@ -4889,7 +5121,6 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       ctx.strokeStyle = palette.hudBorder;
       ctx.stroke();
 
-      // Left vertical broadcast accent bar
       roundRect(ctx, hudX + 18, hudY + 18, 7, hudH - 36, 4);
       ctx.fillStyle = palette.accent;
       ctx.fill();
@@ -4909,13 +5140,13 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
 
       ctx.fillStyle = palette.text;
       ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
-      const statsLine = `${Math.round(displayKm).toLocaleString()} KM  •  ${displayMiles.toLocaleString()} MI${totalSpend > 0 ? `  •  ${cur}${totalSpend.toFixed(2)}` : ""}`;
+      const statsLine = `${Math.round(displayKm).toLocaleString()} KM  •  ${displayMiles.toLocaleString()} MI${totalSpend > 0 ? `  •  ${cur}${totalSpend.toFixed(2)}` : ""}${schedule.line ? `  •  🕒 ${schedule.liveClock}` : ""}`;
       ctx.fillText(statsLine, hudX + 42, hudY + 124, hudW - 60);
 
-      if (scheduleText) {
-        ctx.fillStyle = "#38BDF8";
+      if (schedule.line) {
+        ctx.fillStyle = palette.subAccent;
         ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText(scheduleText.toUpperCase(), hudX + 42, hudY + 152, hudW - 60);
+        ctx.fillText(schedule.line.toUpperCase(), hudX + 42, hudY + 152, hudW - 60);
       }
 
       ctx.restore();
@@ -4961,7 +5192,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       mapIsPlayingRoute = true;
 
       const totalSec = parseFloat(document.getElementById("map-duration")?.value || "10");
-      const holdMs = 2200; // 2.2s arrival hold while both country flags ripple smoothly in the wind
+      const holdMs = 2200;
       const travelMs = Math.max(4000, totalSec * 1000 - holdMs);
       const totalMs = travelMs + holdMs;
 
