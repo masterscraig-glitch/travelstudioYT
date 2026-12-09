@@ -423,7 +423,6 @@
     const path = d3.geoPath(proj, ctx);
 
     if (isGlobe) {
-      // Soft outer glow around the globe
       ctx.save();
       ctx.beginPath();
       path({ type: "Sphere" });
@@ -441,7 +440,6 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Subtle longitude lines
     ctx.save();
     ctx.strokeStyle = T.themeName === "neon" || T.themeName === "blueprint" ? "rgba(125,211,252,0.14)" : "rgba(255,255,255,0.10)";
     ctx.lineWidth = 1.2;
@@ -478,7 +476,6 @@
     ctx.stroke();
 
     if (isGlobe) {
-      // 3D shading overlay inside sphere
       const cx = W / 2;
       const cy = H / 2 + 40;
       const rad = Math.min(W, H) * 0.41;
@@ -490,7 +487,6 @@
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
 
-      // Crisp globe rim
       ctx.save();
       ctx.beginPath();
       path({ type: "Sphere" });
@@ -512,10 +508,8 @@
     const d = simDate instanceof Date && !isNaN(simDate) ? simDate : new Date();
     const startOfYear = new Date(Date.UTC(d.getUTCFullYear(), 0, 0));
     const dayOfYear = (d - startOfYear) / 86400000;
-    // Solar declination in degrees (~ -23.44° to +23.44°)
     const decl = 23.44 * Math.sin(((2 * Math.PI) / 365.25) * (dayOfYear - 81));
     const utcHours = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
-    // At 12:00 UTC, sun is roughly over 0° longitude
     let subSolarLon = (12 - utcHours) * 15;
     while (subSolarLon > 180) subSolarLon -= 360;
     while (subSolarLon < -180) subSolarLon += 360;
@@ -524,7 +518,6 @@
 
   function drawDayNightTerminator(ctx, proj, T, simDate, isGlobe) {
     const sun = computeSubSolarPoint(simDate);
-    // Anti-solar point is opposite the sun; 90° circle around it is the night hemisphere
     let antiLon = sun.lon + 180;
     if (antiLon > 180) antiLon -= 360;
     const antiLat = -sun.lat;
@@ -604,9 +597,15 @@
       const geoCoords = legGeoCoords(a, b, mode, roadCoords);
       const pts = projectCoords(geoCoords, mode, proj, isGlobe);
       const km = mode === "road" && roadCoords ? pathKm(roadCoords) : d3.geoDistance([a.lon, a.lat], [b.lon, b.lat]) * 6371;
+      const xs = pts.map((pt) => pt[0]);
+      const ys = pts.map((pt) => pt[1]);
+      const spanX = Math.max(...xs) - Math.min(...xs);
+      const spanY = Math.max(...ys) - Math.min(...ys);
       legs.push({
         a, b, mode, geoCoords, pts,
         len: polyLen(pts),
+        spanX,
+        spanY,
         km,
         departAt: a.departAt || "",
         arriveAt: a.arriveAt || b.arriveAt || ""
@@ -652,7 +651,7 @@
     ctx.closePath();
   }
 
-  function strokeLeg(ctx, pts, mode, color, alpha, width, glow) {
+  function strokeLeg(ctx, pts, mode, color, alpha, width, glow, dashScale = 1) {
     if (!pts || pts.length < 2) return;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -660,10 +659,11 @@
     ctx.lineWidth = width;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.setLineDash(DASH[mode] || []);
+    const baseDash = DASH[mode] || [];
+    ctx.setLineDash(baseDash.map((d) => Math.max(2, d * dashScale)));
     if (glow) {
       ctx.shadowColor = color;
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 18 * dashScale;
     }
     ctx.beginPath();
     ctx.moveTo(pts[0][0], pts[0][1]);
@@ -671,9 +671,9 @@
     ctx.stroke();
 
     if (mode === "road" && alpha > 0.5) {
-      ctx.setLineDash([12, 14]);
+      ctx.setLineDash([12 * dashScale, 14 * dashScale]);
       ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = Math.max(2, width * 0.32);
+      ctx.lineWidth = Math.max(1.2, width * 0.32);
       ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.moveTo(pts[0][0], pts[0][1]);
@@ -839,7 +839,7 @@
     ctx.restore();
   }
 
-  function drawVehicle(ctx, head, T, p) {
+  function drawVehicle(ctx, head, T, p, uiScale = 1) {
     if (!head?.pts || head.pts.length < 1) return;
     const n = head.pts.length;
     const [x, y] = head.pts[n - 1];
@@ -847,35 +847,42 @@
     const angle = Math.atan2(y - py, x - px) || 0;
     const tPhase = p * 12;
 
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(uiScale, uiScale);
+
     if (head.mode === "flight") {
-      drawPlane(ctx, x, y, angle, tPhase);
+      drawPlane(ctx, 0, 0, angle, tPhase);
     } else if (head.mode === "road") {
-      drawCar(ctx, x, y, angle, tPhase, T.route);
+      drawCar(ctx, 0, 0, angle, tPhase, T.route);
     } else if (head.mode === "rail") {
-      drawTrain(ctx, x, y, angle, tPhase, T.accent);
+      drawTrain(ctx, 0, 0, angle, tPhase, T.accent);
     } else if (head.mode === "ferry") {
-      drawFerry(ctx, x, y, angle, tPhase);
+      drawFerry(ctx, 0, 0, angle, tPhase);
     } else {
-      drawWalk(ctx, x, y, tPhase, T.route);
+      drawWalk(ctx, 0, 0, tPhase, T.route);
     }
+    ctx.restore();
   }
 
-  function drawStop(ctx, pt, stopObj, T, alpha, major, arrivedBurst, showFlags) {
+  function drawStop(ctx, pt, stopObj, T, alpha, major, arrivedBurst, showFlags, uiScale = 1) {
     if (!pt || alpha <= 0) return;
     const [x, y] = pt;
     ctx.save();
     ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(uiScale, uiScale);
 
     if (arrivedBurst > 0 && arrivedBurst < 1) {
       ctx.beginPath();
-      ctx.arc(x, y, (major ? 14 : 11) + arrivedBurst * 26, 0, Math.PI * 2);
+      ctx.arc(0, 0, (major ? 14 : 11) + arrivedBurst * 26, 0, Math.PI * 2);
       ctx.strokeStyle = T.accent || T.route;
       ctx.lineWidth = Math.max(1, 5 * (1 - arrivedBurst));
       ctx.stroke();
     }
 
     ctx.beginPath();
-    ctx.arc(x, y, major ? 13 : 10, 0, Math.PI * 2);
+    ctx.arc(0, 0, major ? 13 : 10, 0, Math.PI * 2);
     ctx.fillStyle = T.stopFill;
     ctx.fill();
     ctx.lineWidth = 4;
@@ -894,9 +901,8 @@
     const textW = ctx.measureText(label).width;
     const bw = textW + 28 + (hasFlagSlot ? flagW + flagGap : 0);
     const bh = 46;
-    const bx = Math.min(Math.max(x - bw / 2, 40), W - bw - 40);
-    let by = y - bh - 22;
-    if (by < 280) by = y + 22;
+    const bx = -bw / 2;
+    const by = y < 320 ? 22 : -bh - 22;
 
     rrect(ctx, bx, by, bw, bh, 12);
     ctx.fillStyle = T.labelBg;
@@ -988,14 +994,67 @@
   }
 
   function targetZoomForLeg(leg, isGlobe) {
-    if (isGlobe) return 1;
-    if (!leg) return 1.04;
-    // Zoom in closer on short/local legs (< 450 km), zoom out wider on long flights (> 1,400 km)
-    if (leg.mode === "flight" && leg.km > 1400) return 1.0;
-    if (leg.km < 220) return 1.48;
-    if (leg.km < 550) return 1.28;
-    if (leg.km < 1200) return 1.14;
-    return 1.03;
+    if (isGlobe || !leg) return 1;
+    // Flights pull all the way back to show the full sky arc
+    if (leg.mode === "flight") {
+      if (leg.km > 800) return 1.0;
+      if (leg.km > 350) return 1.35;
+      return 1.85;
+    }
+
+    // Ground/sea legs (road, rail, ferry, walk): punch in aggressively based on both km and screen span
+    const fitZoom = Math.min((W * 0.56) / Math.max(leg.spanX, 45), (H * 0.48) / Math.max(leg.spanY, 35));
+    let kmTarget = 1.15;
+    if (leg.km < 60) kmTarget = 4.6;
+    else if (leg.km < 160) kmTarget = 3.7;
+    else if (leg.km < 350) kmTarget = 2.9;
+    else if (leg.km < 700) kmTarget = 2.2;
+    else if (leg.km < 1200) kmTarget = 1.65;
+
+    return Math.max(1.1, Math.min(4.8, Math.max(kmTarget, Math.min(fitZoom, 4.4))));
+  }
+
+  function computeCameraState(sc, rp, p, head) {
+    if (sc.isGlobe) return { z: 1, focusX: W / 2, focusY: H / 2 };
+
+    const legZooms = sc.legs.map((l) => targetZoomForLeg(l, false));
+    let z = 1;
+    let focusX = W / 2;
+    let focusY = H / 2;
+
+    // Find which leg we are on or smoothly blending between
+    let activeIdx = sc.legs.findIndex((l) => rp >= l.start && rp < l.end);
+    if (activeIdx === -1) activeIdx = rp <= 0 ? 0 : sc.legs.length - 1;
+
+    const leg = sc.legs[activeIdx];
+    const local = clamp01((rp - leg.start) / Math.max(1e-6, leg.end - leg.start));
+    let desiredZ = legZooms[activeIdx];
+
+    // Smooth zoom transitions at leg boundaries so switching from Road -> Flight zooms out dramatically
+    const blendWin = 0.16;
+    if (local < blendWin && activeIdx > 0) {
+      const t = ease(local / blendWin);
+      desiredZ = lerp(legZooms[activeIdx - 1], desiredZ, t);
+    } else if (local > 1 - blendWin && activeIdx < sc.legs.length - 1) {
+      const t = ease((local - (1 - blendWin)) / blendWin);
+      desiredZ = lerp(desiredZ, legZooms[activeIdx + 1], t);
+    }
+
+    // Intro zoom-in from full overview (p: 0 -> INTRO), and gentle pull-back on final outro so whole trip is visible
+    const introFactor = ease(clamp01(p / (INTRO + 0.05)));
+    const outroStart = 1 - OUTRO;
+    const outroFactor = p > outroStart ? 1 - 0.65 * ease(clamp01((p - outroStart) / OUTRO)) : 1;
+    z = 1 + (desiredZ - 1) * introFactor * outroFactor;
+
+    if (head && head.pts.length) {
+      [focusX, focusY] = head.pts[head.pts.length - 1];
+    } else if (rp <= 0) {
+      [focusX, focusY] = sc.pts[0];
+    } else {
+      [focusX, focusY] = sc.pts[sc.pts.length - 1];
+    }
+
+    return { z, focusX, focusY };
   }
 
   function drawFrame(ctx, sc, p) {
@@ -1020,7 +1079,6 @@
       return { leg, local, drawn };
     });
 
-    // Simulate clock across route for Day/Night terminator & flight times
     const activeLeg = active >= 0 ? sc.legs[active] : sc.legs[sc.legs.length - 1];
     let simDate = new Date("2026-12-09T12:00:00Z");
     if (activeLeg?.departAt) {
@@ -1029,26 +1087,25 @@
       const loc = active >= 0 ? clamp01((rp - activeLeg.start) / Math.max(1e-6, activeLeg.end - activeLeg.start)) : 1;
       if (!isNaN(depMs) && !isNaN(arrMs)) simDate = new Date(lerp(depMs, arrMs, loc));
     } else {
-      // Advance solar time smoothly across route progress
       simDate = new Date(Date.UTC(2026, 11, 9, Math.floor((rp * 18) % 24), Math.floor(((rp * 18 * 60) % 60))));
     }
 
-    // Dynamic zoom: zooms in for short/local legs, zooms out for long flights
-    const desiredZoom = active >= 0 ? targetZoomForLeg(sc.legs[active], sc.isGlobe) : (sc.isGlobe ? 1 : 1.05);
-    const z = lerp(1, desiredZoom, ease(clamp01(p * 4)));
+    const { z, focusX, focusY } = computeCameraState(sc, rp, p, head);
+    // Keep stroke & markers crisp at extreme zooms instead of becoming giant blobs
+    const uiScale = 1 / Math.pow(z, 0.72);
+    const strokeScale = 1 / Math.pow(z, 0.62);
 
-    let camX = W / 2;
-    let camY = H / 2;
-    if (!sc.isGlobe && head && head.pts.length) {
-      const [hx, hy] = head.pts[head.pts.length - 1];
-      const panFactor = z > 1.15 ? 0.45 : 0.16;
-      camX = W / 2 + (W / 2 - hx) * panFactor;
-      camY = H / 2 + (H / 2 - hy) * panFactor;
+    ctx.save();
+    if (!sc.isGlobe && z > 1.001) {
+      // Keep the active vehicle centered with slight downward bias so the top-left HUD card never covers it
+      const targetScreenX = W * 0.52;
+      const targetScreenY = H * 0.56;
+      const tx = targetScreenX - focusX * z;
+      const ty = targetScreenY - focusY * z;
+      ctx.translate(tx, ty);
+      ctx.scale(z, z);
     }
 
-    ctx.translate(camX, camY);
-    ctx.scale(z, z);
-    ctx.translate(-W / 2, -H / 2);
     ctx.drawImage(sc.base, 0, 0);
 
     if (sc.dayNightActive) {
@@ -1056,9 +1113,9 @@
     }
 
     legStates.forEach(({ leg, local, drawn }) => {
-      strokeLeg(ctx, leg.pts, leg.mode, T.route, 0.25, 5, false);
+      strokeLeg(ctx, leg.pts, leg.mode, T.route, 0.25, 5 * strokeScale, false, strokeScale);
       if (local <= 0) return;
-      strokeLeg(ctx, drawn, leg.mode, T.route, 1, 8, true);
+      strokeLeg(ctx, drawn, leg.mode, T.route, 1, 8.5 * strokeScale, true, strokeScale);
     });
 
     sc.stops.forEach((s, i) => {
@@ -1066,13 +1123,13 @@
       const arriveAt = i === 0 ? 0 : sc.legs[i - 1].end;
       const alpha = i === 0 ? clamp01(p / INTRO) : clamp01((rp - (arriveAt - 0.03)) / 0.03);
       const burst = i === 0 ? 0 : clamp01((rp - arriveAt) / 0.06);
-      drawStop(ctx, sc.pts[i], s, T, alpha, i === 0 || i === sc.stops.length - 1, burst, sc.showFlags);
+      drawStop(ctx, sc.pts[i], s, T, alpha, i === 0 || i === sc.stops.length - 1, burst, sc.showFlags, uiScale);
     });
 
     if (head && head.pts.length) {
       const lastGeo = activeLeg?.geoCoords?.[Math.min(activeLeg.geoCoords.length - 1, head.pts.length - 1)];
       if (!sc.isGlobe || !lastGeo || isVisibleOnGlobe(lastGeo, sc.proj)) {
-        drawVehicle(ctx, head, T, p);
+        drawVehicle(ctx, head, T, p, uiScale);
       }
     }
     ctx.restore();
@@ -1082,6 +1139,7 @@
         ? formatFlightScheduleBadge(activeLeg)
         : "";
     drawCard(ctx, sc, T, kmDone, active, p, scheduleLine);
+    ctx.restore();
   }
 
   function render() {
@@ -1410,7 +1468,7 @@
         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">1920×1080 Clip</span>
         <h3 class="text-base font-extrabold text-stone-900">Animated Route Map</h3>
       </div>
-      <p class="text-xs text-stone-500 mt-1">Dynamic zoom for short legs &amp; long flights, 3D globe mode for circumnavigations, Google car routing, flags, flight times &amp; day/night shadow.</p>
+      <p class="text-xs text-stone-500 mt-1">Deep zoom for short legs &amp; wide zoom for flights, 3D globe mode for circumnavigations, Google car routing, flags, flight times &amp; day/night shadow.</p>
     </div>
     <button type="button" id="rm-ledger-btn" class="bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0">✨ Pull Route from Ledger</button>
   </div>
