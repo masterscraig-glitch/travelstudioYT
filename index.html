@@ -1789,6 +1789,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
     }
 
     // --- NAVIGATION & API HELPER ---
+// --- NAVIGATION & API HELPER ---
     async function postJson(url, payload, attempt = 1) {
       if (!navigator.onLine) {
         throw new Error("You are currently offline. AI generation requires an internet connection, while Field Shots, Ledger & typed notes work offline.");
@@ -1802,7 +1803,7 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
       }
       if (!token) throw new Error("Your sign-in has expired. Sign out, then sign in again.");
 
-      const maxAttempts = 3;
+      const maxAttempts = 2;
       const retry = async (reason) => {
         if (attempt < maxAttempts) {
           await new Promise((r) => setTimeout(r, attempt === 1 ? 2000 : 4500));
@@ -1818,12 +1819,12 @@ BANNED CLICHÉS: Never use "Hey guys", "Welcome back", "Hidden gem", or "In toda
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(65000)
+          signal: AbortSignal.timeout(70000)
         });
         raw = await res.text();
       } catch (err) {
         const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
-        const detail = isTimeout ? "Request timed out after 65s" : (err?.message || "Network connection dropped");
+        const detail = isTimeout ? "Request timed out after 70s" : (err?.message || "Network connection dropped");
         return retry(`${detail} after ${maxAttempts} tries (${url}). Check your connection and try again.`);
       }
 
