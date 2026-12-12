@@ -1,11 +1,11 @@
 // Shared helpers for every Netlify function.
-export const TEXT_MODELS = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-3.8-flash"];
+export const TEXT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-4-neon", "gemini-3.5-flash-lite"];
 export const IMAGE_MODEL = "gemini-3.1-flash-image";
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com";
 
 // Total time we'll wait on Gemini for one request (streaming keeps Netlify's connection alive meanwhile).
-const TIME_BUDGET_MS = 45000;
-const PER_MODEL_TIMEOUT_MS = 18000;
+const TIME_BUDGET_MS = 55000;
+const PER_MODEL_TIMEOUT_MS = 25000;
 // Models that returned 404 ("not found") are skipped for the rest of this server instance's life.
 const unavailableModels = new Set();
 
@@ -138,13 +138,13 @@ export async function callGeminiJson(body, models = TEXT_MODELS) {
   // Two passes: if every model is busy on the first pass, wait briefly and try again.
   for (let round = 0; round < 2; round++) {
     if (round > 0) {
-      if (deadline - Date.now() < 10000) break;
+      if (deadline - Date.now() < 12000) break;
       await sleep(1500);
     }
     for (const model of models) {
       if (unavailableModels.has(model)) continue;
       const remaining = deadline - Date.now();
-      if (remaining < 5000) break;
+      if (remaining < 6000) break;
       triedAny = true;
 
       const modelTimeout = Math.min(remaining, PER_MODEL_TIMEOUT_MS);
