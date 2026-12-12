@@ -23,35 +23,42 @@ export default withStreaming(async (req) => {
 
     const subjectBlock =
       refs.length > 0
-        ? `PRESENTER IDENTITY (HIGHEST PRIORITY): The ${refs.length} attached photo(s) all show the same real person, the channel's presenter. He must be instantly recognisable as that exact person: same face shape, eyes, eyebrows, nose, mouth, ears, skin tone, apparent age, hairline, hair length and hair colour. Match his facial hair exactly as it appears in the photos—if he is clean-shaven there, he must be clean-shaven here. Do not beautify, slim, de-age, add a beard, or replace him with a generic model. Show his face large and sharp (head and shoulders filling roughly 40–50% of the frame height), well lit, in a front or three-quarter view similar to the photos. Expression: ${expression}. Dress him in weather-appropriate travel clothing that suits the scene—never office shirts or lanyards.`
-        : `SUBJECT: A charismatic British male travel presenter, face large and sharp, with an expression of ${expression}.`;
+        ? `STRICT IDENTITY LOCK (NON-NEGOTIABLE):
+The attached reference photo(s) show the exact real person who MUST appear as the presenter in this thumbnail.
+- Keep his EXACT face from Reference Image 1: identical facial bone structure, eye shape and colour, eyebrows, nose, mouth, jawline, skin texture, natural age, hairline, and short hair.
+- Match his exact facial hair from Reference Image 1 (do NOT add a beard or heavy stubble if he is clean-shaven).
+- Do NOT beautify, de-age, slim, or replace him with a generic stock model. He must be 100% recognisable as the exact same man.
+- Completely DISCARD the office background, light-blue collared shirt, and lanyard from Reference Image 1. Dress him in casual, weather-appropriate travel clothing (e.g. jacket, hoodie, or t-shirt) that fits the scene.
+- Frame him large and tack-sharp (head and shoulders filling 45–55% of the frame height) in the ${side} third, facing the camera or angled slightly in a 3/4 view.
+- Facial expression: ${expression} (natural, believable human expression—do not distort his facial features).`
+        : `SUBJECT: A charismatic British male travel presenter in his early 50s, face large and sharp in the ${side} third, with an expression of ${expression}.`;
 
     const textBlock = cleanPlate
-      ? `CLEAN PLATE: Render NO text, letters, numbers, logos, signage, price tags, review badges, ratings, stars, icons or UI elements anywhere in the image—even if the scene description mentions them. Those graphics are added separately afterwards. Keep the upper ${opposite} area of the frame visually simple (sky, soft background or out-of-focus detail) so large text can be placed there.`
-        : textOverlay
-        ? `Render the text "${String(textOverlay).toUpperCase()}" as massive, heavy condensed sans-serif display typography with a bold dark outer stroke, soft drop shadow, and high-contrast white and gold colour separation. Place it in the upper ${opposite} third, spelled exactly as given, readable on a phone screen.`
-        : "Do not include any text, words, or numbers anywhere in the image.";
+      ? `CLEAN PLATE: Render NO text, letters, numbers, logos, signage, price tags, review badges, ratings, stars, icons or UI elements anywhere in the image—even if the scene description mentions them. Keep the upper ${opposite} area visually simple (sky or softly blurred background) so text can be added later.`
+      : textOverlay
+      ? `Render the text "${String(textOverlay).toUpperCase()}" as massive, heavy condensed sans-serif display typography with a bold dark outer stroke, soft drop shadow, and high-contrast white and gold colour separation. Place it in the upper ${opposite} third, spelled exactly as given, readable on a phone screen.`
+      : "Do not include any text, words, or numbers anywhere in the image.";
 
     const promptText = `
-Create an ultra-high-CTR, cinema-grade 16:9 YouTube travel thumbnail in the visual style of: ${stylePreset}.
-
 ${subjectBlock}
 
-COMPOSITION: Place the presenter in the ${side} third of the frame, angled slightly toward the camera. Maximum 3 focal elements, clean and uncluttered.
+TASK: Generate a realistic, high-CTR 16:9 YouTube travel thumbnail photograph placing the exact presenter from the reference photo(s) into the scene below.
+
+VISUAL STYLE: ${stylePreset} — shot as an authentic, crisp 35mm DSLR travel photograph (not CGI, not airbrushed).
 
 SCENE & STORYTELLING: ${scene}
 
-CINEMATOGRAPHY & LIGHTING:
-- 24mm cinema lens, shallow depth of field: tack-sharp presenter, rich atmospheric background.
-- Dramatic three-point lighting: warm key light on the face, crisp cool rim light, deep contrast.
-- Rich colour grade (teal shadows, amber highlights) while keeping natural, accurate skin tones.
+COMPOSITION & LIGHTING:
+- Presenter in the ${side} third; maximum 3 clear focal elements total, clean and uncluttered.
+- Shallow depth of field: tack-sharp focus on the presenter's face, rich atmospheric background.
+- Natural directional lighting with a clean key light on his face and subtle rim light to separate him from the background; keep skin tones 100% natural and realistic.
 
 TEXT & GRAPHICS:
 ${textBlock}
     `.trim();
 
     const parts = [
-      ...refs.map((img) => ({ inline_data: { mime_type: img.mimeType, data: img.data } })),
+      ...refs.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } })),
       { text: promptText }
     ];
     const requestBody = JSON.stringify({
