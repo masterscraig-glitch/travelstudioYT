@@ -31,7 +31,12 @@ RULES:
     // Search grounding plus a strict JSON schema isn't supported on every model,
     // so the JSON shape is enforced in the prompt instead.
     const parsed = await callGeminiJson(
-      buildRequest(systemInstruction, userPrompt, null, { tools: [{ google_search: {} }] })
+      buildRequest(
+        systemInstruction,
+        userPrompt,
+        { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } },
+        { tools: [{ google_search: {} }] }
+      )
     );
 
     const ideas = (Array.isArray(parsed.ideas) ? parsed.ideas : [])
