@@ -1,3 +1,4 @@
+```js
 // Shared helpers for every Netlify function.
 export const TEXT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-4-neon", "gemini-3.5-flash-lite"];
 export const IMAGE_MODEL = "gemini-3.1-flash-image";
@@ -120,8 +121,13 @@ export function buildRequest(systemInstruction, userPrompt, generationConfig, ex
   };
 }
 
-export function jsonConfig(schema, maxOutputTokens = 8192) {
-  return { maxOutputTokens, responseMimeType: "application/json", responseSchema: schema };
+export function jsonConfig(schema, maxOutputTokens = 16384) {
+  return {
+    maxOutputTokens,
+    responseMimeType: "application/json",
+    responseSchema: schema,
+    thinkingConfig: { thinkingLevel: "low" }
+  };
 }
 
 function responseText(data) {
@@ -216,3 +222,5 @@ export function formatLedger(ledger) {
   );
   return `Budget Cap: ${cur}${ledger.budgetCap || 0} | Actual Total Logged: ${cur}${total.toFixed(2)}\n${lines.join("\n")}`;
 }
+
+```
